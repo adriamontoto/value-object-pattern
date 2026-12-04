@@ -1,4 +1,4 @@
-# This file was automatically updated using "update_lists.py" on 2026-09-04T07:35:53.444321+00:00
+# This file was automatically updated using "update_lists.py" on 2026-12-04T04:00:00.456600+00:00
 
 aao ar
 abh ar
@@ -81,6 +81,7 @@ esn sgn
 eso sgn
 eth sgn
 fcs sgn
+fjs sgn
 fse sgn
 fsl sgn
 fss sgn
