@@ -1,4 +1,4 @@
-__version__ = '1.41.2'
+__version__ = '1.41.3'
 
 from .decorators import process, validation
 from .models import BaseModel, EnumerationValueObject, SecretValueObject, UnionValueObject, ValueObject

@@ -2,6 +2,35 @@
 
 <!-- version list -->
 
+## v1.41.3 (2026-12-07)
+
+### 🐛 Bug Fixes
+
+- Resolve type aliases during primitive conversion
+  ([`4a66cc5`](https://github.com/adriamontoto/value-object-pattern/commit/4a66cc516621dd1b0bb0c22e01c967fdcd897211))
+
+### 🤖 Continuous Integration
+
+- Bump actions/download-artifact from 7.0.0 to 8.0.2
+  ([#193](https://github.com/adriamontoto/value-object-pattern/pull/193),
+  [`fe7f1c0`](https://github.com/adriamontoto/value-object-pattern/commit/fe7f1c08776d97811b09210bfbc6af413392f596))
+
+- Bump actions/setup-python from 6.2.0 to 7.1.0
+  ([#194](https://github.com/adriamontoto/value-object-pattern/pull/194),
+  [`055a5d6`](https://github.com/adriamontoto/value-object-pattern/commit/055a5d64817b6521f864695c263e1c3cace0571d))
+
+- Bump actions/upload-artifact from 5.0.0 to 7.0.2
+  ([#191](https://github.com/adriamontoto/value-object-pattern/pull/191),
+  [`65f66f2`](https://github.com/adriamontoto/value-object-pattern/commit/65f66f2b9d8229a11b92dccc9f5d0c299b6670d8))
+
+- Bump https://github.com/commitizen-tools/commitizen from v4.19.4 to 4.20.1
+  ([#195](https://github.com/adriamontoto/value-object-pattern/pull/195),
+  [`b1af5ff`](https://github.com/adriamontoto/value-object-pattern/commit/b1af5ffb4d2d424efe2976612cfff030b3677726))
+
+- Bump py-cov-action/python-coverage-comment-action from 3.40 to 4.7
+  ([#192](https://github.com/adriamontoto/value-object-pattern/pull/192),
+  [`39d53cf`](https://github.com/adriamontoto/value-object-pattern/commit/39d53cf3b0360799e496fef191cc496a8297967f))
+
 ## v1.41.2 (2026-12-07)
 
 ### 🐛 Bug Fixes
