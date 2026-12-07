@@ -56,7 +56,7 @@ develop = ['pre-commit>=3.0.0']
 format = ['ruff>=0.11.10']
 lint = [
     'ruff>=0.11.10',
-    'ty>=0.0.72',
+    'ty>=0.0.102',
     { include-group = 'test' },
     { include-group = 'types' },
 ]
@@ -222,7 +222,7 @@ combine-as-imports = true
 missing-override-decorator = 'error'
 missing-type-argument = 'error'
 possibly-unresolved-reference = 'warn'
-unsound-return-statement = 'error'
+unsound-return = 'error'
 
 
 [tool.semantic_release]

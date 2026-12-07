@@ -141,7 +141,7 @@ class _ListValueObjectAlias:
             return ' | '.join(_ListValueObjectAlias._format_type_argument(type=allowed) for allowed in get_args(type))
 
         if hasattr(type, '__name__'):
-            return type.__name__  # type: ignore[ty:unsound-return-statement]
+            return type.__name__  # type: ignore[ty:unsound-return]
 
         return str(type).replace('typing.', '')
 
@@ -844,7 +844,7 @@ class ListValueObject(ValueObject[list[T]], Generic[T]):  # noqa: UP046
             return 'Any'
 
         if hasattr(type, '__name__'):
-            return type.__name__  # type: ignore[ty:unsound-return-statement]
+            return type.__name__  # type: ignore[ty:unsound-return]
 
         return str(type).replace('typing.', '')
 

@@ -168,4 +168,4 @@ class EnumerationValueObject(ValueObject[Any | E], Generic[E]):  # noqa: UP046
         # >>> ColorEnumeration.RED
         ```
         """
-        return self._value  # type: ignore[ty:unsound-return-statement]
+        return self._value  # type: ignore[ty:unsound-return]

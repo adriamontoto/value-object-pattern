@@ -53,7 +53,7 @@ def test_value_object_type_skips_non_value_object_orig_base(monkeypatch: MonkeyP
     monkeypatch.setattr(
         OriginSkippingValueObject,
         '__orig_bases__',
-        (NotValueObjectOrigin(), *OriginSkippingValueObject.__orig_bases__),  # type: ignore[ty:unresolved-attribute]
+        (NotValueObjectOrigin(), *OriginSkippingValueObject.__orig_bases__),  # type: ignore[ty:missing-attribute]
     )
 
     assert OriginSkippingValueObject.type() is int

@@ -314,7 +314,7 @@ class BaseModel(ABC):
         ```
         """
         if id(self) in memo:
-            return memo[id(self)]  # type: ignore[ty:unsound-return-statement]
+            return memo[id(self)]  # type: ignore[ty:unsound-return]
 
         cls = self.__class__
         clone = cls.__new__(cls)
@@ -478,7 +478,7 @@ class BaseModel(ABC):
             return 'Any'
 
         if hasattr(type, '__name__'):
-            return type.__name__  # type: ignore[ty:unsound-return-statement]
+            return type.__name__  # type: ignore[ty:unsound-return]
 
         return str(type).replace('typing.', '')
 

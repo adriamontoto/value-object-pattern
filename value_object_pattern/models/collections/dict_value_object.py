@@ -182,7 +182,7 @@ class _DictValueObjectAlias:
             return ' | '.join(_DictValueObjectAlias._format_type_argument(type=allowed) for allowed in get_args(type))
 
         if hasattr(type, '__name__'):
-            return type.__name__  # type: ignore[ty:unsound-return-statement]
+            return type.__name__  # type: ignore[ty:unsound-return]
 
         return str(type).replace('typing.', '')
 
@@ -630,7 +630,7 @@ class DictValueObject(ValueObject[dict[K, V]], Generic[K, V]):  # noqa: UP046
             return 'Any'
 
         if hasattr(type, '__name__'):
-            return type.__name__  # type: ignore[ty:unsound-return-statement]
+            return type.__name__  # type: ignore[ty:unsound-return]
 
         return str(type).replace('typing.', '')
 

@@ -679,7 +679,7 @@ def test_value_object_cannot_get_unexistent_attribute() -> None:
         expected_exception=AttributeError,
         match=f"'{value_object.__class__.__name__}' object has no attribute 'not_existent_attribute'",
     ):
-        value_object.not_existent_attribute  # type: ignore[ty:unresolved-attribute]  # noqa: B018
+        value_object.not_existent_attribute  # type: ignore[ty:missing-attribute]  # noqa: B018
 
 
 @mark.unit_testing
@@ -1408,11 +1408,11 @@ def test_value_object_type_returns_any_when_no_generic_arguments_are_available()
     class NoArgsValueObject(ValueObject[int]):
         pass
 
-    original_bases = NoArgsValueObject.__orig_bases__  # type: ignore[ty:unresolved-attribute]
-    NoArgsValueObject.__orig_bases__ = (_Placeholder,)  # type: ignore[ty:unresolved-attribute]
+    original_bases = NoArgsValueObject.__orig_bases__  # type: ignore[ty:missing-attribute]
+    NoArgsValueObject.__orig_bases__ = (_Placeholder,)  # type: ignore[ty:missing-attribute]
 
     try:
         assert NoArgsValueObject.type() is Any  # type: ignore[comparison-overlap]
 
     finally:
-        NoArgsValueObject.__orig_bases__ = original_bases  # type: ignore[ty:unresolved-attribute]
+        NoArgsValueObject.__orig_bases__ = original_bases  # type: ignore[ty:missing-attribute]

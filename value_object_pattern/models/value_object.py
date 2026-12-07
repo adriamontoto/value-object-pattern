@@ -332,7 +332,7 @@ class ValueObject(ABC, Generic[T]):  # noqa: UP046
         ```
         """
         if id(self) in memo:
-            return memo[id(self)]  # type: ignore[ty:unsound-return-statement]
+            return memo[id(self)]  # type: ignore[ty:unsound-return]
 
         clone = self.__class__(
             value=deepcopy(self._value, memo),
@@ -358,7 +358,7 @@ class ValueObject(ABC, Generic[T]):  # noqa: UP046
         """
         methods = self._get_cached_decorated_methods(attribute_name='_is_process')
         for decorated_method in methods:
-            method: Callable[..., T] = decorated_method.__get__(self, self.__class__)  # type: ignore[ty:unresolved-attribute]
+            method: Callable[..., T] = decorated_method.__get__(self, self.__class__)  # type: ignore[ty:missing-attribute]
             value = method(value=value)
 
         return value
@@ -376,7 +376,7 @@ class ValueObject(ABC, Generic[T]):  # noqa: UP046
         try:
             methods = self._get_cached_decorated_methods(attribute_name='_is_validation')
             for decorated_method in methods:
-                method: Callable[..., T] = decorated_method.__get__(self, self.__class__)  # type: ignore[ty:unresolved-attribute]
+                method: Callable[..., T] = decorated_method.__get__(self, self.__class__)  # type: ignore[ty:missing-attribute]
                 if getattr(method, '_early_process', False):
                     method(value=value, processed_value=self.early_process(value=value))
                     continue
@@ -517,7 +517,7 @@ class ValueObject(ABC, Generic[T]):  # noqa: UP046
             class_index = classes_names.get(class_name, 999)
             order = getattr(method, '_order', method_name)
 
-            return int(class_index), order, method_name  # type: ignore[ty:unsound-return-statement]
+            return int(class_index), order, method_name  # type: ignore[ty:unsound-return]
 
         classes = self._post_order_dfs_mro(cls=instance.__class__, cut_off=ValueObject)
         classes_names = {cls.__name__: index for index, cls in enumerate(iterable=classes)}
@@ -637,13 +637,13 @@ class ValueObject(ABC, Generic[T]):  # noqa: UP046
         Returns:
             type[T]: Declared wrapped type, or `Any` when it cannot be resolved.
         """
-        for base in cls.__orig_bases__:  # type: ignore[ty:unresolved-attribute]
+        for base in cls.__orig_bases__:  # type: ignore[ty:missing-attribute]
             if hasattr(base, '__origin__') and base.__origin__ is Generic:
                 continue
 
             if hasattr(base, '__origin__') and issubclass(base.__origin__, ValueObject):
                 args = get_args(base)
                 if args:
-                    return args[0]  # type: ignore[ty:unsound-return-statement]
+                    return args[0]  # type: ignore[ty:unsound-return]
 
-        return Any  # type: ignore[ty:invalid-return-type]
+        return Any  # type: ignore[ty:invalid-explicit-return]
