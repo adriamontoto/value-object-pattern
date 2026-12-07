@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v1.41.2 (2026-12-07)
+
+### 🐛 Bug Fixes
+
+- Convert ISO datetime strings during primitive hydration
+  ([`e45cc4f`](https://github.com/adriamontoto/value-object-pattern/commit/e45cc4fcc0b5ee705b088b23fcb4ce22740f2428))
+
+### 🤖 Continuous Integration
+
+- Bump the actions-minor-patch group with 4 updates
+  ([#190](https://github.com/adriamontoto/value-object-pattern/pull/190),
+  [`6295354`](https://github.com/adriamontoto/value-object-pattern/commit/62953545c1f48e0ab2cd6a969759d7d393ce99da))
+
 ## v1.41.1 (2026-12-07)
 
 ### 🐛 Bug Fixes
