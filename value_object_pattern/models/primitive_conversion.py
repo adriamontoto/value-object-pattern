@@ -4,6 +4,7 @@ Utilities for recursive primitive conversion.
 
 from __future__ import annotations
 
+from datetime import datetime
 from enum import Enum
 from inspect import _empty, isclass
 from types import UnionType
@@ -395,6 +396,9 @@ def _convert_single_from_primitive(*, value: Any, expected_type: Any) -> Any:
     Returns:
         Any: Converted value.
     """
+    if expected_type is datetime and isinstance(value, str):
+        return datetime.fromisoformat(value)
+
     if expected_type is type(None):
         return None if value is None else value
 
