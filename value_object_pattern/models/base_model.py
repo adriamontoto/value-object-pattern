@@ -17,6 +17,7 @@ from inspect import Parameter, _empty, signature
 from types import UnionType
 from typing import Any, NoReturn, Self, Union, get_args, get_origin, get_type_hints
 
+from ._hashing import make_hashable
 from .primitive_conversion import from_primitive, to_display_primitive, to_primitive
 from .type_matching import matches_expected_type
 
@@ -166,11 +167,18 @@ class BaseModel(ABC):
     @override
     def __hash__(self) -> int:
         """
-        Returns the hash of the class. Private attributes that start with "__" are not included, this can be used to
-        hide sensitive information.
+        Return a hash of the model state, including nested collection contents.
+
+        Public and single-underscore attributes participate; double-underscore attributes are excluded. List and tuple
+        order affects the hash, while mapping and set iteration order does not. A model's hash can change when its
+        state changes, so do not mutate it while it is a set member or dictionary key. Hashes can collide and are not
+        stable across Python processes.
 
         Returns:
-            int: Hash of the class.
+            int: In-process hash of the model state.
+
+        Raises:
+            TypeError: If a traversed collection is cyclic or a contained value is unhashable.
 
         Example:
         ```python
@@ -191,11 +199,11 @@ class BaseModel(ABC):
 
 
         user = User(name='John Doe', birthdate=datetime.now(), password='password')
-        print(hash(user))
-        # >>> 4606426846015488538
+        print(hash(user) == hash(user))
+        # >>> True
         ```
         """
-        return hash(tuple(sorted(self._to_dict(ignore_private=True).items())))
+        return hash(make_hashable(tuple(sorted(self._to_dict(ignore_private=True).items()))))
 
     @override
     def __eq__(self, other: object) -> bool:

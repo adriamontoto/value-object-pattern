@@ -31,6 +31,11 @@ assert user.to_primitives() == {'age': 42, 'name': 'Ada'}
 `from_primitives()` uses constructor annotations. If annotations are missing or too broad, conversion cannot reliably
 build nested value objects.
 
+## Hashing
+
+`hash()` recursively includes collection contents. It is an in-process hash, not a stable fingerprint or an exact equality check. Collections are only shallowly protected and models can change; do not mutate hash-participating state while an object is a set member or dictionary key. Cyclic collections and unsupported unhashable values raise
+`TypeError`.
+
 ## Primitive Boundaries
 
 Use rich value objects inside domain logic and convert at boundaries:

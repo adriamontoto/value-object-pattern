@@ -16,6 +16,8 @@ from builtins import type as builtins_type
 from copy import deepcopy
 from typing import Any, Callable, ClassVar, Generic, TypeVar, cast, get_args
 
+from ._hashing import make_hashable
+
 T = TypeVar('T')
 
 
@@ -176,10 +178,18 @@ class ValueObject(ABC, Generic[T]):  # noqa: UP046
     @override
     def __hash__(self) -> int:
         """
-        Returns the hash of the value object.
+        Return a hash of the wrapped value, including nested collection contents.
+
+        Lists and tuples are hashed in order; mappings and sets are hashed independently of iteration order. Nested
+        collections are handled recursively. The hash can change when wrapped contents change, so do not mutate them
+        while the value object is used as a set member or dictionary key. Hashes can collide and are not stable across
+        Python processes.
 
         Returns:
-            int: Hash of the value object.
+            int: In-process hash of the wrapped value.
+
+        Raises:
+            TypeError: If a traversed collection is cyclic or a contained value is unhashable.
 
         Example:
         ```python
@@ -195,7 +205,7 @@ class ValueObject(ABC, Generic[T]):  # noqa: UP046
         # >>> 10
         ```
         """
-        return hash(self._value)
+        return hash(make_hashable(self._value))
 
     @override
     def __eq__(self, other: object) -> bool:

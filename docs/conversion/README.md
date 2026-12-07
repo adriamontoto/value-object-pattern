@@ -26,6 +26,12 @@ When nested in a model or typed collection, value objects convert through their 
 their member value. A value object composed with `SecretValueObject` redacts `str()` and `repr()` without changing
 primitive conversion.
 
+## Hashing collections
+
+`hash()` includes the contents of lists, tuples, mappings, and sets recursively. List and tuple order matters; mapping and set order does not. Cyclic collections and unsupported unhashable objects raise `TypeError`. Hashes are intended for in-process use: they can collide and are not stable fingerprints across Python processes.
+
+Collection boundaries are shallow: nested values and models can still be mutable. A change to participating state can change the hash, so do not mutate an object while using it as a dictionary key or set member. Use equality when an exact change comparison is required.
+
 ## From Primitives
 
 `from_primitives()` uses constructor annotations to build nested values:
