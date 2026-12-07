@@ -2,6 +2,49 @@
 
 <!-- version list -->
 
+## v1.41.1 (2026-12-07)
+
+### 🐛 Bug Fixes
+
+- Hash nested collection contents in value objects
+  ([`fde4bdb`](https://github.com/adriamontoto/value-object-pattern/commit/fde4bdbcb011584353627d8bfb337fbff439b96e))
+
+- The change fixes the CI lint failure
+  ([`2d1ade0`](https://github.com/adriamontoto/value-object-pattern/commit/2d1ade0f38a5fd46b476aaf380a3ee13ddc5e748))
+
+### 📦 Build System
+
+- Bump the uv-minor-patch group across 1 directory with 3 updates
+  ([#183](https://github.com/adriamontoto/value-object-pattern/pull/183),
+  [`5695551`](https://github.com/adriamontoto/value-object-pattern/commit/5695551b289c05c8978a19cd49cd6022fc185936))
+
+- Exclude current packages
+  ([`8474867`](https://github.com/adriamontoto/value-object-pattern/commit/84748678a385ff5be88b9c49a04390efc65d4d4b))
+
+- Update filelock to resolve security vulnerabilities
+  ([`44c03a4`](https://github.com/adriamontoto/value-object-pattern/commit/44c03a4d3fb24e497c1502b2b560e9c70e77733a))
+
+### 🧹 Chores
+
+- Update content lists ([#188](https://github.com/adriamontoto/value-object-pattern/pull/188),
+  [`54d3bae`](https://github.com/adriamontoto/value-object-pattern/commit/54d3bae258fe499e078458bb3be96735ca0a963e))
+
+- Update content lists ([#186](https://github.com/adriamontoto/value-object-pattern/pull/186),
+  [`2de7da5`](https://github.com/adriamontoto/value-object-pattern/commit/2de7da5c026768cff83b52d56cc1350a1a063aeb))
+
+- Update content lists ([#185](https://github.com/adriamontoto/value-object-pattern/pull/185),
+  [`d73c8cc`](https://github.com/adriamontoto/value-object-pattern/commit/d73c8cc4de752798e79e82775098a6b1c5c838d1))
+
+### 🤖 Continuous Integration
+
+- Bump https://github.com/commitizen-tools/commitizen from v4.18.1 to 4.19.4
+  ([#187](https://github.com/adriamontoto/value-object-pattern/pull/187),
+  [`bc1e362`](https://github.com/adriamontoto/value-object-pattern/commit/bc1e362edfef1802b68c7d34fcd1ceb9568c9a39))
+
+- Bump the actions-minor-patch group across 1 directory with 7 updates
+  ([#184](https://github.com/adriamontoto/value-object-pattern/pull/184),
+  [`6630b6a`](https://github.com/adriamontoto/value-object-pattern/commit/6630b6a408b3e923cd90b4725c1e7e0c5b0a3cd5))
+
 ## v1.41.0 (2026-11-07)
 
 ### ✨ Features
