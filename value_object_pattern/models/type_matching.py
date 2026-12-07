@@ -4,14 +4,40 @@ Helpers for runtime type matching used by generic value objects.
 
 from __future__ import annotations
 
+import typing
 from inspect import isclass
 from types import UnionType
 from typing import Any, Union, get_args, get_origin
 
 
+def resolve_type_alias(expected_type: Any) -> Any:
+    """
+    Unwrap Python 3.12+ type aliases until their underlying annotation is reached.
+
+    Args:
+        expected_type (Any): Runtime annotation, potentially wrapped in one or more type aliases.
+
+    Returns:
+        Any: The underlying annotation, or the original annotation when it is not an alias.
+
+    Raises:
+        ValueError: If aliases directly or indirectly reference each other.
+    """
+    alias_type = getattr(typing, 'TypeAliasType', ())
+    seen: set[int] = set()
+    while isinstance(expected_type, alias_type):
+        if id(expected_type) in seen:
+            raise ValueError('Recursive type aliases are not supported.')
+
+        seen.add(id(expected_type))
+        expected_type = expected_type.__value__
+
+    return expected_type
+
+
 def matches_expected_type(*, value: Any, expected_type: Any) -> bool:
     """
-    Returns whether `value` matches `expected_type`, supporting typing unions and Any.
+    Returns whether `value` matches `expected_type`, supporting aliases, typing unions, and Any.
 
     This matcher keeps Python subclass semantics for most classes, with one important
     exception: `bool` does not match `int` unless `bool` is explicitly included in the
@@ -24,6 +50,7 @@ def matches_expected_type(*, value: Any, expected_type: Any) -> bool:
     Returns:
         bool: Whether the value matches the expected type.
     """
+    expected_type = resolve_type_alias(expected_type)
     if expected_type is Any:
         return True
 
@@ -45,6 +72,7 @@ def matches_expected_type(*, value: Any, expected_type: Any) -> bool:
     if not isclass(object=expected):
         try:
             return isinstance(value, expected)
+
         except TypeError:
             return False
 

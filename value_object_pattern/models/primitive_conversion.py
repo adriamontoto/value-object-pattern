@@ -10,7 +10,7 @@ from inspect import _empty, isclass
 from types import UnionType
 from typing import Any, Union, get_args, get_origin
 
-from .type_matching import matches_expected_type
+from .type_matching import matches_expected_type, resolve_type_alias
 from .value_object import ValueObject
 
 PRIMITIVE_TYPES: tuple[type, ...] = (int, float, str, bool, bytes, bytearray, memoryview, type(None))
@@ -130,8 +130,9 @@ def from_primitive(*, value: Any, expected_type: Any) -> Any:
     """
     Recursively convert a primitive value into `expected_type` when possible.
 
-    Conversion supports value-object classes, model classes, enums, unions, and typed collections. If no conversion path
-    applies, the original value is returned so the caller can perform final type validation.
+    Conversion supports type aliases, value-object classes, model classes, enums, unions, and typed collections.
+    Union candidates are tried in annotation order. If no conversion path applies, the original value is returned so the
+    caller can perform final type validation.
 
     Args:
         value (Any): Primitive value to convert.
@@ -140,6 +141,7 @@ def from_primitive(*, value: Any, expected_type: Any) -> Any:
     Returns:
         Any: Converted value.
     """
+    expected_type = resolve_type_alias(expected_type)
     if expected_type in (_empty, Any):
         return value
 

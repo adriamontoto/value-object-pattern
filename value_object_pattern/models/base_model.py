@@ -19,7 +19,7 @@ from typing import Any, NoReturn, Self, Union, get_args, get_origin, get_type_hi
 
 from ._hashing import make_hashable
 from .primitive_conversion import from_primitive, to_display_primitive, to_primitive
-from .type_matching import matches_expected_type
+from .type_matching import matches_expected_type, resolve_type_alias
 
 
 class BaseModel(ABC):
@@ -358,7 +358,8 @@ class BaseModel(ABC):
         Create an instance from primitive constructor values.
 
         Primitive values are converted according to the constructor annotations, including nested `ValueObject`,
-        `BaseModel`, `Enum`, collection, and union annotations.
+        `BaseModel`, `Enum`, collection, union, and type-alias annotations. Union candidates are tried in annotation
+        order; choose a concrete type explicitly when conversion depends on another field.
 
         Args:
             primitives: Dictionary keyed by constructor parameter name.
@@ -410,7 +411,9 @@ class BaseModel(ABC):
             if parameter_name not in primitives:
                 continue
 
-            expected_type = constructor_annotations.get(parameter_name, parameters[parameter_name].annotation)
+            expected_type = resolve_type_alias(
+                constructor_annotations.get(parameter_name, parameters[parameter_name].annotation)
+            )
             converted_value = from_primitive(
                 value=primitives[parameter_name],
                 expected_type=expected_type,
