@@ -58,6 +58,9 @@ def matches_expected_type(*, value: Any, expected_type: Any) -> bool:
     if origin in (Union, UnionType):
         return any(matches_expected_type(value=value, expected_type=allowed) for allowed in get_args(expected_type))
 
+    if origin in (list, set, frozenset, tuple, dict):
+        return _matches_collection(value=value, origin=origin, arguments=get_args(expected_type))
+
     expected = origin or expected_type
     if expected is type(None):
         return value is None
@@ -77,3 +80,47 @@ def matches_expected_type(*, value: Any, expected_type: Any) -> bool:
             return False
 
     return isinstance(value, expected)
+
+
+def _matches_collection(*, value: Any, origin: Any, arguments: tuple[Any, ...]) -> bool:
+    """
+    Returns whether a collection and its items match a parameterized collection annotation.
+
+    Unparameterized collections only check the container type. `tuple[T, ...]` checks every item against `T`, while
+    fixed-length tuples check length and position.
+
+    Args:
+        value (Any): The value to check.
+        origin (Any): The collection origin, one of list, set, frozenset, tuple or dict.
+        arguments (tuple[Any, ...]): The collection type arguments.
+
+    Returns:
+        bool: Whether the collection and its items match the expected type.
+    """
+    if not isinstance(value, origin):
+        return False
+
+    if not arguments:
+        return True
+
+    if origin is dict:
+        key_type, value_type = arguments if len(arguments) == 2 else (Any, Any)
+        return all(
+            matches_expected_type(value=key, expected_type=key_type)
+            and matches_expected_type(value=item, expected_type=value_type)
+            for key, item in value.items()
+        )
+
+    if origin is tuple:
+        if len(arguments) == 2 and arguments[1] is Ellipsis:
+            return all(matches_expected_type(value=item, expected_type=arguments[0]) for item in value)
+
+        if arguments == ((),):
+            return len(value) == 0
+
+        return len(value) == len(arguments) and all(
+            matches_expected_type(value=item, expected_type=item_type)
+            for item, item_type in zip(value, arguments, strict=True)
+        )
+
+    return all(matches_expected_type(value=item, expected_type=arguments[0]) for item in value)

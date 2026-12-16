@@ -14,6 +14,7 @@ else:
 from abc import ABC, abstractmethod
 from copy import deepcopy
 from inspect import Parameter, _empty, signature
+from keyword import iskeyword
 from types import UnionType
 from typing import Any, NoReturn, Self, Union, get_args, get_origin, get_type_hints
 
@@ -399,6 +400,7 @@ class BaseModel(ABC):
 
         constructor_signature = signature(obj=cls.__init__)
         parameters: dict[str, Parameter] = {parameter.name: parameter for parameter in constructor_signature.parameters.values() if parameter.name != 'self'}  # noqa: E501  # fmt: skip
+        primitives = cls._map_keyword_primitives(primitives=primitives, parameters=parameters)
         missing = {name for name, parameter in parameters.items() if parameter.default is _empty and name not in primitives}  # noqa: E501  # fmt: skip
         extra = set(primitives) - parameters.keys()
 
@@ -431,6 +433,38 @@ class BaseModel(ABC):
             converted_primitives[parameter_name] = converted_value
 
         return cls(**converted_primitives)
+
+    @staticmethod
+    def _map_keyword_primitives(*, primitives: dict[str, Any], parameters: dict[str, Parameter]) -> dict[str, Any]:
+        """
+        Maps Python keyword primitive keys to their PEP 8 trailing-underscore constructor parameters.
+
+        A key such as `not` cannot be a parameter name, so constructors declare `not_`. The key is mapped only when the
+        constructor declares `<keyword>_`, does not declare the bare keyword, and the primitives do not already
+        contain `<keyword>_`.
+
+        Args:
+            primitives (dict[str, Any]): Primitive values keyed by name.
+            parameters (dict[str, Parameter]): Constructor parameters keyed by name.
+
+        Returns:
+            dict[str, Any]: Primitives with keyword keys mapped to their constructor parameter names.
+        """
+        mapped: dict[str, Any] = {}
+        for key, value in primitives.items():
+            parameter_name = f'{key}_'
+            if (
+                iskeyword(key)
+                and key not in parameters
+                and parameter_name in parameters
+                and parameter_name not in primitives
+            ):
+                mapped[parameter_name] = value
+                continue
+
+            mapped[key] = value
+
+        return mapped
 
     @classmethod
     def _get_constructor_annotations(cls) -> dict[str, Any]:
