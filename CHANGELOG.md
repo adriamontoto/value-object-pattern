@@ -2,6 +2,13 @@
 
 <!-- version list -->
 
+## v1.41.4 (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- Match collection items and keyword-named parameters in from_primitives
+  ([`bf128e1`](https://github.com/adriamontoto/value-object-pattern/commit/bf128e1fd08f7a6a3124e369318aff8985046a3f))
+
 ## v1.41.3 (2026-12-07)
 
 ### 🐛 Bug Fixes
