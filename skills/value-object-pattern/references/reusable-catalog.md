@@ -170,6 +170,15 @@ from value_object_pattern.usables.identifiers import UlidValueObject
 `UlidValueObject` validates the canonical 26-character Crockford Base32 representation, rejects values above the
 128-bit maximum, and stores valid values in uppercase. It validates existing identifiers but does not generate them.
 
+## SHA-256 Hashes
+
+```python
+from value_object_pattern.usables.identifiers import Sha256ValueObject
+```
+
+`Sha256ValueObject` validates a 64-character hexadecimal SHA-256 digest in any letter case and stores it in lowercase.
+It rejects prefixed forms such as `sha256:<digest>`. It validates existing digests but does not hash data.
+
 ## World Identifiers
 
 ```python

@@ -1,3 +1,4 @@
+from .sha256_value_object import Sha256ValueObject
 from .ulid_value_object import UlidValueObject
 from .uuid import (
     StringUuidV1ValueObject,
@@ -19,6 +20,7 @@ from .uuid import (
 )
 
 __all__ = (
+    'Sha256ValueObject',
     'StringUuidV1ValueObject',
     'StringUuidV3ValueObject',
     'StringUuidV4ValueObject',

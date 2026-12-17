@@ -1,6 +1,6 @@
 ---
 name: value-object-pattern
-description: Use this skill when working in Python projects that use or should use the value-object-pattern package. Use it for domain primitives, value objects, validation wrappers, DDD-style typed values, reusable validators, primitive conversion, BaseModel aggregates, typed collections, dates, times, durations, UUIDs, ULIDs, language tags, internet and HTTP values, currency codes, EnumerationValueObject, UnionValueObject, or when replacing scattered validation with named immutable objects, even if the user only says "make this field validated" or "avoid primitive obsession."
+description: Use this skill when working in Python projects that use or should use the value-object-pattern package. Use it for domain primitives, value objects, validation wrappers, DDD-style typed values, reusable validators, primitive conversion, BaseModel aggregates, typed collections, dates, times, durations, UUIDs, ULIDs, SHA-256 hashes, language tags, internet and HTTP values, currency codes, EnumerationValueObject, UnionValueObject, or when replacing scattered validation with named immutable objects, even if the user only says "make this field validated" or "avoid primitive obsession."
 license: MIT
 compatibility: Designed for Agent Skills-compatible coding agents and Python 3.11+. Guidance follows the current repository working tree, whose package metadata is 1.37.0; verify the consuming project's pinned version because post-release APIs may not be available there.
 metadata:
