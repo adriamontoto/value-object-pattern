@@ -287,7 +287,7 @@ The package includes reusable validators for common shapes:
 | String formats  | non-empty, trimmed, alpha, alphanumeric, lower/upper case, snake case, kebab case                      |
 | Encoded strings | hexadecimal/Base16, Base32, Base36, ambiguity-free Base56, Bitcoin Base58, standard Base64             |
 | Dates and time  | dates, datetimes, times, durations, their string forms, and timezones                                  |
-| Identifiers     | UUIDs, ULIDs, BCP 47 language tags, world codes, Spanish identifiers, and vehicle plates               |
+| Identifiers     | UUIDs, ULIDs, SHA-256, BCP 47 language tags, world codes, Spanish identifiers, and vehicle plates      |
 | Internet        | URLs, hosts, IP values, MAC addresses, ports, HTTP methods/statuses/media types, slugs, keys, and IMEI |
 | Money           | ISO 4217 currency codes, IBANs, and credit-card values                                                 |
 

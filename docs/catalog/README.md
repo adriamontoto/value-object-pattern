@@ -92,6 +92,7 @@ Identifier validators cover:
 
 - UUID objects and UUID strings for supported UUID versions.
 - Canonical ULID strings.
+- Lowercase-normalized SHA-256 hexadecimal digests.
 - BCP 47 language tags and world identifiers such as ISO 3166 codes, phone codes, country TLDs, and VIN values.
 - Spanish identifiers such as DNI, NIE, NIF, NUSS, passport, phone numbers, and vehicle plates.
 
@@ -99,7 +100,7 @@ Import examples:
 
 ```python
 from value_object_pattern.usables.identifiers.uuid import StringUuidV4ValueObject, UuidV4ValueObject
-from value_object_pattern.usables.identifiers import UlidValueObject
+from value_object_pattern.usables.identifiers import Sha256ValueObject, UlidValueObject
 from value_object_pattern.usables.identifiers.world import Bcp47LanguageTagValueObject
 ```
 

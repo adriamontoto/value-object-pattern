@@ -5,16 +5,16 @@ conversion, and small domain models.
 
 Use this page as the documentation hub:
 
-| Guide                                               | Purpose                                                                           |
-| --------------------------------------------------- | --------------------------------------------------------------------------------- |
-| [Usage Guide](usage/README.md)                      | Define custom value objects, validators, processors, and model composition.       |
-| [Catalog](catalog/README.md)                        | Feature map by reusable value-object category.                                    |
-| [Primitive Catalog](catalog/primitives/README.md)   | Strings, numbers, booleans, bytes, and none value objects.                        |
-| [Date Catalog](catalog/dates/README.md)             | Date, datetime, time, duration, and timezone value objects.                       |
-| [Identifier Catalog](catalog/identifiers/README.md) | UUID, ULID, language-tag, world, Spanish, and vehicle-plate value objects.         |
-| [Internet Catalog](catalog/internet/README.md)      | URL, network, HTTP, key, and metadata value objects.                              |
-| [Money Catalog](catalog/money/README.md)            | Currency-code, IBAN, and credit-card value objects.                               |
-| [Conversion Guide](conversion/README.md)            | Convert value objects, models, enums, collections, and unions to/from primitives. |
+| Guide                                               | Purpose                                                                             |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| [Usage Guide](usage/README.md)                      | Define custom value objects, validators, processors, and model composition.         |
+| [Catalog](catalog/README.md)                        | Feature map by reusable value-object category.                                      |
+| [Primitive Catalog](catalog/primitives/README.md)   | Strings, numbers, booleans, bytes, and none value objects.                          |
+| [Date Catalog](catalog/dates/README.md)             | Date, datetime, time, duration, and timezone value objects.                         |
+| [Identifier Catalog](catalog/identifiers/README.md) | UUID, ULID, SHA-256, language-tag, world, Spanish, and vehicle-plate value objects. |
+| [Internet Catalog](catalog/internet/README.md)      | URL, network, HTTP, key, and metadata value objects.                                |
+| [Money Catalog](catalog/money/README.md)            | Currency-code, IBAN, and credit-card value objects.                                 |
+| [Conversion Guide](conversion/README.md)            | Convert value objects, models, enums, collections, and unions to/from primitives.   |
 | [AI Agent Skill](../skills/value-object-pattern/SKILL.md) | Teach coding agents to select and apply the package safely.                 |
 
 ## Public Import Shapes
