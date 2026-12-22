@@ -6,7 +6,6 @@ from value_object_pattern.decorators import process
 
 @mark.unit_testing
 def test_process_returns_original_function() -> None:
-
     def ensure_something(value: str) -> str:
         return value
 
@@ -28,7 +27,6 @@ def test_process_uses_function_name_when_order_is_provided() -> None:
 
 @mark.unit_testing
 def test_process_uses_function_name_when_order_not_provided() -> None:
-
     @process()
     def ensure_something(value: str) -> None:  # pragma: no cover
         pass

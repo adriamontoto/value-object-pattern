@@ -133,7 +133,7 @@ def test_union_value_object_raises_type_error_when_no_candidate_matches() -> Non
 
 @mark.unit_testing
 def test_union_value_object_delegates_failed_candidates_to_custom_error_hook() -> None:
-    with assert_raises(expected_exception=CustomUnionTypeError):
+    with assert_raises(expected_exception=CustomUnionTypeError, match=r'None'):
         CustomErrorUnionValueObject(value=cast(Any, None))
 
 
@@ -344,7 +344,10 @@ def test_union_value_object_raises_when_allowed_types_are_empty_due_to_patched_t
     with (
         patch('value_object_pattern.models.union_value_object.get_origin', return_value=Union),
         patch('value_object_pattern.models.union_value_object.get_args', return_value=()),
-        assert_raises(expected_exception=TypeError),
+        assert_raises(
+            expected_exception=TypeError,
+            match=r'IntOrStrUnionValueObject value <<<invalid>>> must be of type <<<>>> type\. Got <<<str>>> type\.',
+        ),
     ):
         IntOrStrUnionValueObject(value=cast(Any, 'invalid'))
 

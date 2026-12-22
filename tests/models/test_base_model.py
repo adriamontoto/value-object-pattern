@@ -26,6 +26,22 @@ class IntOrStrModel(BaseModel):
         self.payload = payload
 
 
+class DateRange(BaseModel):
+    from_: int
+    to: int
+
+    def __init__(self, from_: int, to: int) -> None:
+        self.from_ = from_
+        self.to = to
+
+
+class IntListOrStrModel(BaseModel):
+    payload: list[int] | str
+
+    def __init__(self, payload: list[int] | str) -> None:
+        self.payload = payload
+
+
 @mark.unit_testing
 def test_base_model_repr_filters_private_attributes() -> None:
     assert repr(Profile(name='Ada', age=37, private_note='marker')) == "Profile(age=37, name='Ada')"
@@ -151,3 +167,34 @@ def test_base_model_type_label_any() -> None:
 @mark.unit_testing
 def test_base_model_type_label_forward_ref() -> None:
     assert BaseModel._type_label(type=ForwardRef('Later')) == "ForwardRef('Later')"
+
+
+@mark.unit_testing
+def test_base_model_from_primitives_maps_keyword_keys_to_trailing_underscore_parameters() -> None:
+    date_range = DateRange.from_primitives(primitives={'from': 1, 'to': 2})
+
+    assert date_range.from_ == 1
+    assert date_range.to == 2
+
+
+@mark.unit_testing
+def test_base_model_from_primitives_keeps_keyword_key_when_trailing_underscore_key_is_present() -> None:
+    with assert_raises(
+        expected_exception=ValueError,
+        match=r'DateRange primitives <<<from, from_, to>>> must contain all constructor parameters\.',
+    ):
+        DateRange.from_primitives(primitives={'from': 1, 'from_': 1, 'to': 2})
+
+
+@mark.unit_testing
+def test_base_model_from_primitives_accepts_union_collection_with_matching_items() -> None:
+    assert IntListOrStrModel.from_primitives(primitives={'payload': [1, 2]}).payload == [1, 2]
+
+
+@mark.unit_testing
+def test_base_model_from_primitives_rejects_union_collection_with_mismatched_items() -> None:
+    with assert_raises(
+        expected_exception=TypeError,
+        match=r"IntListOrStrModel parameter <<<payload>>> value <<<\[1, 'a'\]>>> must be of type <<<list \| str>>> type\.",  # noqa: E501
+    ):
+        IntListOrStrModel.from_primitives(primitives={'payload': [1, 'a']})

@@ -7,9 +7,12 @@ if version_info >= (3, 12):
 else:
     from typing_extensions import override  # pragma: no cover
 
+import typing
+from datetime import UTC, datetime
 from enum import Enum
+from typing import Any
 
-from pytest import mark, raises as assert_raises
+from pytest import MonkeyPatch, mark, raises as assert_raises
 
 from value_object_pattern import BaseModel, UnionValueObject, ValueObject
 from value_object_pattern.models.collections import DictValueObject, ListValueObject
@@ -52,6 +55,11 @@ def test_to_primitive_converts_set_values() -> None:
 @mark.unit_testing
 def test_to_primitive_converts_frozenset_values() -> None:
     assert to_primitive(value=frozenset({1, 2, 3})) == frozenset({1, 2, 3})
+
+
+class FakeTypeAlias:
+    def __init__(self, value: Any) -> None:
+        self.__value__ = value
 
 
 class Number(ValueObject[int]):
@@ -411,6 +419,29 @@ def test_from_primitive_dict_returns_raw_value_when_input_is_not_dict() -> None:
 def test_from_primitive_type_none_branch_handles_none_and_non_none_values() -> None:
     assert from_primitive(value=None, expected_type=type(None)) is None
     assert from_primitive(value='x', expected_type=type(None)) == 'x'
+
+
+@mark.unit_testing
+def test_from_primitive_converts_iso_string_to_datetime() -> None:
+    converted = from_primitive(value='2024-01-02T03:04:05+00:00', expected_type=datetime)
+
+    assert converted == datetime(year=2024, month=1, day=2, hour=3, minute=4, second=5, tzinfo=UTC)
+
+
+@mark.unit_testing
+def test_from_primitive_keeps_existing_datetime_value() -> None:
+    value = datetime(year=2024, month=1, day=2, hour=3, minute=4, second=5, tzinfo=UTC)
+
+    assert from_primitive(value=value, expected_type=datetime) is value
+
+
+@mark.unit_testing
+def test_from_primitive_resolves_type_aliases(monkeypatch: MonkeyPatch) -> None:
+    monkeypatch.setattr(typing, 'TypeAliasType', FakeTypeAlias, raising=False)
+
+    converted = from_primitive(value=[1, 2], expected_type=FakeTypeAlias(value=list[Number]))
+
+    assert converted == [Number(value=1), Number(value=2)]
 
 
 @mark.unit_testing

@@ -6,7 +6,6 @@ from value_object_pattern.decorators import validation
 
 @mark.unit_testing
 def test_validation_returns_original_function() -> None:
-
     def ensure_something(value: str) -> None:
         _ = value
 
@@ -28,7 +27,6 @@ def test_validation_uses_function_name_when_order_is_provided() -> None:
 
 @mark.unit_testing
 def test_validation_uses_function_name_when_order_not_provided() -> None:
-
     @validation()
     def ensure_something(value: str) -> None:  # pragma: no cover
         pass
@@ -49,7 +47,6 @@ def test_validation_uses_function_name_when_early_process_is_provided() -> None:
 
 @mark.unit_testing
 def test_validation_uses_function_name_when_early_process_not_provided() -> None:
-
     @validation()
     def ensure_something(value: str) -> None:  # pragma: no cover
         pass
