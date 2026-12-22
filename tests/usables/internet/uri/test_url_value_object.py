@@ -164,7 +164,6 @@ def test_url_value_object_non_integer_port() -> None:
 
 @mark.unit_testing
 def test_url_value_object_validation_error_hook_is_overridable() -> None:
-
     class CustomUrlValueObject(UrlValueObject):
         @override
         def _raise_value_has_not_valid_host(self, value: str, host: str) -> NoReturn:

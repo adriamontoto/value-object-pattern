@@ -12,6 +12,17 @@ def test_money_utils_load_iban_lengths() -> None:
 
 
 @mark.unit_testing
+def test_money_utils_load_current_iso4217_codes() -> None:
+    money_utils.get_iso4217_alpha3_codes.cache_clear()
+
+    codes = money_utils.get_iso4217_alpha3_codes()
+
+    assert len(codes) == 178
+    assert {'EUR', 'USD', 'XAD'} <= set(codes)
+    assert 'BGN' not in codes
+
+
+@mark.unit_testing
 def test_validate_luhn_checksum() -> None:
     assert validate_luhn_checksum(value='4111111111111111')
     assert not validate_luhn_checksum(value='4111111111111112')
