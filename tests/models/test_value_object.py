@@ -147,6 +147,36 @@ class ValueObjectD(ValueObjectB, ValueObjectA):
         return value + 'D5'
 
 
+class MultiDigitProcessOrderValueObject(ValueObject[str]):
+    @process(order=10)
+    def _concat_ten(self, value: str) -> str:
+        return value + '10'
+
+    @process(order=2)
+    def _concat_two(self, value: str) -> str:
+        return value + '2'
+
+    @process()
+    def _concat_unordered(self, value: str) -> str:
+        return value + 'N'
+
+
+class MultiDigitValidationOrderValueObject(ValueObject[str]):
+    _validation_calls: ClassVar[list[str]] = []
+
+    @validation(order=10)
+    def _record_ten(self, value: str) -> None:
+        self._validation_calls.append('10')
+
+    @validation(order=2)
+    def _record_two(self, value: str) -> None:
+        self._validation_calls.append('2')
+
+    @validation()
+    def _record_unordered(self, value: str) -> None:
+        self._validation_calls.append('N')
+
+
 @mark.unit_testing
 def test_value_object_reuses_cached_decorated_methods() -> None:
     class CachedHooksValueObject(ValueObject[str]):
@@ -1021,6 +1051,22 @@ def test_value_object_d_validation_order() -> None:
     value_object_d = ValueObjectD(value='')
 
     assert value_object_d.value == 'B1B2B3B5B4A1A2A3A4A5D1D2D3D4D5'
+
+
+@mark.unit_testing
+def test_value_object_process_order_compares_multi_digit_orders_as_numbers() -> None:
+    value_object = MultiDigitProcessOrderValueObject(value='')
+
+    assert value_object.value == '210N'
+
+
+@mark.unit_testing
+def test_value_object_validation_order_compares_multi_digit_orders_as_numbers() -> None:
+    MultiDigitValidationOrderValueObject._validation_calls.clear()
+
+    MultiDigitValidationOrderValueObject(value='')
+
+    assert MultiDigitValidationOrderValueObject._validation_calls == ['2', '10', 'N']
 
 
 @mark.unit_testing

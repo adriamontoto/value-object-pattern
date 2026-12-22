@@ -85,7 +85,35 @@ name = NotEmptyStringValueObject(value='Ada', title='User', parameter='name')
 ```
 
 If validation fails, the error message uses `User name` instead of the reusable class name and default `value`
-parameter.
+parameter:
+
+```python
+from value_object_pattern.usables import NotEmptyStringValueObject
+
+try:
+    NotEmptyStringValueObject(value='', title='User', parameter='name')
+except ValueError as error:
+    assert str(error) == 'User name <<<>>> is an empty string. Only non-empty strings are allowed.'
+```
+
+- `title` defaults to the concrete class name. It replaces the name of every class in the value object's hierarchy
+  that appears in the error message.
+- `parameter` defaults to `value`. It replaces the first occurrence of `value` in the error message.
+- Both must be non-empty strings. `title` must also be trimmed. Otherwise the constructor raises `TypeError` for a
+  non-string and `ValueError` for an empty or untrimmed value.
+- The `.title` and `.parameter` properties return the stored context. `repr()` and equality ignore them.
+
+## Decorators
+
+| Decorator                                            | Import from                       | Purpose                                                 |
+| ---------------------------------------------------- | --------------------------------- | ------------------------------------------------------- |
+| `@validation(order=None, early_process=False)`       | `value_object_pattern`            | Rejects invalid input; the method returns `None`.       |
+| `@process(order=None)`                               | `value_object_pattern`            | Returns the next value; the last result is stored.      |
+| `@classproperty`                                     | `value_object_pattern.decorators` | Read-only property computed from the class.             |
+
+Validation and process hooks run parent classes first. Inside one class, hooks with an explicit `order` run in
+ascending order, then hooks without one run by method name. Give every hook an explicit `order` when one depends on
+another.
 
 ## Work With Semantic Versions
 

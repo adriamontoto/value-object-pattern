@@ -64,7 +64,8 @@ class PositiveQuantity(ValueObject[int]):
             raise ValueError('PositiveQuantity value must be positive.')
 ```
 
-Validation methods run in ascending `order`. Methods without an explicit order are ordered by method name. Prefer
+Hooks from parent classes run first. Inside one class, validation methods run in ascending `order`, then methods
+without an explicit order run by method name. Prefer
 explicit order when one validation depends on another.
 
 Reusable validators delegate failures through protected `_raise_*` methods. Override those methods when a domain value
@@ -228,4 +229,11 @@ NotEmptyStringValueObject(value='Ada', title='User', parameter='name')
 ```
 
 When validation fails, the error message uses the supplied context instead of the reusable class name and default
-`value` parameter.
+`value` parameter. For example, `NotEmptyStringValueObject(value='', title='User', parameter='name')` raises
+`ValueError('User name <<<>>> is an empty string. Only non-empty strings are allowed.')`.
+
+- `title` defaults to the concrete class name and replaces every class name from the hierarchy in the message.
+- `parameter` defaults to `value` and replaces the first occurrence of `value` in the message.
+- Both must be non-empty strings, and `title` must be trimmed: a non-string raises `TypeError`, an empty or untrimmed
+  value raises `ValueError`.
+- `.title` and `.parameter` return the stored context; `repr()` and equality ignore it.

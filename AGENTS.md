@@ -141,6 +141,9 @@ Architecture conventions:
   behavior in their dedicated guides.
 - When public APIs, import paths, reusable value-object behavior, catalog entries, examples, or documented package-version
   facts change, update the installable Agent Skill under `skills/value-object-pattern/` in the same change.
+- Document every public name by name in both `docs/` and `skills/value-object-pattern/`, and in the root README where
+  it fits. This covers value objects, models, secrets, usables, collections, decorators, utilities, and their public
+  methods and options, such as `title`, `parameter`, `order`, and `early_process`.
 
 ## Build And Release
 

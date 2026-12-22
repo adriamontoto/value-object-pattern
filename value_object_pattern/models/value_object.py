@@ -504,22 +504,30 @@ class ValueObject(ABC, Generic[T]):  # noqa: UP046
             MRO: https://docs.python.org/3/howto/mro.html
         """
 
-        def sort_key(item: tuple[str, str, Callable[..., Any]]) -> tuple[int, str, str]:
+        def sort_key(item: tuple[str, str, Callable[..., Any]]) -> tuple[int, int, int, str]:
             """
             Sorts the methods by class hierarchy, method order attribute, and method name.
             The only global variable used is classes_names.
+
+            Decorators store an explicit order as a digit string and a missing order as the method name. Explicit
+            orders are compared as integers, so order 2 runs before order 10, and they run before methods without an
+            explicit order, which are compared by name.
 
             Args:
                 item (tuple[str, str, Callable[..., Any]]): The item to sort.
 
             Returns:
-                tuple[int, str, str]: A tuple with the class index, method order, and method name.
+                tuple[int, int, int, str]: A tuple with the class index, whether the order is implicit, the numeric
+                order, and the method name.
             """
             class_name, method_name, method = item
             class_index = classes_names.get(class_name, 999)
-            order = getattr(method, '_order', method_name)
+            order = str(getattr(method, '_order', method_name))
 
-            return int(class_index), order, method_name  # type: ignore[ty:unsound-return]
+            if order.isdigit():
+                return int(class_index), 0, int(order), method_name
+
+            return int(class_index), 1, 0, method_name
 
         classes = self._post_order_dfs_mro(cls=instance.__class__, cut_off=ValueObject)
         classes_names = {cls.__name__: index for index, cls in enumerate(iterable=classes)}
