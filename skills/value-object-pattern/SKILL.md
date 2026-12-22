@@ -1,6 +1,6 @@
 ---
 name: value-object-pattern
-description: Use this skill when working in Python projects that use or should use the value-object-pattern package. Use it for domain primitives, value objects, validation wrappers, DDD-style typed values, reusable validators, primitive conversion, BaseModel aggregates, typed collections, dates, times, durations, UUIDs, ULIDs, language tags, internet and HTTP values, currency codes, EnumerationValueObject, UnionValueObject, or when replacing scattered validation with named immutable objects, even if the user only says "make this field validated" or "avoid primitive obsession."
+description: Use this skill when working in Python projects that use or should use the value-object-pattern package. Use it for domain primitives, value objects, validation wrappers, DDD-style typed values, reusable validators, semantic versions, primitive conversion, BaseModel aggregates, typed collections, dates, times, durations, UUIDs, ULIDs, language tags, internet and HTTP values, currency codes, EnumerationValueObject, UnionValueObject, or when replacing scattered validation with named immutable objects, even if the user only says "make this field validated" or "avoid primitive obsession."
 license: MIT
 compatibility: Designed for Agent Skills-compatible coding agents and Python 3.11+. Guidance follows the current repository working tree, whose package metadata is 1.37.0; verify the consuming project's pinned version because post-release APIs may not be available there.
 metadata:
@@ -95,8 +95,13 @@ class TenantName(NotEmptyStringValueObject, TrimmedStringValueObject):
 - Do not scatter the same validation rule across services after creating a value object.
 - Do not compare a value object directly with a raw primitive unless the project has intentionally added that behavior.
 - Do not mutate value objects; create a new instance or use collection helpers that return a new instance.
+- Import `SemanticVersionValueObject` from `value_object_pattern.usables.internet`. It accepts only normal
+  `major.minor.patch` strings. Its `increase_patch()`, `increase_minor()`, and `increase_major()` methods return new
+  instances; retain the result to advance a version.
 - Do not call `.value` too early inside domain logic. Keep rich types until crossing a primitive-only boundary.
 - Do not use current time implicitly in tests for date/datetime helpers. Pass explicit reference dates or datetimes.
+- Date and datetime string value objects use standard-library ISO parsing. Convert human-readable or ambiguous dates
+  to complete ISO strings before construction; see the date/time contract in `references/reusable-catalog.md`.
 
 ## When Editing This Repository
 

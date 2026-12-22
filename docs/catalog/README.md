@@ -114,6 +114,7 @@ Internet validators cover:
 | URLs and hosts         | `UrlValueObject`, `HttpUrlValueObject`, `HttpsUrlValueObject`, `HostValueObject`, `DomainOrLocalhostValueObject`, `DomainValueObject` |
 | Addresses and networks | IPv4, IPv6, IP address, IP network, IPv4 network, IPv6 network                                                                        |
 | HTTP protocol values   | methods, status codes with reason phrases, and parameterized media types                                                              |
+| Software versions      | normal semantic versions with major, minor, and patch components                                                                     |
 | Network metadata       | MAC address formats, ports, AWS cloud regions, user agents                                                                            |
 | Keys and slugs         | snake-case keys, kebab-case keys, slugs                                                                                               |
 | Contact-like values    | email addresses, IMEI values                                                                                                          |
@@ -128,6 +129,7 @@ from value_object_pattern.usables.internet import (
     HttpStatusCodeValueObject,
     IpAddressValueObject,
     MediaTypeValueObject,
+    SemanticVersionValueObject,
 )
 from value_object_pattern.usables.internet.uri import UrlValueObject
 ```

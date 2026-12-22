@@ -1,7 +1,7 @@
 # Internet Value Objects
 
-Internet value objects validate web, network, and protocol-shaped strings. They are useful for accepting structured
-configuration and user-facing input before the value reaches lower-level networking code.
+Internet value objects validate web, network, protocol, and software-version values. They are useful for accepting
+structured configuration and user-facing input before the value is used by application code.
 
 ## Imports
 
@@ -16,6 +16,7 @@ from value_object_pattern.usables.internet import (
     IpNetworkValueObject,
     MediaTypeValueObject,
     PortValueObject,
+    SemanticVersionValueObject,
 )
 from value_object_pattern.usables.internet.uri import HttpsUrlValueObject, UrlValueObject
 ```
@@ -98,6 +99,17 @@ assert html.top_level_type == 'text'
 assert html.subtype == 'html'
 assert html.parameters == {'charset': 'UTF-8'}
 ```
+
+## Semantic Versions
+
+| Value Object                 | Rule                                                          |
+| ---------------------------- | ------------------------------------------------------------- |
+| `SemanticVersionValueObject` | Accepts normal semantic versions in `major.minor.patch` form. |
+
+`SemanticVersionValueObject` requires three non-negative ASCII integers without leading zeros. It rejects prefixes,
+pre-release identifiers, build metadata, and surrounding whitespace. Its `major`, `minor`, and `patch` properties return
+integers. See [semantic-version increments](../../usage/README.md#work-with-semantic-versions) for methods that create a
+new version while preserving the original.
 
 ## Keys, Slugs, And Metadata
 

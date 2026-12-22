@@ -223,6 +223,9 @@ types and messages. Native behavior outside a wrapper operation, including `mapp
 
 - `BaseModel.from_primitives(primitives={...})` expects constructor parameter names, not arbitrary object attributes.
 - Extra or missing constructor parameters are rejected.
+- Datetime annotations convert ISO-format strings with `datetime.fromisoformat`, including in nested models and
+  collections. Offsets are preserved; domain validators own offset requirements and UTC normalization. Invalid direct
+  datetime strings raise `ValueError`, while union candidates are tried in annotation order.
 - Collection `.from_primitives()` methods use `value=...`, while `BaseModel.from_primitives()` uses `primitives=...`.
 - `ListValueObject` can be constructed inline as `ListValueObject[T](...)`.
 - `DictValueObject` can be constructed inline as `DictValueObject[K, V](...)`.

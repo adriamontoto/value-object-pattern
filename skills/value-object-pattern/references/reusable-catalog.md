@@ -138,14 +138,21 @@ from value_object_pattern.usables.dates import (
 | `NegativeOrZeroDurationValueObject` | Exact durations lower than or equal to zero.                                                               |
 | `PositiveDurationValueObject`       | Exact durations greater than zero.                                                                         |
 | `PositiveOrZeroDurationValueObject` | Exact durations greater than or equal to zero.                                                             |
-| `StringDateValueObject`             | String dates in the configured package format; same date helpers.                                          |
-| `StringDatetimeValueObject`         | String datetimes in the configured package format; same datetime helpers.                                  |
+| `StringDateValueObject`             | Trimmed ISO strings accepted by `date.fromisoformat`, normalized to calendar dates; same date helpers.     |
+| `StringDatetimeValueObject`         | Supported trimmed ISO forms validated with `datetime.fromisoformat`, normalized to UTC; same helpers.    |
 | `TimeValueObject`                   | Exact `datetime.time` values, including naive and timezone-aware times.                                    |
-| `StringTimeValueObject`             | ISO time strings normalized through `datetime.time.isoformat`.                                             |
+| `StringTimeValueObject`             | ISO time strings with hours `00`-`23`, normalized through `datetime.time.isoformat`.                       |
 | `TimezoneValueObject`               | `tzinfo` objects.                                                                                          |
 | `StringTimezoneValueObject`         | Timezone names as strings.                                                                                 |
 
 Pass explicit `reference_date` or `reference_datetime` in tests.
+
+ISO-only date parsing is a breaking change from earlier permissive releases: convert human-readable, ambiguous,
+and incomplete inputs to complete ISO strings before construction. Date-only value objects reject strings with a
+time component. `Z` and explicit offsets are supported for datetimes; naive datetimes retain local-time interpretation
+before UTC normalization. Calendar-year helpers clamp February 29 anniversaries to February 28 in non-leap years.
+Datetime separators are `T`, `t`, or a space; hours are 0 through 23, with fractions allowed only on seconds.
+Arbitrary separators, fractional hours/minutes, and end-of-day `24:00` forms are rejected across supported versions.
 
 ## UUID Identifiers
 
@@ -222,6 +229,7 @@ from value_object_pattern.usables.internet import (
     IpNetworkValueObject,
     MediaTypeValueObject,
     PortValueObject,
+    SemanticVersionValueObject,
 )
 from value_object_pattern.usables.internet.uri import HttpsUrlValueObject, UrlValueObject
 ```
@@ -253,6 +261,27 @@ Addresses, networks, and protocol values:
 | `MediaTypeValueObject`      | HTTP media types with optional parameters; normalizes type, subtype, and parameter names; exposes parsed properties and common named constructors. |
 | `HttpMethodValueObject`     | Supported case-sensitive HTTP method names; named constructors such as `GET()`, `POST()`, and `QUERY()`.                                 |
 | `HttpStatusCodeValueObject` | Integer HTTP response status codes from `100` through `599`; known codes have named constructors and `reason_phrase`.                    |
+
+Semantic versions:
+
+`SemanticVersionValueObject` is exported from `value_object_pattern.usables.internet`. It preserves the input string
+and requires non-negative ASCII integer components without leading zeros. It rejects version prefixes, pre-release
+identifiers, build metadata, and surrounding whitespace.
+
+```python
+from value_object_pattern.usables.internet import SemanticVersionValueObject
+
+version = SemanticVersionValueObject(value='1.2.3')
+assert (version.major, version.minor, version.patch) == (1, 2, 3)
+assert version.increase_patch().value == '1.2.4'
+assert version.increase_minor().value == '1.3.0'
+assert version.increase_major().value == '2.0.0'
+assert version.value == '1.2.3'
+```
+
+Each increment returns a new instance of the same concrete subclass, preserving `title` and `parameter` and rerunning
+validation. Increasing minor resets patch to zero; increasing major resets minor and patch to zero. Override
+`_raise_value_is_not_semantic_version(value)` to customize format errors.
 
 Keys, slugs, and metadata:
 

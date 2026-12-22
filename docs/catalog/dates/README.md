@@ -34,12 +34,49 @@ from value_object_pattern.usables.dates import (
 | `NegativeOrZeroDurationValueObject` | Accepts durations lower than or equal to zero.                                                            |
 | `PositiveDurationValueObject`       | Accepts durations greater than zero.                                                                      |
 | `PositiveOrZeroDurationValueObject` | Accepts durations greater than or equal to zero.                                                          |
-| `StringDateValueObject`             | Accepts string dates in the configured package format.                                                    |
-| `StringDatetimeValueObject`         | Accepts string datetimes in the configured package format.                                                |
+| `StringDateValueObject`             | Accepts ISO dates parsed by `datetime.date.fromisoformat` and stores normalized calendar dates.           |
+| `StringDatetimeValueObject`         | Accepts the ISO forms below, validates them with `datetime.datetime.fromisoformat`, and stores UTC.       |
 | `TimeValueObject`                   | Accepts exact `datetime.time` values, including naive and timezone-aware times.                            |
-| `StringTimeValueObject`             | Accepts strings parsed by `datetime.time.fromisoformat` and stores normalized ISO time strings.            |
+| `StringTimeValueObject`             | Accepts `time.fromisoformat` strings with hours `00`-`23` and stores normalized ISO time.                 |
 | `TimezoneValueObject`               | Accepts timezone objects.                                                                                 |
 | `StringTimezoneValueObject`         | Accepts timezone names as strings.                                                                        |
+
+## ISO String Inputs
+
+Date and datetime strings use the Python standard-library ISO parsers. Inputs must already be trimmed, and invalid
+dates retain the value objects' existing validation errors.
+
+```python
+from value_object_pattern.usables.dates import StringDateValueObject, StringDatetimeValueObject
+
+assert StringDateValueObject(value='20000520').value == '2000-05-20'
+assert StringDateValueObject(value='2000-W20-6').value == '2000-05-20'
+assert StringDatetimeValueObject(value='2000-05-20T08:30:00Z').value == '2000-05-20T08:30:00+00:00'
+assert StringDatetimeValueObject(value='2000-05-20T08:30:00+02:00').value == '2000-05-20T06:30:00+00:00'
+```
+
+Naive ISO datetimes keep the existing local-time interpretation when converted to UTC. Include `Z` or an explicit
+offset when the result must be independent of the machine's local timezone.
+
+Datetimes accept calendar or ISO week dates, optionally followed by a time separated by `T`, `t`, or a space.
+Times support hours, hours and minutes, or hours/minutes/seconds, with consistent colon-separated or compact notation.
+Fractions are accepted on seconds, and UTC `Z` or signed numeric offsets are supported. Fractional hours/minutes,
+arbitrary separator characters, and end-of-day `24:00` forms are rejected consistently across supported Python versions.
+
+### Migrating From Permissive Parsing
+
+ISO-only parsing is a breaking input-format change for the next major release. Human-readable inputs such as
+`May 20, 2000`, ambiguous slash-separated dates, and partial dates such as `2000-05` are rejected. Convert them to a
+complete ISO representation before construction; for example, replace `May 20, 2000` with `2000-05-20`.
+
+`StringDateValueObject` also rejects datetime strings instead of discarding their time component. Use
+`StringDatetimeValueObject` when the input includes a time.
+
+### Calendar Years
+
+`calculate_age()` counts completed calendar years and preserves the time of day for datetime values. A February 29
+anniversary falls on February 28 in a non-leap year and on February 29 in a leap year. Calendar calculations use
+internal standard-library helpers and do not require `python-dateutil`.
 
 ## Example
 

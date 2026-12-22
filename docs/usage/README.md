@@ -66,6 +66,33 @@ name = NotEmptyStringValueObject(value='Ada', title='User', parameter='name')
 If validation fails, the error message uses `User name` instead of the reusable class name and default `value`
 parameter.
 
+## Work With Semantic Versions
+
+`SemanticVersionValueObject` validates the normal `major.minor.patch` form defined by
+[Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html). Each component must be a non-negative ASCII integer
+without leading zeros. Prefixes such as `v`, pre-release identifiers, build metadata, and surrounding whitespace are
+rejected.
+
+```python
+from value_object_pattern.usables.internet import SemanticVersionValueObject
+
+version = SemanticVersionValueObject(value='1.2.3')
+
+assert (version.major, version.minor, version.patch) == (1, 2, 3)
+assert version.increase_patch().value == '1.2.4'
+assert version.increase_minor().value == '1.3.0'
+assert version.increase_major().value == '2.0.0'
+assert version.value == '1.2.3'
+
+# Keep the returned object when the domain should advance to the next version.
+version = version.increase_patch()
+assert version.value == '1.2.4'
+```
+
+Value objects are immutable, so each increment returns a new instance. Increasing minor resets patch to zero;
+increasing major resets minor and patch to zero. Increment methods preserve the concrete subclass, `title`, and
+`parameter`, and run construction validation again, including any additional subclass rules.
+
 ## Use BaseModel For Aggregates
 
 `BaseModel` helps convert nested value objects to and from primitives:
@@ -87,6 +114,10 @@ assert user.to_primitives() == {'age': 42, 'name': 'Ada'}
 ```
 
 Double-underscore private attributes are omitted from public representation and primitive output.
+
+Datetime annotations accept ISO-format strings during primitive conversion, including in nested models and
+collections. The parsed datetime preserves its offset; use domain validation to require an offset or normalize to UTC.
+Invalid datetime strings raise `ValueError` for a direct datetime annotation. Union candidates are tried in order.
 
 ## Use Collection Value Objects
 
