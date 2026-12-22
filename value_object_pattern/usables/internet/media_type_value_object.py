@@ -105,27 +105,26 @@ class MediaTypeValueObject(NotEmptyStringValueObject, TrimmedStringValueObject):
         Returns:
             str: The normalized media type.
         """
-        parsed_media_type = self._parse_media_type(value=value)
-        if parsed_media_type is None:
-            self._raise_value_is_not_media_type(value=value)
-
-        media_type, subtype, parameters = parsed_media_type
+        media_type, subtype, parameters = self._parsed_media_type(value=value)
 
         return f'{media_type}/{subtype}{"".join(f"; {name}={serialized_value}" for name, _, serialized_value in parameters)}'  # noqa: E501
 
-    def _parsed_media_type(self) -> tuple[str, str, tuple[tuple[str, str, str], ...]]:
+    def _parsed_media_type(self, value: str) -> tuple[str, str, tuple[tuple[str, str, str], ...]]:
         """
-        Return the parsed components of the stored media type.
+        Return the parsed components of a media type or raise when it is invalid.
+
+        Args:
+            value (str): The media type to parse.
 
         Returns:
             tuple[str, str, tuple[tuple[str, str, str], ...]]: The normalized type, subtype, and parameters.
 
         Raises:
-            ValueError: If the immutable stored value is not a valid media type.
+            ValueError: If the value is not a valid media type or repeats a parameter.
         """
-        parsed_media_type = self._parse_media_type(value=self.value)
+        parsed_media_type = self._parse_media_type(value=value)
         if parsed_media_type is None:
-            self._raise_value_is_not_media_type(value=self.value)
+            self._raise_value_is_not_media_type(value=value)
 
         return parsed_media_type
 
@@ -136,8 +135,17 @@ class MediaTypeValueObject(NotEmptyStringValueObject, TrimmedStringValueObject):
 
         Returns:
             str: The lowercase top-level type, such as `application` or `text`.
+
+        Example:
+        ```python
+        from value_object_pattern.usables.internet import MediaTypeValueObject
+
+        media_type = MediaTypeValueObject(value='Application/JSON; Charset="UTF-8"')
+        print(media_type.top_level_type)
+        # >>> 'application'
+        ```
         """
-        top_level_type, _, _ = self._parsed_media_type()
+        top_level_type, _, _ = self._parsed_media_type(value=self.value)
 
         return top_level_type
 
@@ -148,8 +156,17 @@ class MediaTypeValueObject(NotEmptyStringValueObject, TrimmedStringValueObject):
 
         Returns:
             str: The lowercase subtype, such as `json` or `vnd.example+json`.
+
+        Example:
+        ```python
+        from value_object_pattern.usables.internet import MediaTypeValueObject
+
+        media_type = MediaTypeValueObject(value='Application/JSON; Charset="UTF-8"')
+        print(media_type.subtype)
+        # >>> 'json'
+        ```
         """
-        _, subtype, _ = self._parsed_media_type()
+        _, subtype, _ = self._parsed_media_type(value=self.value)
 
         return subtype
 
@@ -160,8 +177,17 @@ class MediaTypeValueObject(NotEmptyStringValueObject, TrimmedStringValueObject):
 
         Returns:
             dict[str, str]: Parameter names mapped to unquoted and unescaped semantic values.
+
+        Example:
+        ```python
+        from value_object_pattern.usables.internet import MediaTypeValueObject
+
+        media_type = MediaTypeValueObject(value='Application/JSON; Charset="UTF-8"')
+        print(media_type.parameters)
+        # >>> {'charset': 'UTF-8'}
+        ```
         """
-        _, _, parameters = self._parsed_media_type()
+        _, _, parameters = self._parsed_media_type(value=self.value)
 
         return {name: value for name, value, _ in parameters}
 
@@ -176,8 +202,7 @@ class MediaTypeValueObject(NotEmptyStringValueObject, TrimmedStringValueObject):
         Raises:
             ValueError: If the value is not a valid media type.
         """
-        if self._parse_media_type(value=value) is None:
-            self._raise_value_is_not_media_type(value=value)
+        self._parsed_media_type(value=value)
 
     def _raise_value_is_not_media_type(self, value: str) -> NoReturn:
         """
