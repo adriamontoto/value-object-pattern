@@ -25,134 +25,14 @@ from value_object_pattern.models.type_matching import matches_expected_type
 T = TypeVar('T', bound=Any)
 
 
-def _validate_list_type_argument(*, type_argument: Any) -> None:
-    """
-    Validate a type argument used by ListValueObject.
-
-    Args:
-        type_argument: The type argument to validate.
-
-    Raises:
-        TypeError: If the type argument is not a type-like annotation.
-    """
-    if isinstance(type_argument, TypeVar):
-        return
-
-    if type(type_argument) is not type and not isclass(object=type_argument) and get_origin(tp=type_argument) is None:
-        raise TypeError(f'ListValueObject[...] <<<{type_argument}>>> must be a type. Got <<<{type(type_argument).__name__}>>> type.')  # noqa: E501  # fmt: skip
-
-
-class _ListValueObjectAlias:
-    """
-    Runtime alias returned by `ListValueObject[T]`.
-
-    The item type must be available before `ValueObject.__init__` validates the list. This alias keeps subclass
-    declarations working through `__mro_entries__` and supports direct inline construction by creating a parameterized
-    runtime subclass before validation starts.
-    """
-
-    _runtime_classes: ClassVar[dict[Any, type[ListValueObject[Any]]]] = {}
-
-    def __init__(self, *, origin: type[ListValueObject[Any]], type_argument: Any) -> None:
-        """
-        Create a runtime alias for a parameterized ListValueObject.
-
-        Args:
-            origin: The original ListValueObject class.
-            type_argument: The type argument used in `ListValueObject[T]`.
-        """
-        self.__origin__ = origin
-        self.__args__ = (type_argument,)
-
-    def __call__(self, *args: Any, **kwargs: Any) -> Any:
-        """
-        Construct an inline parameterized ListValueObject instance.
-
-        Args:
-            *args: Positional arguments passed to the generated value object subclass.
-            **kwargs: Keyword arguments passed to the generated value object subclass.
-
-        Returns:
-            Any: The constructed value object.
-        """
-        return self._runtime_class()(*args, **kwargs)
-
-    def __getattr__(self, name: str) -> Any:
-        """
-        Delegate class attribute access to the generated runtime subclass.
-
-        Args:
-            name: The attribute name to retrieve.
-
-        Returns:
-            Any: The resolved attribute.
-        """
-        return getattr(self._runtime_class(), name)
-
-    def __mro_entries__(self, bases: tuple[type, ...]) -> tuple[type[ListValueObject[Any]], ...]:
-        """
-        Return the origin class when the alias is used as a base class.
-
-        Args:
-            bases: The original class bases supplied by Python.
-
-        Returns:
-            tuple[type[ListValueObject[Any]], ...]: The base classes to use for MRO construction.
-        """
-        _ = bases
-
-        return (self.__origin__,)
-
-    def _runtime_class(self) -> type[ListValueObject[Any]]:
-        """
-        Return the generated runtime subclass for this alias.
-
-        Returns:
-            type[ListValueObject[Any]]: The runtime subclass.
-        """
-        type_argument, *_ = self.__args__
-        _validate_list_type_argument(type_argument=type_argument)
-        key = (self.__origin__, type_argument)
-        if key not in self._runtime_classes:
-            self._runtime_classes[key] = type(
-                f'{self.__origin__.__name__}[{self._format_type_argument(type=type_argument)}]',
-                (self.__origin__,),
-                {
-                    '_is_inline_parameterized_list_value_object': True,
-                    '_type': type_argument,
-                },
-            )
-
-        return self._runtime_classes[key]
-
-    @staticmethod
-    def _format_type_argument(*, type: Any) -> str:
-        """
-        Return a compact type-argument label for generated runtime class names.
-
-        Args:
-            type: The type argument to format.
-
-        Returns:
-            str: A readable type label.
-        """
-        origin = get_origin(tp=type)
-        if origin in (Union, UnionType):
-            return ' | '.join(_ListValueObjectAlias._format_type_argument(type=allowed) for allowed in get_args(type))
-
-        if hasattr(type, '__name__'):
-            return type.__name__  # type: ignore[ty:unsound-return]
-
-        return str(type).replace('typing.', '')
-
-
 class ListValueObject(ValueObject[list[T]], Generic[T]):  # noqa: UP046
     """
     Validate list values and every item against the declared item type.
 
-    `ListValueObject[T]` stores an immutable wrapper around a list. Mutating helpers such as `add()`, `extend()`, and
-    `delete()` return new value-object instances instead of changing the current object. Primitive helpers convert raw
-    items into the declared item type before applying the operation.
+    `ListValueObject[T]` stores an immutable wrapper around a list. The input list and the public `.value` property are
+    copied at the collection boundary, while nested items are not deep-copied. The constructor and update helpers
+    convert typed or primitive items into the declared item type. Helpers such as `add()`, `extend()`, and `delete()`
+    return new value-object instances instead of changing the current object.
 
     Example:
     ```python
@@ -170,19 +50,81 @@ class ListValueObject(ValueObject[list[T]], Generic[T]):  # noqa: UP046
     """
 
     _type: T
+    _runtime_classes: ClassVar[dict[tuple[Any, Any], type[Any]]] = {}
+
+    @classmethod
+    def _ensure_type_argument_is_type(cls, value: Any) -> None:
+        """
+        Ensure the generic item argument is a type-like annotation.
+
+        Args:
+            value: Generic item argument to validate.
+
+        Raises:
+            TypeError: If the argument is not type-like.
+        """
+        if not (
+            isinstance(value, TypeVar)
+            or type(value) is type
+            or isclass(object=value)
+            or get_origin(tp=value) is not None
+        ):
+            cls._raise_type_argument_is_not_type(value=value)
+
+    @classmethod
+    def _raise_missing_type_arguments(cls) -> NoReturn:
+        """
+        Raise the missing generic-argument error for a named subclass.
+
+        Raises:
+            TypeError: Always.
+        """
+        raise TypeError('ListValueObject must be parameterized, e.g. "class InIntListValueObject(ListValueObject[int])".')  # noqa: E501  # fmt: skip
+
+    @classmethod
+    def _raise_type_argument_is_not_type(cls, value: Any) -> NoReturn:
+        """
+        Raise the invalid generic-type-argument error.
+
+        Args:
+            value: Invalid type argument.
+
+        Raises:
+            TypeError: Always.
+        """
+        raise TypeError(f'ListValueObject[...] <<<{value}>>> must be a type. Got <<<{type(value).__name__}>>> type.')  # noqa: E501  # fmt: skip
 
     @classmethod
     def __class_getitem__(cls, item: Any) -> Any:
         """
-        Return a runtime alias that supports subclassing and inline construction.
+        Return a cached parameterized ListValueObject class.
 
         Args:
             item: The type argument used in `ListValueObject[item]`.
 
         Returns:
-            Any: A runtime alias for the parameterized ListValueObject.
+            Any: A parameterized ListValueObject class.
         """
-        return _ListValueObjectAlias(origin=cls, type_argument=item)
+        cls._ensure_type_argument_is_type(value=item)
+
+        key = (cls, item)
+        if key not in cls._runtime_classes:
+            origin = get_origin(tp=item)
+            if origin in (Union, UnionType):
+                type_label = ' | '.join(cls._format_single_type(type=allowed) for allowed in get_args(item))
+            else:
+                type_label = cls._format_single_type(type=item)
+
+            cls._runtime_classes[key] = type(
+                f'{cls.__name__}[{type_label}]',
+                (cls,),
+                {
+                    '_is_parameterized_list_value_object': True,
+                    '_type': item,
+                },
+            )
+
+        return cls._runtime_classes[key]
 
     @override
     def __init_subclass__(cls, **kwargs: Any) -> None:
@@ -198,22 +140,68 @@ class ListValueObject(ValueObject[list[T]], Generic[T]):  # noqa: UP046
         """
         super().__init_subclass__(**kwargs)
 
-        if getattr(cls, '_is_inline_parameterized_list_value_object', False):
+        if cls.__dict__.get('_is_parameterized_list_value_object', False):
             return
 
-        for base in getattr(cls, '__orig_bases__', ()):
-            if get_origin(tp=base) is ListValueObject or getattr(base, '__origin__', None) is ListValueObject:
-                _type, *_ = get_args(tp=base) or base.__args__
+        if not hasattr(cls, '_type'):
+            cls._raise_missing_type_arguments()
 
-                _validate_list_type_argument(type_argument=_type)
-                cls._type = _type
-                return
+    @override
+    def __init__(self, *, value: list[Any], title: str | None = None, parameter: str | None = None) -> None:
+        """
+        Create a list value object from typed or primitive items.
 
-        raise TypeError('ListValueObject must be parameterized, e.g. "class InIntListValueObject(ListValueObject[int])".')  # noqa: E501  # fmt: skip
+        Primitive items are converted to the declared item type before validation. The input list is copied at the
+        collection boundary.
+
+        Args:
+            value (list[Any]): Typed or primitive items to convert, validate, and store.
+            title (str | None, optional): Title used in validation errors. Defaults to None.
+            parameter (str | None, optional): Parameter used in validation errors. Defaults to None.
+
+        Example:
+        ```python
+        from value_object_pattern.models.collections import ListValueObject
+        from value_object_pattern.usables import EvenIntegerValueObject
+
+
+        four = EvenIntegerValueObject(value=4)
+        values = ListValueObject[EvenIntegerValueObject](value=[2, four])
+        assert values.value == [EvenIntegerValueObject(value=2), four]
+        ```
+        """
+        if isinstance(value, list):
+            value = [from_primitive(value=item, expected_type=self._type) for item in value]
+
+        super().__init__(value=cast(list[T], value), title=title, parameter=parameter)
+
+    @override
+    def _process(self, value: list[T]) -> list[T]:
+        """
+        Process a list value and keep a defensive copy of the processed result.
+
+        Args:
+            value (list[T]): The list to process.
+
+        Returns:
+            list[T]: A copied processed list.
+        """
+        return super()._process(value=value).copy()
+
+    @override
+    @property
+    def value(self) -> list[T]:
+        """
+        Return a shallow copy of the wrapped list.
+
+        Returns:
+            list[T]: A copy that cannot mutate the stored collection.
+        """
+        return self._value.copy()
 
     def __contains__(self, item: Any) -> bool:
         """
-        Returns True if the value object value contains the item, otherwise False.
+        Returns True if the value object value contains the item or primitive item, otherwise False.
 
         Args:
             item (Any): The item to check.
@@ -235,7 +223,84 @@ class ListValueObject(ValueObject[list[T]], Generic[T]):  # noqa: UP046
         # >>> True
         ```
         """
+        item = from_primitive(value=item, expected_type=self._type)
+
         return item in self._value
+
+    def __getitem__(self, index: int | slice) -> T | list[T]:
+        """
+        Returns the item or slice at the specified index.
+
+        Args:
+            index (int | slice): The index or slice to retrieve.
+
+        Raises:
+            IndexError: If an integer index is outside the list bounds.
+
+        Returns:
+            T | list[T]: The item at an integer index or the items in a slice.
+
+        Example:
+        ```python
+        from value_object_pattern.models.collections import ListValueObject
+
+
+        class IntListValueObject(ListValueObject[int]):
+            pass
+
+
+        sequence = IntListValueObject(value=[1, 2, 3])
+        print(sequence[0])
+        print(sequence[1:])
+        # >>> 1
+        # >>> [2, 3]
+        ```
+        """
+        try:
+            return self._value[index]
+
+        except IndexError as error:
+            self._raise_index_error(index=index, error=error)
+
+    def count(self, item: Any) -> int:
+        """
+        Return the number of occurrences of a typed or primitive item.
+
+        Args:
+            item (Any): The typed or primitive item to count.
+
+        Returns:
+            int: The number of matching items.
+        """
+        item = from_primitive(value=item, expected_type=self._type)
+
+        return self._value.count(item)
+
+    def index(self, item: Any, start: int = 0, stop: int | None = None) -> int:
+        """
+        Return the first index of a typed or primitive item.
+
+        Args:
+            item (Any): The typed or primitive item to find.
+            start (int, optional): The starting index. Defaults to 0.
+            stop (int | None, optional): The exclusive ending index. Defaults to None.
+
+        Raises:
+            ValueError: If the item is not found in the selected range.
+
+        Returns:
+            int: The index of the first matching item.
+        """
+        item = from_primitive(value=item, expected_type=self._type)
+
+        try:
+            if stop is None:
+                return self._value.index(item, start)
+
+            return self._value.index(item, start, stop)
+
+        except ValueError as error:
+            self._raise_value_not_found_when_indexing(value=item, error=error)
 
     def __iter__(self) -> Iterator[T]:
         """
@@ -535,46 +600,9 @@ class ListValueObject(ValueObject[list[T]], Generic[T]):  # noqa: UP046
         # >>> False
         ```
         """
-        return self.__class__(value=[*self._value, item])
-
-    def add_from_primitives(self, *, item: Any) -> Self:
-        """
-        Returns a new ListValueObject with the item created from a primitives added to the end.
-
-        Args:
-            item (Any): The primitives item to convert and add.
-
-        Raises:
-            TypeError: If the item is not of type T.
-
-        Returns:
-            Self: A new ListValueObject with the item added.
-
-        Example:
-        ```python
-        from value_object_pattern.models import ValueObject
-        from value_object_pattern.models.collections import ListValueObject
-
-
-        class Age(ValueObject[int]):
-            pass
-
-
-        class AgeListValueObject(ListValueObject[Age]):
-            pass
-
-
-        sequence = AgeListValueObject(value=[Age(value=10), Age(value=20)])
-        new_sequence = sequence.add_from_primitives(item=30)
-        print(new_sequence)
-        print(id(sequence) == id(new_sequence))
-        # >>> [10, 20, 30]
-        # >>> False
-        ```
-        """
         item = from_primitive(value=item, expected_type=self._type)
 
-        return self.add(item=item)
+        return self.__class__(value=[*self._value, item])
 
     def extend(self, *, items: list[Any]) -> Self:
         """
@@ -606,46 +634,102 @@ class ListValueObject(ValueObject[list[T]], Generic[T]):  # noqa: UP046
         # >>> False
         ```
         """
+        items = [from_primitive(value=item, expected_type=self._type) for item in items]
+
         return self.__class__(value=self._value + items)
 
-    def extend_from_primitives(self, *, items: list[Any]) -> Self:
+    def insert(self, index: int, item: Any) -> Self:
         """
-        Returns a new ListValueObject with multiple items created from primitives added to the end.
+        Return a new ListValueObject with a typed or primitive item inserted.
 
         Args:
-            items (list[Any]): The primitive items to convert and add.
-
-        Raises:
-            TypeError: If the items are not of the correct type.
+            index (int): The insertion index, using normal list semantics.
+            item (Any): The typed or primitive item to convert and insert.
 
         Returns:
-            Self: A new ListValueObject with the items added.
+            Self: A new ListValueObject containing the inserted item.
 
         Example:
         ```python
-        from value_object_pattern.models import ValueObject
+        from value_object_pattern.models.collections import ListValueObject
+        from value_object_pattern.usables import EvenIntegerValueObject
+
+
+        values = ListValueObject[EvenIntegerValueObject](value=[2, 6])
+        assert values.insert(1, 4).to_primitives() == [2, 4, 6]
+        ```
+        """
+        item = from_primitive(value=item, expected_type=self._type)
+        updated_value = self._value.copy()
+        updated_value.insert(index, item)
+
+        return self.__class__(value=updated_value)
+
+    def replace(self, index: int, item: Any) -> Self:
+        """
+        Return a new ListValueObject with the item at an index replaced.
+
+        Args:
+            index (int): The index to replace.
+            item (Any): The typed or primitive item to convert and store.
+
+        Raises:
+            IndexError: If the index is outside the list bounds.
+
+        Returns:
+            Self: A new ListValueObject containing the replacement item.
+
+        Example:
+        ```python
+        from value_object_pattern.models.collections import ListValueObject
+        from value_object_pattern.usables import EvenIntegerValueObject
+
+
+        four = EvenIntegerValueObject(value=4)
+        values = ListValueObject[EvenIntegerValueObject](value=[2, 6])
+        assert values.replace(1, four).to_primitives() == [2, 4]
+        ```
+        """
+        item = from_primitive(value=item, expected_type=self._type)
+        updated_value = self._value.copy()
+        try:
+            updated_value[index] = item
+
+        except IndexError as error:
+            self._raise_index_error(index=index, error=error)
+
+        return self.__class__(value=updated_value)
+
+    def remove_at(self, index: int) -> Self:
+        """
+        Return a new ListValueObject without the item at an index.
+
+        Args:
+            index (int): The index of the item to remove.
+
+        Raises:
+            IndexError: If the index is outside the list bounds.
+
+        Returns:
+            Self: A new ListValueObject without the indexed item.
+
+        Example:
+        ```python
         from value_object_pattern.models.collections import ListValueObject
 
 
-        class Age(ValueObject[int]):
-            pass
-
-
-        class AgeListValueObject(ListValueObject[Age]):
-            pass
-
-
-        sequence = AgeListValueObject(value=[Age(value=10)])
-        new_sequence = sequence.extend_from_primitives(items=[20, 30])
-        print(new_sequence)
-        print(id(sequence) == id(new_sequence))
-        # >>> [10, 20, 30]
-        # >>> False
+        values = ListValueObject[int](value=[1, 2, 3])
+        assert values.remove_at(1).value == [1, 3]
         ```
         """
-        items = [from_primitive(value=item, expected_type=self._type) for item in items]
+        updated_value = self._value.copy()
+        try:
+            del updated_value[index]
 
-        return self.extend(items=items)
+        except IndexError as error:
+            self._raise_index_error(index=index, error=error)
+
+        return self.__class__(value=updated_value)
 
     def delete(self, *, item: Any) -> Self:
         """
@@ -677,6 +761,7 @@ class ListValueObject(ValueObject[list[T]], Generic[T]):  # noqa: UP046
         # >>> False
         ```
         """
+        item = from_primitive(value=item, expected_type=self._type)
         items = self._value.copy()
 
         try:
@@ -697,53 +782,42 @@ class ListValueObject(ValueObject[list[T]], Generic[T]):  # noqa: UP046
         Raises:
             ValueError: If the item is not found.
         """
-        raise ValueError(f'ListValueObject item <<<{value}>>> not found in thelist when attempting to delete it.')
+        raise ValueError(f'ListValueObject item <<<{value}>>> not found in the list when attempting to delete it.')
 
-    def delete_from_primitives(self, *, item: Any) -> Self:
+    def _raise_index_error(self, *, index: int | slice, error: IndexError) -> NoReturn:
         """
-        Returns a new ListValueObject with the first occurrence of an item matching the primitive deleted.
+        Re-raise an index error produced by a list operation.
 
         Args:
-            item (Any): The primitive value to convert and delete.
+            index: Invalid list index.
+            error: Native index error to raise by default.
 
         Raises:
-            ValueError: If the item is not in the list.
-
-        Returns:
-            Self: A new ListValueObject with the item deleted.
-
-        Example:
-        ```python
-        from value_object_pattern.models import ValueObject
-        from value_object_pattern.models.collections import ListValueObject
-
-
-        class Age(ValueObject[int]):
-            pass
-
-
-        class AgeListValueObject(ListValueObject[Age]):
-            pass
-
-
-        sequence = AgeListValueObject(value=[Age(value=10), Age(value=20)])
-        new_sequence = sequence.delete_from_primitives(item=10)
-        print(new_sequence)
-        print(id(sequence) == id(new_sequence))
-        # >>> [20]
-        # >>> False
-        ```
+            IndexError: Always.
         """
-        item = from_primitive(value=item, expected_type=self._type)
+        _ = index
+        raise error
 
-        return self.delete(item=item)
-
-    def delete_all(self, *, items: list[T]) -> Self:
+    def _raise_value_not_found_when_indexing(self, *, value: Any, error: ValueError) -> NoReturn:
         """
-        Returns a new ListValueObject with all occurrences of the specified items deleted.
+        Re-raise the missing-item error produced by `index()`.
 
         Args:
-            items (list[T]): The items to delete.
+            value: Missing item.
+            error: Native value error to raise by default.
+
+        Raises:
+            ValueError: Always.
+        """
+        _ = value
+        raise error
+
+    def delete_all(self, *, items: list[Any]) -> Self:
+        """
+        Returns a new ListValueObject with all occurrences of typed or primitive items deleted.
+
+        Args:
+            items (list[Any]): The typed or primitive items to convert and delete.
 
         Raises:
             ValueError: If any item is not in the list.
@@ -768,6 +842,7 @@ class ListValueObject(ValueObject[list[T]], Generic[T]):  # noqa: UP046
         # >>> False
         ```
         """
+        items = [from_primitive(value=item, expected_type=self._type) for item in items]
         new_list = [item for item in self._value if item not in items]
 
         for item in items:
@@ -775,45 +850,6 @@ class ListValueObject(ValueObject[list[T]], Generic[T]):  # noqa: UP046
                 self._raise_value_not_found_when_deleting(value=item)
 
         return self.__class__(value=new_list)
-
-    def delete_all_from_primitives(self, *, items: list[Any]) -> Self:
-        """
-        Returns a new ListValueObject with all occurrences of items matching the primitives deleted.
-
-        Args:
-            items (list[Any]): The primitive values to convert and delete.
-
-        Raises:
-            ValueError: If any item is not in the list.
-
-        Returns:
-            Self: A new ListValueObject with the items deleted.
-
-        Example:
-        ```python
-        from value_object_pattern.models.collections import ListValueObject
-        from value_object_pattern.models import ValueObject
-
-
-        class Age(ValueObject[int]):
-            pass
-
-
-        class AgeListValueObject(ListValueObject[Age]):
-            pass
-
-
-        sequence = AgeListValueObject(value=[Age(value=10), Age(value=20), Age(value=30)])
-        new_sequence = sequence.delete_all_from_primitives(items=[10, 30])
-        print(new_sequence)
-        print(id(sequence) == id(new_sequence))
-        # >>> [20]
-        # >>> False
-        ```
-        """
-        items = [from_primitive(value=item, expected_type=self._type) for item in items]
-
-        return self.delete_all(items=items)
 
     def _type_label(self) -> str:
         """

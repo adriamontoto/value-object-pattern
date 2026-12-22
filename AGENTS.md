@@ -29,7 +29,10 @@ Run commands from the repository root.
 - Create the default virtual environment, install all dependency groups, and install hooks: `make setup`
 - Create all configured virtual environments: `make setup-all`
 - Install all dependency groups into an existing environment: `make install`
-- Install one dependency group: `make install GROUP=test`, `make install GROUP=lint`, `make install GROUP=format`, `make install GROUP=coverage`, `make install GROUP=release`, or `make install GROUP=types`
+- Install one dependency group: `make install GROUP=test`, `make install GROUP=lint`, `make install GROUP=format`,
+  `make install GROUP=coverage`, `make install GROUP=develop`, `make install GROUP=release`, or
+  `make install GROUP=types`
+- Install runtime dependencies only: `make install GROUP=production`
 
 The Makefile defaults to:
 
@@ -97,6 +100,7 @@ Test conventions:
 
 - Tests live under `tests/` and mirror package structure.
 - Test files use `test_*.py` naming.
+- Do not add parametrized tests; use separate test functions for distinct cases.
 - Existing tests use `pytest.mark.unit_testing`.
 - Assertions are plain `assert`; Ruff permits `assert` in test files.
 - Keep generated-data and validation tests deterministic. Use fixed values when asserting exact messages, primitive output, or formatting.

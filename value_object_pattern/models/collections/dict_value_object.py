@@ -39,160 +39,13 @@ K = TypeVar('K', bound=Any)
 V = TypeVar('V', bound=Any)
 
 
-def _validate_dict_type_argument(*, type_argument: Any) -> None:
-    """
-    Validate a type argument used by DictValueObject.
-
-    Args:
-        type_argument: The type argument to validate.
-
-    Raises:
-        TypeError: If the type argument is not a type-like annotation.
-    """
-    if isinstance(type_argument, TypeVar):
-        return
-
-    if type(type_argument) is not type and not isclass(object=type_argument) and get_origin(tp=type_argument) is None:
-        raise TypeError(f'DictValueObject[...] <<<{type_argument}>>> must be a type. Got <<<{type(type_argument).__name__}>>> type.')  # noqa: E501  # fmt: skip
-
-
-def _parse_dict_type_arguments(*, type_arguments: Any) -> tuple[Any, Any]:
-    """
-    Return key and value type arguments from `DictValueObject[K, V]` input.
-
-    Args:
-        type_arguments: The raw type arguments passed to `DictValueObject[...]`.
-
-    Raises:
-        TypeError: If exactly two type arguments are not provided.
-
-    Returns:
-        tuple[Any, Any]: The key and value type arguments.
-    """
-    if not isinstance(type_arguments, tuple):
-        raise TypeError('DictValueObject must be parameterised, e.g. `class StrIntDict(DictValueObject[str, int])`.')
-
-    if len(type_arguments) != 2:
-        raise TypeError('DictValueObject must be parameterised, e.g. `class StrIntDict(DictValueObject[str, int])`.')
-
-    key_type, value_type = type_arguments
-
-    return key_type, value_type
-
-
-class _DictValueObjectAlias:
-    """
-    Runtime alias returned by `DictValueObject[K, V]`.
-
-    Key and value types must be available before `ValueObject.__init__` validates the dictionary. This alias keeps
-    subclass declarations working through `__mro_entries__` and supports direct inline construction by creating a
-    parameterized runtime subclass before validation starts.
-    """
-
-    _runtime_classes: ClassVar[dict[Any, type[DictValueObject[Any, Any]]]] = {}
-
-    def __init__(self, *, origin: type[DictValueObject[Any, Any]], key_type: Any, value_type: Any) -> None:
-        """
-        Create a runtime alias for a parameterized DictValueObject.
-
-        Args:
-            origin: The original DictValueObject class.
-            key_type: The key type argument used in `DictValueObject[K, V]`.
-            value_type: The value type argument used in `DictValueObject[K, V]`.
-        """
-        self.__origin__ = origin
-        self.__args__ = (key_type, value_type)
-
-    def __call__(self, *args: Any, **kwargs: Any) -> Any:
-        """
-        Construct an inline parameterized DictValueObject instance.
-
-        Args:
-            *args: Positional arguments passed to the generated value object subclass.
-            **kwargs: Keyword arguments passed to the generated value object subclass.
-
-        Returns:
-            Any: The constructed value object.
-        """
-        return self._runtime_class()(*args, **kwargs)
-
-    def __getattr__(self, name: str) -> Any:
-        """
-        Delegate class attribute access to the generated runtime subclass.
-
-        Args:
-            name: The attribute name to retrieve.
-
-        Returns:
-            Any: The resolved attribute.
-        """
-        return getattr(self._runtime_class(), name)
-
-    def __mro_entries__(self, bases: tuple[type, ...]) -> tuple[type[DictValueObject[Any, Any]], ...]:
-        """
-        Return the origin class when the alias is used as a base class.
-
-        Args:
-            bases: The original class bases supplied by Python.
-
-        Returns:
-            tuple[type[DictValueObject[Any, Any]], ...]: The base classes to use for MRO construction.
-        """
-        _ = bases
-
-        return (self.__origin__,)
-
-    def _runtime_class(self) -> type[DictValueObject[Any, Any]]:
-        """
-        Return the generated runtime subclass for this alias.
-
-        Returns:
-            type[DictValueObject[Any, Any]]: The runtime subclass.
-        """
-        key_type, value_type = self.__args__
-        _validate_dict_type_argument(type_argument=key_type)
-        _validate_dict_type_argument(type_argument=value_type)
-        key = (self.__origin__, key_type, value_type)
-        if key not in self._runtime_classes:
-            self._runtime_classes[key] = type(
-                f'{self.__origin__.__name__}[{self._format_type_argument(type=key_type)}, {self._format_type_argument(type=value_type)}]',  # noqa: E501
-                (self.__origin__,),
-                {
-                    '_is_inline_parameterized_dict_value_object': True,
-                    '_key_type': key_type,
-                    '_value_type': value_type,
-                },
-            )
-
-        return self._runtime_classes[key]
-
-    @staticmethod
-    def _format_type_argument(*, type: Any) -> str:
-        """
-        Return a compact type-argument label for generated runtime class names.
-
-        Args:
-            type: The type argument to format.
-
-        Returns:
-            str: A readable type label.
-        """
-        origin = get_origin(tp=type)
-        if origin in (Union, UnionType):
-            return ' | '.join(_DictValueObjectAlias._format_type_argument(type=allowed) for allowed in get_args(type))
-
-        if hasattr(type, '__name__'):
-            return type.__name__  # type: ignore[ty:unsound-return]
-
-        return str(type).replace('typing.', '')
-
-
 class DictValueObject(ValueObject[dict[K, V]], Generic[K, V]):  # noqa: UP046
     """
     Validate dictionary values, keys, and items against declared key and value types.
 
-    `DictValueObject[K, V]` behaves like an immutable dictionary wrapper. Helpers such as `add()` and `delete()` return
-    new value-object instances, while primitive helpers convert raw keys and values before applying the operation.
+    `DictValueObject[K, V]` behaves like an immutable dictionary wrapper. The input dictionary and the public `.value`
+    property are copied at the collection boundary, while nested values are not deep-copied. Read and update helpers
+    expose typed keys and values, while primitive keys and values are converted automatically when needed.
 
     Example:
     ```python
@@ -215,21 +68,75 @@ class DictValueObject(ValueObject[dict[K, V]], Generic[K, V]):  # noqa: UP046
 
     _key_type: K
     _value_type: V
+    _runtime_classes: ClassVar[dict[tuple[Any, Any, Any], type[Any]]] = {}
+
+    @classmethod
+    def _ensure_type_argument_is_type(cls, value: Any) -> None:
+        """
+        Ensure a generic dictionary argument is a type-like annotation.
+
+        Args:
+            value: Generic key or value argument to validate.
+
+        Raises:
+            TypeError: If the argument is not type-like.
+        """
+        if not (
+            isinstance(value, TypeVar) or type(value) is type or isclass(object=value) or get_origin(value) is not None
+        ):
+            cls._raise_type_argument_is_not_type(value=value)
+
+    @classmethod
+    def _raise_type_argument_is_not_type(cls, value: Any) -> NoReturn:
+        """
+        Raise the invalid generic-type-argument error.
+
+        Args:
+            value: Invalid type argument.
+
+        Raises:
+            TypeError: Always.
+        """
+        raise TypeError(f'DictValueObject[...] <<<{value}>>> must be a type. Got <<<{type(value).__name__}>>> type.')  # noqa: E501  # fmt: skip
 
     @classmethod
     def __class_getitem__(cls, item: Any) -> Any:
         """
-        Return a runtime alias that supports subclassing and inline construction.
+        Return a cached parameterized DictValueObject class.
 
         Args:
             item: The type arguments used in `DictValueObject[item]`.
 
         Returns:
-            Any: A runtime alias for the parameterized DictValueObject.
+            Any: A parameterized DictValueObject class.
         """
-        key_type, value_type = _parse_dict_type_arguments(type_arguments=item)
+        type_arguments = item if isinstance(item, tuple) else (item,)
+        if len(type_arguments) != 2:
+            cls._raise_invalid_type_argument_count()
 
-        return _DictValueObjectAlias(origin=cls, key_type=key_type, value_type=value_type)
+        key_type, value_type = type_arguments
+        cls._ensure_type_argument_is_type(value=key_type)
+        cls._ensure_type_argument_is_type(value=value_type)
+
+        key = (cls, key_type, value_type)
+        if key not in cls._runtime_classes:
+            cls._runtime_classes[key] = type(
+                f'{cls.__name__}[{cls._type_label(type=key_type)}, {cls._type_label(type=value_type)}]',
+                (cls,),
+                {'_is_parameterized_dict_value_object': True, '_key_type': key_type, '_value_type': value_type},
+            )
+
+        return cls._runtime_classes[key]
+
+    @classmethod
+    def _raise_invalid_type_argument_count(cls) -> NoReturn:
+        """
+        Raise the invalid generic-argument-count error.
+
+        Raises:
+            TypeError: Always.
+        """
+        raise TypeError('DictValueObject must be parameterised, e.g. `class StrIntDict(DictValueObject[str, int])`.')
 
     @override
     def __init_subclass__(cls, **kwargs: Any) -> None:
@@ -246,21 +153,80 @@ class DictValueObject(ValueObject[dict[K, V]], Generic[K, V]):  # noqa: UP046
         """
         super().__init_subclass__(**kwargs)
 
-        if getattr(cls, '_is_inline_parameterized_dict_value_object', False):
+        if cls.__dict__.get('_is_parameterized_dict_value_object', False):
             return
 
-        for base in getattr(cls, '__orig_bases__', ()):
-            if get_origin(base) is DictValueObject or getattr(base, '__origin__', None) is DictValueObject:
-                key_type, val_type = get_args(base) or base.__args__
+        if not hasattr(cls, '_key_type') or not hasattr(cls, '_value_type'):
+            cls._raise_missing_type_arguments()
 
-                _validate_dict_type_argument(type_argument=key_type)
-                cls._key_type = key_type
-                _validate_dict_type_argument(type_argument=val_type)
-                cls._value_type = val_type
+    @classmethod
+    def _raise_missing_type_arguments(cls) -> NoReturn:
+        """
+        Raise the missing generic-argument error for a named subclass.
 
-                return
-
+        Raises:
+            TypeError: Always.
+        """
         raise TypeError('DictValueObject must be parameterised, e.g. `class StrIntDict(DictValueObject[str, int])`.')
+
+    @override
+    def __init__(self, *, value: dict[Any, Any], title: str | None = None, parameter: str | None = None) -> None:
+        """
+        Create a dictionary value object from typed or primitive entries.
+
+        Primitive keys and values are converted to their declared types before validation. The input dictionary is
+        copied at the collection boundary.
+
+        Args:
+            value (dict[Any, Any]): Typed or primitive entries to convert, validate, and store.
+            title (str | None, optional): Title used in validation errors. Defaults to None.
+            parameter (str | None, optional): Parameter used in validation errors. Defaults to None.
+
+        Example:
+        ```python
+        from value_object_pattern.models.collections import DictValueObject
+        from value_object_pattern.usables import EvenIntegerValueObject
+
+
+        four = EvenIntegerValueObject(value=4)
+        values = DictValueObject[str, EvenIntegerValueObject](value={'raw': 2, 'typed': four})
+        assert values.value == {'raw': EvenIntegerValueObject(value=2), 'typed': four}
+        ```
+        """
+        if isinstance(value, dict):
+            value = {
+                from_primitive(value=key, expected_type=self._key_type): from_primitive(
+                    value=item,
+                    expected_type=self._value_type,
+                )
+                for key, item in value.items()
+            }
+
+        super().__init__(value=cast(dict[K, V], value), title=title, parameter=parameter)
+
+    @override
+    def _process(self, value: dict[K, V]) -> dict[K, V]:
+        """
+        Process a dictionary value and keep a defensive copy of the processed result.
+
+        Args:
+            value (dict[K, V]): The dictionary to process.
+
+        Returns:
+            dict[K, V]: A copied processed dictionary.
+        """
+        return super()._process(value=value).copy()
+
+    @override
+    @property
+    def value(self) -> dict[K, V]:
+        """
+        Return a shallow copy of the wrapped dictionary.
+
+        Returns:
+            dict[K, V]: A copy that cannot mutate the stored collection.
+        """
+        return self._value.copy()
 
     def __contains__(self, key: Any) -> bool:
         """
@@ -286,6 +252,8 @@ class DictValueObject(ValueObject[dict[K, V]], Generic[K, V]):  # noqa: UP046
         # >>> True
         ```
         """
+        key = from_primitive(value=key, expected_type=self._key_type)
+
         return key in self._value
 
     def __iter__(self) -> Iterator[K]:
@@ -384,7 +352,13 @@ class DictValueObject(ValueObject[dict[K, V]], Generic[K, V]):  # noqa: UP046
         # >>> 1
         ```
         """
-        return self._value[key]
+        key = from_primitive(value=key, expected_type=self._key_type)
+
+        try:
+            return self._value[key]
+
+        except KeyError as error:
+            self._raise_key_not_found(key=key, error=error)
 
     def items(self) -> ItemsView[K, V]:
         """
@@ -454,9 +428,6 @@ class DictValueObject(ValueObject[dict[K, V]], Generic[K, V]):  # noqa: UP046
         ```
         """
         return self._value.values()
-
-    # def __repr__(self) -> str:
-    # def __str__(self) -> str:
 
     @validation(order=0)
     def _ensure_value_is_from_dict(self, value: dict[Any, Any]) -> None:
@@ -544,6 +515,20 @@ class DictValueObject(ValueObject[dict[K, V]], Generic[K, V]):  # noqa: UP046
         """
         raise TypeError(f'DictValueObject value <<<{value}>>> must be of type <<<{self._type_label(type=self._value_type)}>>> type. Got <<<{type(value).__name__}>>> type.')  # noqa: E501  # fmt: skip
 
+    def _raise_key_not_found(self, *, key: Any, error: KeyError) -> NoReturn:
+        """
+        Re-raise a missing-key error produced by a dictionary operation.
+
+        Args:
+            key: Missing converted key.
+            error: Native key error to raise by default.
+
+        Raises:
+            KeyError: Always.
+        """
+        _ = key
+        raise error
+
     def get(self, *, key: Any, default: V | None = None) -> V | None:
         """
         Returns the value for the specified key or primitive key if it is in the dictionary, else default.
@@ -569,10 +554,134 @@ class DictValueObject(ValueObject[dict[K, V]], Generic[K, V]):  # noqa: UP046
         # >>> 3
         ```
         """
+        key = from_primitive(value=key, expected_type=self._key_type)
+
         if default is not None and not matches_expected_type(value=default, expected_type=self._value_type):
             self._raise_value_is_not_of_type(value=default)
 
         return self._value.get(key, default)
+
+    def set(self, *, key: Any, value: Any) -> Self:
+        """
+        Returns a new DictValueObject with a key and value added or replaced.
+
+        Primitive keys and values are converted to the declared types before the new dictionary is validated.
+
+        Args:
+            key (Any): The typed or primitive key to add or replace.
+            value (Any): The typed or primitive value to add or replace.
+
+        Raises:
+            TypeError: If the converted key or value does not match the declared types.
+
+        Returns:
+            Self: A new DictValueObject containing the key and value.
+
+        Example:
+        ```python
+        from value_object_pattern.models import ValueObject
+        from value_object_pattern.models.collections import DictValueObject
+
+
+        class Age(ValueObject[int]):
+            pass
+
+
+        class AgeDict(DictValueObject[str, Age]):
+            pass
+
+
+        dictionary = AgeDict(value={'alice': Age(value=30)})
+        updated_dictionary = dictionary.set(key='bob', value=25)
+        print(updated_dictionary['bob'])
+        # >>> 25
+        ```
+        """
+        key = from_primitive(value=key, expected_type=self._key_type)
+        value = from_primitive(value=value, expected_type=self._value_type)
+
+        updated_value = self._value.copy()
+        updated_value[key] = value
+
+        return self.__class__(value=updated_value)
+
+    def merge(self, *, values: dict[Any, Any]) -> Self:
+        """
+        Return a new DictValueObject with typed or primitive entries merged into it.
+
+        Existing keys are replaced using normal dictionary update semantics.
+
+        Args:
+            values (dict[Any, Any]): The typed or primitive keys and values to merge.
+
+        Raises:
+            TypeError: If `values` is not a dictionary or an entry cannot be converted to its declared type.
+
+        Returns:
+            Self: A new DictValueObject containing the merged entries.
+
+        Example:
+        ```python
+        from value_object_pattern.models.collections import DictValueObject
+        from value_object_pattern.usables import EvenIntegerValueObject
+
+
+        six = EvenIntegerValueObject(value=6)
+        values = DictValueObject[str, EvenIntegerValueObject](value={'a': 2})
+        assert values.merge(values={'b': 4, 'c': six}).to_primitives() == {'a': 2, 'b': 4, 'c': 6}
+        ```
+        """
+        if not isinstance(values, dict):
+            self._raise_not_is_not_dict(value=values)
+
+        updated_value = self._value.copy()
+        for key, item in values.items():
+            key = from_primitive(value=key, expected_type=self._key_type)
+            item = from_primitive(value=item, expected_type=self._value_type)
+            updated_value[key] = item
+
+        return self.__class__(value=updated_value)
+
+    def delete(self, *, key: Any) -> Self:
+        """
+        Returns a new DictValueObject with the specified key deleted.
+
+        Primitive keys are converted to the declared key type before deletion.
+
+        Args:
+            key (Any): The typed or primitive key to delete.
+
+        Raises:
+            KeyError: If the key is not in the dictionary.
+
+        Returns:
+            Self: A new DictValueObject without the specified key.
+
+        Example:
+        ```python
+        from value_object_pattern.models.collections import DictValueObject
+
+
+        class StrIntDict(DictValueObject[str, int]):
+            pass
+
+
+        dictionary = StrIntDict(value={'a': 1, 'b': 2})
+        updated_dictionary = dictionary.delete(key='a')
+        print(updated_dictionary)
+        # >>> {'b': 2}
+        ```
+        """
+        key = from_primitive(value=key, expected_type=self._key_type)
+
+        updated_value = self._value.copy()
+        try:
+            del updated_value[key]
+
+        except KeyError as error:
+            self._raise_key_not_found(key=key, error=error)
+
+        return self.__class__(value=updated_value)
 
     def is_empty(self) -> bool:
         """

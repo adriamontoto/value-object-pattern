@@ -14,7 +14,6 @@ from pytest import mark, raises as assert_raises
 
 from value_object_pattern import BaseModel, ValueObject
 from value_object_pattern.models.collections import ListValueObject
-from value_object_pattern.models.collections.list_value_object import _ListValueObjectAlias
 
 
 class IntListValueObject(ListValueObject[int]):
@@ -143,6 +142,61 @@ def test_list_value_object_contains_existing_item() -> None:
 
 
 @mark.unit_testing
+def test_list_value_object_contains_converts_primitive_item() -> None:
+    sequence = AgeListValueObject(value=[Age(value=10)])
+
+    assert 10 in sequence
+
+
+@mark.unit_testing
+def test_list_value_object_getitem_returns_item_for_index() -> None:
+    sequence = IntListValueObject(value=[1, 2, 3])
+
+    assert sequence[1] == 2
+
+
+@mark.unit_testing
+def test_list_value_object_getitem_returns_items_for_slice() -> None:
+    sequence = IntListValueObject(value=[1, 2, 3])
+
+    assert sequence[1:] == [2, 3]
+
+
+@mark.unit_testing
+def test_list_value_object_value_is_defensively_copied() -> None:
+    values = [1, 2]
+    sequence = IntListValueObject(value=values)
+    values.append(3)
+    exposed_values = sequence.value
+    exposed_values.append(4)
+
+    assert sequence.value == [1, 2]
+    assert sequence.value is not values
+    assert exposed_values is not sequence.value
+
+
+@mark.unit_testing
+def test_list_value_object_count_converts_primitive_item() -> None:
+    sequence = AgeListValueObject(value=[Age(value=10), Age(value=20), Age(value=10)])
+
+    assert sequence.count(10) == 2
+
+
+@mark.unit_testing
+def test_list_value_object_index_converts_primitive_item() -> None:
+    sequence = AgeListValueObject(value=[Age(value=10), Age(value=20), Age(value=10)])
+
+    assert sequence.index(10) == 0
+
+
+@mark.unit_testing
+def test_list_value_object_index_honors_start_and_stop() -> None:
+    sequence = IntListValueObject(value=[1, 2, 1, 3])
+
+    assert sequence.index(1, start=1, stop=3) == 2
+
+
+@mark.unit_testing
 def test_list_value_object_iter_returns_items() -> None:
     values = [IntegerMother.create(), IntegerMother.create()]
 
@@ -202,10 +256,10 @@ def test_list_value_object_requires_parameterization() -> None:
 def test_list_value_object_requires_type_argument_to_be_type() -> None:
     with assert_raises(
         expected_exception=TypeError,
-        match=r'ListValueObject\[\.\.\.\] <<<.*>>> must be a type\. Got <<<.*>>> type\.',
+        match=r'ListValueObject\[\.\.\.\] <<<1>>> must be a type\. Got <<<int>>> type\.',
     ):
 
-        class _InvalidTypeListValueObject(ListValueObject[IntegerMother.create()]):  # type: ignore[ty:invalid-type-form]  # pragma: no cover
+        class _InvalidTypeListValueObject(ListValueObject[1]):  # type: ignore[ty:invalid-type-form]  # pragma: no cover
             pass
 
 
@@ -223,18 +277,18 @@ def test_list_value_object_allows_typevar_parameterization() -> None:
 def test_list_value_object_raises_type_error_when_value_is_not_list() -> None:
     with assert_raises(
         expected_exception=TypeError,
-        match=r'ListValueObject value <<<.*>>> must be a list\. Got <<<.*>>> type\.',
+        match=r'ListValueObject value <<<\(1,\)>>> must be a list\. Got <<<tuple>>> type\.',
     ):
-        IntListValueObject(value=BaseMother.invalid_type(remove_types=(list,)))
+        IntListValueObject(value=cast(Any, (1,)))
 
 
 @mark.unit_testing
 def test_list_value_object_raises_type_error_when_item_has_wrong_type() -> None:
     with assert_raises(
         expected_exception=TypeError,
-        match=r'ListValueObject value <<<.*>>> must be of type <<<int>>> type\. Got <<<.*>>> type\.',
+        match=r'ListValueObject value <<<wrong>>> must be of type <<<int>>> type\. Got <<<str>>> type\.',
     ):
-        IntListValueObject(value=[1, IntegerMother.invalid_type(remove_types=(bool,))])
+        IntListValueObject(value=[1, 'wrong'])
 
 
 @mark.unit_testing
@@ -299,16 +353,16 @@ def test_list_value_object_union_add_and_extend_preserves_original_value() -> No
 def test_list_value_object_union_rejects_out_of_union_type() -> None:
     with assert_raises(
         expected_exception=TypeError,
-        match=r'.* value <<<.*>>> must be of type <<<int \| str>>> type\. Got <<<.*>>> type\.',
+        match=r'ListValueObject value <<<1\.5>>> must be of type <<<int \| str>>> type\. Got <<<float>>> type\.',
     ):
-        IntStrListValueObject(value=[1, IntegerMother.invalid_type(remove_types=(bool, str))])
+        IntStrListValueObject(value=[1, 1.5])
 
 
 @mark.unit_testing
 def test_list_value_object_union_rejects_bool_when_union_contains_int() -> None:
     with assert_raises(
         expected_exception=TypeError,
-        match=r'.* value <<<True>>> must be of type <<<int \| str>>> type\. Got <<<bool>>> type\.',
+        match=r'ListValueObject value <<<True>>> must be of type <<<int \| str>>> type\. Got <<<bool>>> type\.',
     ):
         IntStrListValueObject(value=[1, True])
 
@@ -322,11 +376,11 @@ def test_list_value_object_union_with_any_allows_anything() -> None:
 
 
 @mark.unit_testing
-def test_list_value_object_union_convert_from_primitives_returns_value_unchanged() -> None:
+def test_list_value_object_add_with_union_returns_unmatched_value_unchanged() -> None:
     value = BaseMother.invalid_type(remove_types=(int, bool))
     sequence = ObjOrIntListValueObject(value=[1])
 
-    assert sequence.add_from_primitives(item=value).value[-1] is value
+    assert sequence.add(item=value).value[-1] is value
 
 
 @mark.unit_testing
@@ -373,16 +427,16 @@ def test_list_value_object_add_returns_different_instance() -> None:
 
 
 @mark.unit_testing
-def test_list_value_object_add_from_primitives_converts_value_object_values() -> None:
+def test_list_value_object_add_converts_value_object_values() -> None:
     age_list = AgeListValueObject(value=[Age(value=10)])
 
-    assert [age.value for age in age_list.add_from_primitives(item=20)] == [10, 20]
+    assert [age.value for age in age_list.add(item=20)] == [10, 20]
 
 
 @mark.unit_testing
-def test_list_value_object_add_from_primitives_preserves_original_value() -> None:
+def test_list_value_object_add_with_primitive_preserves_original_value() -> None:
     age_list = AgeListValueObject(value=[Age(value=10)])
-    age_list.add_from_primitives(item=20)
+    age_list.add(item=20)
 
     assert [age.value for age in age_list] == [10]
 
@@ -393,33 +447,22 @@ def test_list_value_object_add_raises_type_error_on_wrong_item_type() -> None:
 
     with assert_raises(
         expected_exception=TypeError,
-        match=r'.* value <<<.*>>> must be of type <<<int>>> type\. Got <<<.*>>> type\.',
+        match=r'ListValueObject value <<<1\.5>>> must be of type <<<int>>> type\. Got <<<float>>> type\.',
     ):
-        sequence.add(item=IntegerMother.invalid_type(remove_types=(bool,)))
+        sequence.add(item=1.5)
 
 
 @mark.unit_testing
-def test_list_value_object_add_from_primitives_raises_type_error_on_wrong_item_type() -> None:
-    sequence = IntListValueObject(value=[1])
-
-    with assert_raises(
-        expected_exception=TypeError,
-        match=r'.* value <<<.*>>> must be of type <<<int>>> type\. Got <<<.*>>> type\.',
-    ):
-        sequence.add_from_primitives(item=IntegerMother.invalid_type(remove_types=(bool,)))
-
-
-@mark.unit_testing
-def test_list_value_object_add_from_primitives_with_any_type_adds_value() -> None:
-    updated_sequence = AnyListValueObject(value=[]).add_from_primitives(item={'k': 1})
+def test_list_value_object_add_with_any_type_adds_value() -> None:
+    updated_sequence = AnyListValueObject(value=[]).add(item={'k': 1})
 
     assert updated_sequence.value == [{'k': 1}]
 
 
 @mark.unit_testing
-def test_list_value_object_add_from_primitives_with_any_type_preserves_original_value() -> None:
+def test_list_value_object_add_with_any_type_preserves_original_value() -> None:
     sequence = AnyListValueObject(value=[])
-    sequence.add_from_primitives(item={'k': 1})
+    sequence.add(item={'k': 1})
 
     assert sequence.value == []
 
@@ -447,32 +490,32 @@ def test_list_value_object_extend_returns_new_instance() -> None:
 
 
 @mark.unit_testing
-def test_list_value_object_extend_from_primitives_converts_value_object_values() -> None:
+def test_list_value_object_extend_converts_value_object_values() -> None:
     age_list = AgeListValueObject(value=[Age(value=10)])
 
-    assert [age.value for age in age_list.extend_from_primitives(items=[20, 30])] == [10, 20, 30]
+    assert [age.value for age in age_list.extend(items=[20, 30])] == [10, 20, 30]
 
 
 @mark.unit_testing
-def test_list_value_object_extend_from_primitives_preserves_original_value() -> None:
+def test_list_value_object_extend_with_primitives_preserves_original_value() -> None:
     age_list = AgeListValueObject(value=[Age(value=10)])
-    age_list.extend_from_primitives(items=[20, 30])
+    age_list.extend(items=[20, 30])
 
     assert [age.value for age in age_list] == [10]
 
 
 @mark.unit_testing
-def test_list_value_object_extend_from_primitives_returns_new_instance() -> None:
+def test_list_value_object_extend_with_primitives_returns_new_instance() -> None:
     age_list = AgeListValueObject(value=[Age(value=10)])
 
-    assert age_list.extend_from_primitives(items=[20]) is not age_list
+    assert age_list.extend(items=[20]) is not age_list
 
 
 @mark.unit_testing
-def test_list_value_object_extend_from_primitives_builds_base_model_list() -> None:
+def test_list_value_object_extend_converts_base_model_values() -> None:
     tag_list = TagListValueObject(value=[Tag(name='feature')])
 
-    assert [tag.name for tag in tag_list.extend_from_primitives(items=[{'name': 'bug'}, {'name': 'chore'}])] == [
+    assert [tag.name for tag in tag_list.extend(items=[{'name': 'bug'}, {'name': 'chore'}])] == [
         'feature',
         'bug',
         'chore',
@@ -480,18 +523,18 @@ def test_list_value_object_extend_from_primitives_builds_base_model_list() -> No
 
 
 @mark.unit_testing
-def test_list_value_object_extend_from_primitives_base_model_preserves_original() -> None:
+def test_list_value_object_extend_with_base_model_primitives_preserves_original() -> None:
     tag_list = TagListValueObject(value=[Tag(name='feature')])
-    tag_list.extend_from_primitives(items=[{'name': 'bug'}])
+    tag_list.extend(items=[{'name': 'bug'}])
 
     assert [tag.name for tag in tag_list] == ['feature']
 
 
 @mark.unit_testing
-def test_list_value_object_extend_from_primitives_base_model_returns_new_instance() -> None:
+def test_list_value_object_extend_with_base_model_primitives_returns_new_instance() -> None:
     tag_list = TagListValueObject(value=[Tag(name='feature')])
 
-    assert tag_list.extend_from_primitives(items=[{'name': 'bug'}]) is not tag_list
+    assert tag_list.extend(items=[{'name': 'bug'}]) is not tag_list
 
 
 @mark.unit_testing
@@ -500,20 +543,39 @@ def test_list_value_object_extend_raises_type_error_on_wrong_item_type() -> None
 
     with assert_raises(
         expected_exception=TypeError,
-        match=r'.* value <<<.*>>> must be of type <<<int>>> type\. Got <<<.*>>> type\.',
+        match=r'ListValueObject value <<<1\.5>>> must be of type <<<int>>> type\. Got <<<float>>> type\.',
     ):
-        sequence.extend(items=[2, IntegerMother.invalid_type(remove_types=(bool,))])
+        sequence.extend(items=[2, 1.5])
 
 
 @mark.unit_testing
-def test_list_value_object_extend_from_primitives_raises_type_error_on_wrong_item_type() -> None:
-    sequence = IntListValueObject(value=[1])
+def test_list_value_object_insert_converts_item_and_preserves_original() -> None:
+    sequence = AgeListValueObject(value=[Age(value=10), Age(value=30)])
 
-    with assert_raises(
-        expected_exception=TypeError,
-        match=r'.* value <<<.*>>> must be of type <<<int>>> type\. Got <<<.*>>> type\.',
-    ):
-        sequence.extend_from_primitives(items=[2, IntegerMother.invalid_type(remove_types=(bool,))])
+    updated_sequence = sequence.insert(1, 20)
+
+    assert [age.value for age in updated_sequence] == [10, 20, 30]
+    assert [age.value for age in sequence] == [10, 30]
+
+
+@mark.unit_testing
+def test_list_value_object_replace_converts_item_and_preserves_original() -> None:
+    sequence = AgeListValueObject(value=[Age(value=10), Age(value=20)])
+
+    updated_sequence = sequence.replace(1, 30)
+
+    assert [age.value for age in updated_sequence] == [10, 30]
+    assert [age.value for age in sequence] == [10, 20]
+
+
+@mark.unit_testing
+def test_list_value_object_remove_at_removes_index_and_preserves_original() -> None:
+    sequence = IntListValueObject(value=[1, 2, 3])
+
+    updated_sequence = sequence.remove_at(1)
+
+    assert updated_sequence.value == [1, 3]
+    assert sequence.value == [1, 2, 3]
 
 
 @mark.unit_testing
@@ -535,40 +597,40 @@ def test_list_value_object_delete_does_not_mutate_original_value() -> None:
 def test_list_value_object_delete_raises_when_item_missing() -> None:
     with assert_raises(
         expected_exception=ValueError,
-        match=r'ListValueObject item <<<.*>>> not found in thelist when attempting to delete it.',
+        match=r'ListValueObject item <<<3>>> not found in the list when attempting to delete it\.',
     ):
         IntListValueObject(value=[1, 2]).delete(item=3)
 
 
 @mark.unit_testing
-def test_list_value_object_delete_from_primitives_removes_first_occurrence() -> None:
+def test_list_value_object_delete_converts_primitive_item() -> None:
     age_list = AgeListValueObject(value=[Age(value=10), Age(value=20), Age(value=10)])
 
-    assert [age.value for age in age_list.delete_from_primitives(item=10)] == [20, 10]
+    assert [age.value for age in age_list.delete(item=10)] == [20, 10]
 
 
 @mark.unit_testing
-def test_list_value_object_delete_from_primitives_preserves_original_value() -> None:
+def test_list_value_object_delete_with_primitive_preserves_original_value() -> None:
     age_list = AgeListValueObject(value=[Age(value=10), Age(value=20), Age(value=10)])
-    age_list.delete_from_primitives(item=10)
+    age_list.delete(item=10)
 
     assert [age.value for age in age_list] == [10, 20, 10]
 
 
 @mark.unit_testing
-def test_list_value_object_delete_from_primitives_returns_new_instance() -> None:
+def test_list_value_object_delete_with_primitive_returns_new_instance() -> None:
     age_list = AgeListValueObject(value=[Age(value=10)])
 
-    assert age_list.delete_from_primitives(item=10) is not age_list
+    assert age_list.delete(item=10) is not age_list
 
 
 @mark.unit_testing
-def test_list_value_object_delete_from_primitives_raises_when_item_missing() -> None:
+def test_list_value_object_delete_with_primitive_raises_when_item_missing() -> None:
     with assert_raises(
         expected_exception=ValueError,
-        match=r'ListValueObject item <<<.*>>> not found in thelist when attempting to delete it.',
+        match=r'ListValueObject item <<<20>>> not found in the list when attempting to delete it\.',
     ):
-        AgeListValueObject(value=[Age(value=10)]).delete_from_primitives(item=20)
+        AgeListValueObject(value=[Age(value=10)]).delete(item=20)
 
 
 @mark.unit_testing
@@ -590,42 +652,56 @@ def test_list_value_object_delete_all_preserves_original_value() -> None:
 def test_list_value_object_delete_all_raises_when_missing_items() -> None:
     with assert_raises(
         expected_exception=ValueError,
-        match=r'ListValueObject item <<<.*>>> not found in thelist when attempting to delete it.',
+        match=r'ListValueObject item <<<3>>> not found in the list when attempting to delete it\.',
     ):
         IntListValueObject(value=[1, 2]).delete_all(items=[1, 3])
 
 
 @mark.unit_testing
-def test_list_value_object_delete_all_from_primitives_removes_all_occurrences() -> None:
+def test_list_value_object_delete_all_converts_primitive_items() -> None:
     updated_age_list = AgeListValueObject(
-        value=[Age(value=10), Age(value=20), Age(value=30), Age(value=20), Age(value=40)]
-    ).delete_all_from_primitives(items=[20, 30])
+        value=[
+            Age(value=10),
+            Age(value=20),
+            Age(value=30),
+            Age(value=20),
+            Age(value=40),
+        ]
+    ).delete_all(items=[20, 30])
 
     assert [age.value for age in updated_age_list] == [10, 40]
 
 
 @mark.unit_testing
-def test_list_value_object_delete_all_from_primitives_preserves_original_values() -> None:
-    age_list = AgeListValueObject(value=[Age(value=10), Age(value=20), Age(value=30), Age(value=20), Age(value=40)])
-    age_list.delete_all_from_primitives(items=[20])
+def test_list_value_object_delete_all_with_primitives_preserves_original_values() -> None:
+    age_list = AgeListValueObject(
+        value=[
+            Age(value=10),
+            Age(value=20),
+            Age(value=30),
+            Age(value=20),
+            Age(value=40),
+        ]
+    )
+    age_list.delete_all(items=[20])
 
     assert [age.value for age in age_list] == [10, 20, 30, 20, 40]
 
 
 @mark.unit_testing
-def test_list_value_object_delete_all_from_primitives_returns_new_instance() -> None:
+def test_list_value_object_delete_all_with_primitives_returns_new_instance() -> None:
     age_list = AgeListValueObject(value=[Age(value=10)])
 
-    assert age_list.delete_all_from_primitives(items=[10]) is not age_list
+    assert age_list.delete_all(items=[10]) is not age_list
 
 
 @mark.unit_testing
-def test_list_value_object_delete_all_from_primitives_raises_when_missing_items() -> None:
+def test_list_value_object_delete_all_with_primitives_raises_when_missing_items() -> None:
     with assert_raises(
         expected_exception=ValueError,
-        match=r'ListValueObject item <<<.*>>> not found in thelist when attempting to delete it.',
+        match=r'ListValueObject item <<<20>>> not found in the list when attempting to delete it\.',
     ):
-        AgeListValueObject(value=[Age(value=10)]).delete_all_from_primitives(items=[10, 20])
+        AgeListValueObject(value=[Age(value=10)]).delete_all(items=[10, 20])
 
 
 @mark.unit_testing
@@ -646,8 +722,11 @@ def test_list_value_object_from_primitives_rejects_non_list() -> None:
 
 @mark.unit_testing
 def test_list_value_object_from_primitives_delegates_to_custom_error_hook() -> None:
-    with assert_raises(expected_exception=CustomListTypeError):
-        CustomErrorListValueObject.from_primitives(value=BaseMother.invalid_type(remove_types=(list,)))
+    with assert_raises(
+        expected_exception=CustomListTypeError,
+        match=r'invalid',
+    ):
+        CustomErrorListValueObject.from_primitives(value=cast(Any, 'invalid'))
 
 
 @mark.unit_testing
@@ -821,6 +900,16 @@ def test_list_value_object_inline_constructor_stores_items() -> None:
 
 
 @mark.unit_testing
+def test_list_value_object_constructor_converts_primitive_and_preserves_typed_items() -> None:
+    typed_age = Age(value=20)
+
+    value = ListValueObject[Age](value=[10, typed_age])
+
+    assert value.value == [Age(value=10), typed_age]
+    assert value[1] is typed_age
+
+
+@mark.unit_testing
 def test_list_value_object_inline_constructor_supports_union_item_type() -> None:
     value = ListValueObject[int | str](value=[1, 'name'])
 
@@ -844,9 +933,9 @@ def test_list_value_object_inline_from_primitives_converts_items() -> None:
 
 
 @mark.unit_testing
-def test_list_value_object_inline_add_from_primitives_converts_item() -> None:
+def test_list_value_object_inline_add_converts_primitive_item() -> None:
     value = ListValueObject[Age].from_primitives(value=[1])
-    updated = value.add_from_primitives(item=2)
+    updated = value.add(item=2)
 
     assert [item.value for item in updated] == [1, 2]
     assert [item.value for item in value] == [1]
@@ -880,5 +969,116 @@ def test_list_value_object_inline_constructor_allows_any() -> None:
 
 
 @mark.unit_testing
-def test_list_value_object_inline_type_argument_label_uses_string_fallback() -> None:
-    assert _ListValueObjectAlias._format_type_argument(type=ForwardRef('SomeType')) == "ForwardRef('SomeType')"
+def test_list_value_object_delegates_missing_parameterization_error() -> None:
+    with assert_raises(
+        expected_exception=CustomListTypeError,
+        match=r'custom missing list parameterization',
+    ):
+
+        class InvalidListValueObject(ListValueObject):  # type: ignore[ty:missing-type-argument]
+            @classmethod
+            @override
+            def _raise_missing_type_arguments(cls) -> NoReturn:
+                raise CustomListTypeError('custom missing list parameterization')
+
+
+@mark.unit_testing
+def test_list_value_object_delegates_invalid_type_argument_error() -> None:
+    class CustomTypeArgumentListValueObject(ListValueObject[int]):
+        @classmethod
+        @override
+        def _raise_type_argument_is_not_type(cls, value: Any) -> NoReturn:
+            raise CustomListTypeError(f'custom list type argument: {value}')
+
+    with assert_raises(
+        expected_exception=CustomListTypeError,
+        match=r'custom list type argument: 1',
+    ):
+        invalid_list_value_object = cast(Any, CustomTypeArgumentListValueObject)[1]
+        invalid_list_value_object(value=[1])
+
+
+@mark.unit_testing
+def test_list_value_object_delegates_index_error() -> None:
+    class CustomIndexListValueObject(ListValueObject[int]):
+        @override
+        def _raise_index_error(self, *, index: int | slice, error: IndexError) -> NoReturn:
+            raise CustomListTypeError(f'custom list index: {index}')
+
+    with assert_raises(
+        expected_exception=CustomListTypeError,
+        match=r'custom list index: 5',
+    ):
+        CustomIndexListValueObject(value=[1])[5]
+
+
+@mark.unit_testing
+def test_list_value_object_delegates_missing_index_item_error() -> None:
+    class CustomIndexListValueObject(ListValueObject[int]):
+        @override
+        def _raise_value_not_found_when_indexing(self, *, value: Any, error: ValueError) -> NoReturn:
+            raise CustomListTypeError(f'custom list index item: {value}')
+
+    with assert_raises(
+        expected_exception=CustomListTypeError,
+        match=r'custom list index item: 2',
+    ):
+        CustomIndexListValueObject(value=[1]).index(2)
+
+
+@mark.unit_testing
+def test_list_value_object_getitem_raises_complete_index_error() -> None:
+    with assert_raises(
+        expected_exception=IndexError,
+        match=r'list index out of range',
+    ):
+        ListValueObject[int](value=[1])[5]
+
+
+@mark.unit_testing
+def test_list_value_object_replace_raises_complete_index_error() -> None:
+    with assert_raises(
+        expected_exception=IndexError,
+        match=r'list assignment index out of range',
+    ):
+        ListValueObject[int](value=[1]).replace(5, 2)
+
+
+@mark.unit_testing
+def test_list_value_object_remove_at_raises_complete_index_error() -> None:
+    with assert_raises(
+        expected_exception=IndexError,
+        match=r'list assignment index out of range',
+    ):
+        ListValueObject[int](value=[1]).remove_at(5)
+
+
+@mark.unit_testing
+def test_list_value_object_index_raises_complete_value_error() -> None:
+    with assert_raises(
+        expected_exception=ValueError,
+        match=r'(?:2 is not in list|list\.index\(x\): x not in list)',
+    ):
+        ListValueObject[int](value=[1]).index(2)
+
+
+@mark.unit_testing
+def test_list_value_object_hashes_by_contents() -> None:
+    first = IntListValueObject(value=[1, 2])
+    second = IntListValueObject(value=[1, 2])
+
+    assert hash(first) == hash(second)
+    assert hash(first) == hash((1, 2))
+
+
+@mark.unit_testing
+def test_list_value_object_hash_rejects_cyclic_items() -> None:
+    cyclic: list[Any] = [1]
+    cyclic.append(cyclic)
+    value = ListValueObject[Any](value=cyclic)
+
+    with assert_raises(
+        expected_exception=TypeError,
+        match=r'Cannot hash cyclic collections\.',
+    ):
+        hash(value)

@@ -6,18 +6,19 @@ else:
     from typing_extensions import override  # pragma: no cover
 
 from enum import Enum
-from typing import Any, ForwardRef, TypeVar, cast
+from typing import Any, ForwardRef, NoReturn, TypeVar, cast
 
-from object_mother_pattern import IntegerMother
-from object_mother_pattern.models import BaseMother
 from pytest import mark, raises as assert_raises
 
 from value_object_pattern import BaseModel, EnumerationValueObject, ValueObject
 from value_object_pattern.models.collections import DictValueObject
-from value_object_pattern.models.collections.dict_value_object import _DictValueObjectAlias
 
 
 class StrIntDictValueObject(DictValueObject[str, int]):
+    pass
+
+
+class CustomDictTypeError(TypeError):
     pass
 
 
@@ -191,14 +192,11 @@ def test_dict_value_object_contains_existing_key() -> None:
     assert 'a' in mapping
 
 
-# @mark.unit_testing
-# def test_dict_value_object_contains_converts_primitive_key() -> None:
-#     """
-#     Test that __contains__ converts a primitive key to the declared key type.
-#     """
-#     mapping = ValueObjectIntDict(value={SimpleValueObject(value=1): 10})
+@mark.unit_testing
+def test_dict_value_object_contains_converts_primitive_key() -> None:
+    mapping = ValueObjectIntDict(value={SimpleValueObject(value=1): 10})
 
-#     assert 1 in mapping
+    assert 1 in mapping
 
 
 @mark.unit_testing
@@ -227,6 +225,13 @@ def test_dict_value_object_getitem_returns_value_for_key() -> None:
     mapping = StrIntDictValueObject(value={'a': 1})
 
     assert mapping['a'] == 1
+
+
+@mark.unit_testing
+def test_dict_value_object_getitem_converts_primitive_key() -> None:
+    mapping = ValueObjectIntDict(value={SimpleValueObject(value=1): 10})
+
+    assert mapping[1] == 10
 
 
 @mark.unit_testing
@@ -265,6 +270,19 @@ def test_dict_value_object_repr_includes_class_and_value() -> None:
 
 
 @mark.unit_testing
+def test_dict_value_object_value_is_defensively_copied() -> None:
+    values = {'a': 1}
+    mapping = StrIntDictValueObject(value=values)
+    values['b'] = 2
+    exposed_values = mapping.value
+    exposed_values['c'] = 3
+
+    assert mapping.value == {'a': 1}
+    assert mapping.value is not values
+    assert exposed_values is not mapping.value
+
+
+@mark.unit_testing
 def test_dict_value_object_is_empty_returns_true_for_empty_dict() -> None:
     assert StrIntDictValueObject(value={}).is_empty()
 
@@ -289,10 +307,10 @@ def test_dict_value_object_requires_parameterization() -> None:
 def test_dict_value_object_requires_key_type_argument_to_be_type() -> None:
     with assert_raises(
         expected_exception=TypeError,
-        match=r'DictValueObject\[\.\.\.\] <<<.*>>> must be a type\. Got <<<.*>>> type\.',
+        match=r'DictValueObject\[\.\.\.\] <<<1>>> must be a type\. Got <<<int>>> type\.',
     ):
 
-        class _InvalidKeyDictValueObject(DictValueObject[IntegerMother.create(), int]):  # type: ignore[ty:invalid-type-form]  # pragma: no cover
+        class _InvalidKeyDictValueObject(DictValueObject[1, int]):  # type: ignore[ty:invalid-type-form]  # pragma: no cover
             pass
 
 
@@ -300,10 +318,10 @@ def test_dict_value_object_requires_key_type_argument_to_be_type() -> None:
 def test_dict_value_object_requires_value_type_argument_to_be_type() -> None:
     with assert_raises(
         expected_exception=TypeError,
-        match=r'DictValueObject\[\.\.\.\] <<<.*>>> must be a type\. Got <<<.*>>> type\.',
+        match=r'DictValueObject\[\.\.\.\] <<<1>>> must be a type\. Got <<<int>>> type\.',
     ):
 
-        class _InvalidValueDictValueObject(DictValueObject[str, IntegerMother.create()]):  # type: ignore[ty:invalid-type-form]  # pragma: no cover
+        class _InvalidValueDictValueObject(DictValueObject[str, 1]):  # type: ignore[ty:invalid-type-form]  # pragma: no cover
             pass
 
 
@@ -323,27 +341,27 @@ def test_dict_value_object_allows_typevar_parameterization() -> None:
 def test_dict_value_object_raises_type_error_when_value_is_not_dict() -> None:
     with assert_raises(
         expected_exception=TypeError,
-        match=r'DictValueObject value <<<.*>>> must be a dict\. Got <<<.*>>> type\.',
+        match=r'DictValueObject value <<<\[\]>>> must be a dict\. Got <<<list>>> type\.',
     ):
-        StrIntDictValueObject(value=BaseMother.invalid_type(remove_types=(dict,)))
+        StrIntDictValueObject(value=cast(Any, []))
 
 
 @mark.unit_testing
 def test_dict_value_object_raises_type_error_when_key_has_wrong_type() -> None:
     with assert_raises(
         expected_exception=TypeError,
-        match=r'DictValueObject value <<<.*>>> must be of type <<<str>>> type\. Got <<<.*>>> type\.',
+        match=r'DictValueObject value <<<1>>> must be of type <<<str>>> type\. Got <<<int>>> type\.',
     ):
-        StrIntDictValueObject(value={1: 2})  # type: ignore[ty:invalid-argument-type]
+        StrIntDictValueObject(value={1: 2})
 
 
 @mark.unit_testing
 def test_dict_value_object_raises_type_error_when_value_has_wrong_type() -> None:
     with assert_raises(
         expected_exception=TypeError,
-        match=r'DictValueObject value <<<.*>>> must be of type <<<int>>> type\. Got <<<.*>>> type\.',
+        match=r'DictValueObject value <<<wrong>>> must be of type <<<int>>> type\. Got <<<str>>> type\.',
     ):
-        StrIntDictValueObject(value={'a': 'wrong'})  # type: ignore[ty:invalid-argument-type]
+        StrIntDictValueObject(value={'a': 'wrong'})
 
 
 @mark.unit_testing
@@ -361,14 +379,91 @@ def test_dict_value_object_get_returns_none_when_key_missing_and_no_default() ->
 
 
 @mark.unit_testing
+def test_dict_value_object_get_converts_primitive_key() -> None:
+    mapping = ValueObjectIntDict(value={SimpleValueObject(value=1): 10})
+
+    assert mapping.get(key=1) == 10
+
+
+@mark.unit_testing
+def test_dict_value_object_set_converts_primitive_key_and_value() -> None:
+    mapping = StrValueObjectDict(value={'a': SimpleValueObject(value=1)})
+
+    updated_mapping = mapping.set(key='b', value=2)
+
+    assert updated_mapping['b'] == SimpleValueObject(value=2)
+    assert mapping.value == {'a': SimpleValueObject(value=1)}
+
+
+@mark.unit_testing
+def test_dict_value_object_set_replaces_existing_key() -> None:
+    mapping = StrIntDictValueObject(value={'a': 1})
+
+    updated_mapping = mapping.set(key='a', value=2)
+
+    assert updated_mapping['a'] == 2
+    assert mapping['a'] == 1
+
+
+@mark.unit_testing
+def test_dict_value_object_merge_converts_values_and_preserves_original() -> None:
+    mapping = StrValueObjectDict(value={'a': SimpleValueObject(value=1)})
+
+    updated_mapping = mapping.merge(values={'a': 2, 'b': 3})
+
+    assert updated_mapping.to_primitives() == {'a': 2, 'b': 3}
+    assert mapping.to_primitives() == {'a': 1}
+
+
+@mark.unit_testing
+def test_dict_value_object_merge_converts_primitive_keys() -> None:
+    mapping = ValueObjectIntDict(value={SimpleValueObject(value=1): 10})
+
+    updated_mapping = mapping.merge(values={2: 20})
+
+    assert updated_mapping[2] == 20
+
+
+@mark.unit_testing
+def test_dict_value_object_merge_rejects_non_dict_values() -> None:
+    with assert_raises(
+        expected_exception=TypeError,
+        match=r"DictValueObject value <<<\['b', 2\]>>> must be a dict\. Got <<<list>>> type\.",
+    ):
+        StrIntDictValueObject(value={'a': 1}).merge(values=cast(Any, ['b', 2]))
+
+
+@mark.unit_testing
+def test_dict_value_object_delete_converts_primitive_key() -> None:
+    mapping = ValueObjectIntDict(value={SimpleValueObject(value=1): 10, SimpleValueObject(value=2): 20})
+
+    updated_mapping = mapping.delete(key=1)
+
+    assert 1 not in updated_mapping
+    assert 2 in updated_mapping
+    assert 1 in mapping
+
+
+@mark.unit_testing
+def test_dict_value_object_delete_raises_key_error_for_missing_key() -> None:
+    mapping = StrIntDictValueObject(value={'a': 1})
+
+    with assert_raises(
+        expected_exception=KeyError,
+        match=r"'b'",
+    ):
+        mapping.delete(key='b')
+
+
+@mark.unit_testing
 def test_dict_value_object_get_raises_type_error_when_default_has_wrong_type() -> None:
     mapping = StrIntDictValueObject(value={'a': 1})
 
     with assert_raises(
         expected_exception=TypeError,
-        match=r'DictValueObject value <<<.*>>> must be of type <<<int>>> type\. Got <<<.*>>> type\.',
+        match=r'DictValueObject value <<<1\.5>>> must be of type <<<int>>> type\. Got <<<float>>> type\.',
     ):
-        mapping.get(key='b', default=IntegerMother.invalid_type(remove_types=(bool,)))
+        mapping.get(key='b', default=cast(Any, 1.5))
 
 
 @mark.unit_testing
@@ -421,9 +516,9 @@ def test_dict_value_object_get_rejects_default_outside_union_value_types() -> No
 
     with assert_raises(
         expected_exception=TypeError,
-        match=r'DictValueObject value <<<.*>>> must be of type <<<int \| str>>> type\. Got <<<.*>>> type\.',
+        match=r'DictValueObject value <<<1\.5>>> must be of type <<<int \| str>>> type\. Got <<<float>>> type\.',
     ):
-        mapping.get(key='missing', default=IntegerMother.invalid_type(remove_types=(int, bool, str)))
+        mapping.get(key='missing', default=cast(Any, 1.5))
 
 
 @mark.unit_testing
@@ -460,9 +555,9 @@ def test_dict_value_object_accepts_union_key_types() -> None:
 def test_dict_value_object_union_key_rejects_out_of_union_type() -> None:
     with assert_raises(
         expected_exception=TypeError,
-        match=r'DictValueObject value <<<.*>>> must be of type <<<int \| str>>> type\. Got <<<.*>>> type\.',
+        match=r'DictValueObject value <<<1\.5>>> must be of type <<<int \| str>>> type\. Got <<<float>>> type\.',
     ):
-        IntOrStrKeyDictValueObject(value={1.5: 1})  # type: ignore[ty:invalid-argument-type]
+        IntOrStrKeyDictValueObject(value={1.5: 1})
 
 
 @mark.unit_testing
@@ -485,9 +580,9 @@ def test_dict_value_object_accepts_union_value_types() -> None:
 def test_dict_value_object_union_value_rejects_out_of_union_type() -> None:
     with assert_raises(
         expected_exception=TypeError,
-        match=r'DictValueObject value <<<.*>>> must be of type <<<int \| str>>> type\. Got <<<.*>>> type\.',
+        match=r'DictValueObject value <<<2\.5>>> must be of type <<<int \| str>>> type\. Got <<<float>>> type\.',
     ):
-        StrIntOrStrValueDictValueObject(value={'a': 1, 'b': 2.5})  # type: ignore[ty:invalid-argument-type]
+        StrIntOrStrValueDictValueObject(value={'a': 1, 'b': 2.5})
 
 
 @mark.unit_testing
@@ -622,14 +717,20 @@ def test_dict_value_object_from_primitives_with_union_key_and_value_returns_raw_
 
 
 @mark.unit_testing
-def test_dict_value_object_from_primitives_with_invalid_enum_key_raises_type_error() -> None:
-    with assert_raises(expected_exception=ValueError):
+def test_dict_value_object_from_primitives_with_invalid_enum_key_raises_value_error() -> None:
+    with assert_raises(
+        expected_exception=ValueError,
+        match=r"'unknown' is not a valid DummyEnum",
+    ):
         EnumIntDict.from_primitives(value={'unknown': 1})
 
 
 @mark.unit_testing
-def test_dict_value_object_from_primitives_with_invalid_enum_value_raises_type_error() -> None:
-    with assert_raises(expected_exception=ValueError):
+def test_dict_value_object_from_primitives_with_invalid_enum_value_raises_value_error() -> None:
+    with assert_raises(
+        expected_exception=ValueError,
+        match=r"'unknown' is not a valid Status",
+    ):
         StrEnumDict.from_primitives(value={'u1': 'unknown'})
 
 
@@ -867,6 +968,18 @@ def test_dict_value_object_inline_constructor_stores_items() -> None:
 
 
 @mark.unit_testing
+def test_dict_value_object_constructor_converts_primitive_and_preserves_typed_entries() -> None:
+    typed_key = SimpleValueObject(value=2)
+    typed_value = SimpleValueObject(value=20)
+
+    value = DictValueObject[SimpleValueObject, SimpleValueObject](value={1: 10, typed_key: typed_value})
+
+    assert value[1] == SimpleValueObject(value=10)
+    assert value[2] is typed_value
+    assert any(key is typed_key for key in value)
+
+
+@mark.unit_testing
 def test_dict_value_object_inline_constructor_supports_union_key_type() -> None:
     value = DictValueObject[int | str, int](value={1: 10, 'two': 20})
 
@@ -962,5 +1075,59 @@ def test_dict_value_object_inline_constructor_allows_any() -> None:
 
 
 @mark.unit_testing
-def test_dict_value_object_inline_type_argument_label_uses_string_fallback() -> None:
-    assert _DictValueObjectAlias._format_type_argument(type=ForwardRef('SomeType')) == "ForwardRef('SomeType')"
+def test_dict_value_object_delegates_invalid_type_argument_count_error() -> None:
+    class CustomParameterDictValueObject(DictValueObject[str, int]):
+        @classmethod
+        @override
+        def _raise_invalid_type_argument_count(cls) -> NoReturn:
+            raise CustomDictTypeError('custom dictionary argument count')
+
+    with assert_raises(
+        expected_exception=CustomDictTypeError,
+        match=r'custom dictionary argument count',
+    ):
+        cast(Any, CustomParameterDictValueObject)[str]
+
+
+@mark.unit_testing
+def test_dict_value_object_delegates_missing_parameterization_error() -> None:
+    with assert_raises(
+        expected_exception=CustomDictTypeError,
+        match=r'custom missing dictionary parameterization',
+    ):
+
+        class InvalidDictValueObject(DictValueObject):  # type: ignore[ty:missing-type-argument]
+            @classmethod
+            @override
+            def _raise_missing_type_arguments(cls) -> NoReturn:
+                raise CustomDictTypeError('custom missing dictionary parameterization')
+
+
+@mark.unit_testing
+def test_dict_value_object_delegates_invalid_type_argument_error() -> None:
+    class CustomTypeArgumentDictValueObject(DictValueObject[str, int]):
+        @classmethod
+        @override
+        def _raise_type_argument_is_not_type(cls, value: Any) -> NoReturn:
+            raise CustomDictTypeError(f'custom dictionary type argument: {value}')
+
+    with assert_raises(
+        expected_exception=CustomDictTypeError,
+        match=r'custom dictionary type argument: 1',
+    ):
+        invalid_dict_value_object = cast(Any, CustomTypeArgumentDictValueObject)[str, 1]
+        invalid_dict_value_object(value={'a': 1})
+
+
+@mark.unit_testing
+def test_dict_value_object_delegates_missing_key_error() -> None:
+    class CustomKeyDictValueObject(DictValueObject[str, int]):
+        @override
+        def _raise_key_not_found(self, *, key: Any, error: KeyError) -> NoReturn:
+            raise CustomDictTypeError(f'custom dictionary key: {key}')
+
+    with assert_raises(
+        expected_exception=CustomDictTypeError,
+        match=r'custom dictionary key: missing',
+    ):
+        CustomKeyDictValueObject(value={'a': 1})['missing']
