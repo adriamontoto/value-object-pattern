@@ -111,6 +111,27 @@ class DynamicValueObject(ValueObject[str]):
 
 Prefer the default cache for classes whose hook definitions are static.
 
+## Class-Level Properties
+
+`classproperty` from `value_object_pattern.decorators` is a read-only descriptor like `@property`, but its getter
+receives the class. The value is available from the class and from instances. It raises `TypeError` when the wrapped
+object is not callable.
+
+```python
+from value_object_pattern.decorators import classproperty
+
+
+class Currency:
+    _code = 'EUR'
+
+    @classproperty
+    def code(cls) -> str:
+        return cls._code
+
+
+assert Currency.code == 'EUR'
+```
+
 ## Choosing A Base Class
 
 - Use `ValueObject[T]` for a new primitive or object-backed domain concept.

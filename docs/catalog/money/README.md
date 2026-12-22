@@ -36,3 +36,16 @@ assert currency.value == "EUR"
 The packaged currency catalog contains current List One currency and fund codes; historical codes are rejected. These
 validators do not prove account/card ownership or authorize payment, and display validation does not make payment data
 safe to store.
+
+## Luhn Checksum
+
+`validate_luhn_checksum` from `value_object_pattern.usables.utils` returns whether a digit string passes the Luhn
+checksum. Credit card value objects use it. It raises `ValueError` for a non-digit character and returns `True` for an
+empty string, so pass a non-empty string of digits.
+
+```python
+from value_object_pattern.usables.utils import validate_luhn_checksum
+
+assert validate_luhn_checksum(value='4539578763621486') is True
+assert validate_luhn_checksum(value='4539578763621487') is False
+```

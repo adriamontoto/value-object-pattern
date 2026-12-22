@@ -51,7 +51,28 @@ class LowerTrimmedName(StringValueObject):
 assert LowerTrimmedName(value='  ADA  ').value == 'ada'
 ```
 
-Processing runs after validation unless a validator opts into early processing.
+Processing runs after validation unless a validator opts into early processing. A validator declared with
+`@validation(order=N, early_process=True)` receives both the raw `value` and the `processed_value`, so it can check the
+normalized form before the value is stored:
+
+```python
+from value_object_pattern import process, validation
+from value_object_pattern.usables import StringValueObject
+
+
+class ProductCode(StringValueObject):
+    @process(order=0)
+    def _upper(self, value: str) -> str:
+        return value.upper()
+
+    @validation(order=0, early_process=True)
+    def _ensure_prefix(self, value: str, processed_value: str) -> None:
+        if not processed_value.startswith('SKU-'):
+            raise ValueError(f'ProductCode value <<<{value}>>> must start with SKU-.')
+
+
+assert ProductCode(value='sku-1').value == 'SKU-1'
+```
 
 ## Customize Error Context
 
@@ -183,7 +204,33 @@ defensive boundaries, and set wrappers provide persistent set algebra.
 
 List and sequence wrappers provide `add`, `extend`, `insert`, `replace`, `remove_at`, `delete`, and `delete_all`.
 Dictionary and mapping wrappers provide `get`, `set`, `merge`, and `delete`. Set wrappers provide `add`, `update`,
-`remove`, `discard`, union, intersection, difference, symmetric difference, and subset/superset comparisons.
+`remove`, and `discard`.
+
+List, sequence, and tuple wrappers also provide `count(item)` and `index(item, start, stop)`, which convert primitive
+items like the update helpers. Every collection wrapper provides `is_empty()`.
+
+Set and frozen-set wrappers provide keyword-only set algebra. `union`, `intersection`, `difference`, and
+`symmetric_difference` return a new wrapper. `issubset`, `issuperset`, and `isdisjoint` return a `bool`. Each accepts
+`values=` as a set or another set value object. The operators `|`, `&`, `-`, `^`, `<=`, `<`, `>=`, and `>` follow
+the same rules.
+
+```python
+from value_object_pattern.models.collections import ListValueObject, SetValueObject
+
+tags = SetValueObject[str](value={'python', 'typing'})
+
+assert tags.union(values={'mypy'}).value == {'python', 'typing', 'mypy'}
+assert tags.symmetric_difference(values={'python', 'ruff'}).value == {'typing', 'ruff'}
+assert tags.issubset(values={'python', 'typing', 'mypy'})
+assert tags.isdisjoint(values={'ruff'})
+assert (tags | {'mypy'}).value == {'python', 'typing', 'mypy'}
+assert tags.value == {'python', 'typing'}
+
+numbers = ListValueObject[int](value=[1, 2, 2, 3])
+assert numbers.count(2) == 2
+assert numbers.index(2) == 1
+assert not numbers.is_empty()
+```
 
 ### Customize Collection Exceptions
 
@@ -211,6 +258,27 @@ Generic parameterization errors use class-level hooks such as `_raise_missing_ty
 hooks cover outer collection types, key/item/value types, missing keys or items, indexes, tuple input, and set operands.
 Default hooks retain the standard exception classes and messages. Errors produced outside the wrapper's control, such
 as mutating the read-only `mappingproxy` returned by `MappingValueObject.value`, remain native Python errors.
+
+## Define Class-Level Properties
+
+`classproperty` from `value_object_pattern.decorators` is a read-only descriptor that works like `@property` on the
+class. The getter receives the class, so the value is available from the class and from its instances.
+
+```python
+from value_object_pattern.decorators import classproperty
+
+
+class Currency:
+    _code = 'EUR'
+
+    @classproperty
+    def code(cls) -> str:
+        return cls._code
+
+
+assert Currency.code == 'EUR'
+assert Currency().code == 'EUR'
+```
 
 ## Usage Checklist
 

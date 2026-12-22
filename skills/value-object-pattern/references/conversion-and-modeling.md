@@ -176,6 +176,14 @@ Sequence wrappers provide indexing and immutable positional updates. Mapping wra
 `merge()`, and `delete()`. Set wrappers provide persistent `add()`, `update()`, `remove()`, and `discard()`, plus native
 set algebra methods and operators.
 
+- `union()`, `intersection()`, `difference()`, and `symmetric_difference()` take keyword-only `values=` and return a
+  new wrapper of the same class.
+- `issubset()`, `issuperset()`, and `isdisjoint()` take keyword-only `values=` and return a `bool`.
+- `values=` accepts a set or another set value object. Operators `|`, `&`, `-`, `^`, `<=`, `<`, `>=`, and `>` follow
+  the same rules.
+- Sequence and tuple wrappers provide `count(item)` and `index(item, start, stop)`. Every collection provides
+  `is_empty()`.
+
 ```python
 from value_object_pattern.models.collections import (
     MappingValueObject,

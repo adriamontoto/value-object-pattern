@@ -330,4 +330,8 @@ from value_object_pattern.usables.money.credit_cards import VisaCreditCardValueO
 | `AmexCreditCardValueObject`       | American Express shape and Luhn checksum.                     |
 | `DiscoverCreditCardValueObject`   | Discover shape and Luhn checksum.                             |
 
+`validate_luhn_checksum(value=...)` from `value_object_pattern.usables.utils` returns whether a digit string passes the
+Luhn checksum; the credit-card value objects use it. It raises `ValueError` on non-digit characters and returns `True`
+for an empty string, so validate a non-empty digit string first.
+
 Never treat payment-shaped validation as authorization, ownership proof, or permission to store sensitive payment data.
