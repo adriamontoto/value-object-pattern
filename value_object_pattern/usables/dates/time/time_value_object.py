@@ -5,8 +5,8 @@ Provide a datetime.time value object.
 from datetime import time
 from typing import Any, NoReturn
 
-from value_object_pattern import ValueObject
 from value_object_pattern.decorators import validation
+from value_object_pattern.models import ValueObject
 
 
 class TimeValueObject(ValueObject[time]):

@@ -14,7 +14,8 @@ class StringTimeValueObject(NotEmptyStringValueObject, TrimmedStringValueObject)
     Validate and normalize a string accepted by `datetime.time.fromisoformat`.
 
     Valid inputs are stored in the ISO 8601 representation produced by `datetime.time.isoformat`. For example,
-    `14:30` becomes `14:30:00` and a `Z` UTC suffix becomes `+00:00`.
+    `14:30` becomes `14:30:00` and a `Z` UTC suffix becomes `+00:00`. The hour must be between `00` and `23`, so
+    `24:00:00` is rejected on every supported Python version.
 
     Example:
     ```python
@@ -41,7 +42,7 @@ class StringTimeValueObject(NotEmptyStringValueObject, TrimmedStringValueObject)
         """
         return self._internal_time_object.isoformat()
 
-    @validation(order=1)
+    @validation(order=0)
     def _ensure_value_is_time(self, value: str) -> None:
         """
         Parse and retain the time represented by the string.
@@ -50,8 +51,11 @@ class StringTimeValueObject(NotEmptyStringValueObject, TrimmedStringValueObject)
             value (str): The time string to validate.
 
         Raises:
-            ValueError: If the value is not accepted by `datetime.time.fromisoformat`.
+            ValueError: If the hour is `24` or the value is not accepted by `datetime.time.fromisoformat`.
         """
+        if value.removeprefix('T')[:2] == '24':
+            self._raise_value_is_not_valid_time(value=value)
+
         try:
             self._internal_time_object = time.fromisoformat(value)
 
