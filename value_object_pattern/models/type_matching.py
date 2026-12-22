@@ -59,7 +59,11 @@ def matches_expected_type(*, value: Any, expected_type: Any) -> bool:
         return any(matches_expected_type(value=value, expected_type=allowed) for allowed in get_args(expected_type))
 
     if origin in (list, set, frozenset, tuple, dict):
-        return _matches_collection(value=value, origin=origin, arguments=get_args(expected_type))
+        arguments = get_args(expected_type)
+        if origin is tuple and not arguments and getattr(expected_type, '__args__', None) == ():
+            arguments = ((),)
+
+        return _matches_collection(value=value, origin=origin, arguments=arguments)
 
     expected = origin or expected_type
     if expected is type(None):
