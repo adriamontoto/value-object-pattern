@@ -1,7 +1,3 @@
-"""
-Test helpers for MAC address value objects.
-"""
-
 from typing import Any
 
 from pytest import raises as assert_raises
@@ -13,9 +9,6 @@ def assert_mac_address_value_object_happy_path(
     raw_value: str,
     expected_value: str,
 ) -> None:
-    """
-    Assert a MAC address value object happy path.
-    """
     mac_address = value_object_type(value=raw_value)
 
     assert type(mac_address.value) is str
@@ -25,9 +18,6 @@ def assert_mac_address_value_object_happy_path(
 
 
 def assert_mac_address_value_object_invalid_value(*, value_object_type: Any) -> None:
-    """
-    Assert a MAC address value object rejects invalid values.
-    """
     with assert_raises(
         expected_exception=ValueError,
         match=rf'{value_object_type.__name__} value <<<invalid>>> is not .*',
@@ -41,9 +31,6 @@ def assert_mac_address_value_object_invalid_processed_value(
     raw_value: str,
     expected_value: str,
 ) -> None:
-    """
-    Assert a MAC address value object rejects invalid processed values.
-    """
     mac_address = value_object_type(value=raw_value)
 
     with assert_raises(

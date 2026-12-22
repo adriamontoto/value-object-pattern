@@ -115,7 +115,8 @@ The canonical style is defined in `pyproject.toml`.
 - Imports are sorted by Ruff/isort with `value_object_pattern` as first-party.
 - Public modules and classes use docstrings following the existing PEP 257 style.
 - Always use multiline docstrings with the opening and closing triple quotes on separate lines; do not use one-line
-  docstrings, including in tests.
+  docstrings.
+- Test modules, test functions, and test helpers carry no docstrings; name each test after the behavior it checks.
 - Keep runtime code compatible with Python `>=3.11`.
 - When using `typing.override`, preserve the existing compatibility pattern that imports from `typing` on Python 3.12+ and from `typing_extensions` otherwise.
 

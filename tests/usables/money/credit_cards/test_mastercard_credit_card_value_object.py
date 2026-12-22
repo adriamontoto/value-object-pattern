@@ -1,7 +1,3 @@
-"""
-Test MastercardCreditCardValueObject value object.
-"""
-
 from typing import Any
 
 from pytest import mark, raises as assert_raises
@@ -13,9 +9,6 @@ from value_object_pattern.usables.money.credit_cards import (
 
 @mark.unit_testing
 def test_mastercard_credit_card_value_object_happy_path() -> None:
-    """
-    Test MastercardCreditCardValueObject value object happy path.
-    """
     raw_value = '5555-5555-5555-4444'
     expected_value = '5555555555554444'
 
@@ -29,9 +22,6 @@ def test_mastercard_credit_card_value_object_happy_path() -> None:
 
 @mark.unit_testing
 def test_mastercard_credit_card_value_object_invalid_value() -> None:
-    """
-    Test MastercardCreditCardValueObject value object raises ValueError when value is not a Mastercard card.
-    """
     with assert_raises(
         expected_exception=ValueError,
         match=r'MastercardCreditCardValueObject value <<<4111111111111111>>> is not a valid Mastercard credit card number.',  # noqa: E501
@@ -41,9 +31,6 @@ def test_mastercard_credit_card_value_object_invalid_value() -> None:
 
 @mark.unit_testing
 def test_mastercard_credit_card_value_object_invalid_luhn_checksum() -> None:
-    """
-    Test MastercardCreditCardValueObject value object raises ValueError when value has an invalid Luhn checksum.
-    """
     with assert_raises(
         expected_exception=ValueError,
         match=r'MastercardCreditCardValueObject value <<<5555555555554445>>> is not a valid Mastercard credit card number.',  # noqa: E501
@@ -53,9 +40,6 @@ def test_mastercard_credit_card_value_object_invalid_luhn_checksum() -> None:
 
 @mark.unit_testing
 def test_mastercard_credit_card_value_object_invalid_processed_value() -> None:
-    """
-    Test MastercardCreditCardValueObject defensive validation branch for invalid processed values.
-    """
     card: Any = MastercardCreditCardValueObject(value='5555-5555-5555-4444')
 
     with assert_raises(

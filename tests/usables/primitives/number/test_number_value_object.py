@@ -1,7 +1,3 @@
-"""
-Test NumberValueObject value object.
-"""
-
 from typing import Any
 
 from object_mother_pattern import BooleanMother, FloatMother, IntegerMother
@@ -12,9 +8,6 @@ from value_object_pattern.usables import NumberValueObject
 
 @mark.unit_testing
 def test_number_value_object_normalizes_integer_to_float() -> None:
-    """
-    Test NumberValueObject accepts an integer and stores a float.
-    """
     value = IntegerMother.create(value=-2)
 
     number = NumberValueObject(value=value)
@@ -25,9 +18,6 @@ def test_number_value_object_normalizes_integer_to_float() -> None:
 
 @mark.unit_testing
 def test_number_value_object_accepts_float() -> None:
-    """
-    Test NumberValueObject preserves a finite float.
-    """
     value = FloatMother.create(value=-2.5)
 
     assert NumberValueObject(value=value).value == value
@@ -35,9 +25,6 @@ def test_number_value_object_accepts_float() -> None:
 
 @mark.unit_testing
 def test_number_value_object_normalizes_negative_zero() -> None:
-    """
-    Test NumberValueObject canonicalizes negative zero as positive zero.
-    """
     value = FloatMother.create(value=-0.0)
 
     number = NumberValueObject(value=value)
@@ -48,9 +35,6 @@ def test_number_value_object_normalizes_negative_zero() -> None:
 
 @mark.unit_testing
 def test_number_value_object_rejects_invalid_type() -> None:
-    """
-    Test NumberValueObject rejects values other than exact integers and floats.
-    """
     value: Any = FloatMother.invalid_type()
 
     with assert_raises(
@@ -62,9 +46,6 @@ def test_number_value_object_rejects_invalid_type() -> None:
 
 @mark.unit_testing
 def test_number_value_object_rejects_boolean() -> None:
-    """
-    Test NumberValueObject rejects bool even though bool subclasses int.
-    """
     value: Any = BooleanMother.true()
 
     with assert_raises(
@@ -76,9 +57,6 @@ def test_number_value_object_rejects_boolean() -> None:
 
 @mark.unit_testing
 def test_number_value_object_rejects_non_finite_float() -> None:
-    """
-    Test NumberValueObject rejects NaN and infinities.
-    """
     values = (
         FloatMother.create(value=float('nan')),
         FloatMother.create(value=float('inf')),
@@ -95,9 +73,6 @@ def test_number_value_object_rejects_non_finite_float() -> None:
 
 @mark.unit_testing
 def test_number_value_object_rejects_integer_that_overflows_float() -> None:
-    """
-    Test NumberValueObject rejects integers too large for a finite float.
-    """
     value = IntegerMother.create(value=10**1000)
 
     with assert_raises(

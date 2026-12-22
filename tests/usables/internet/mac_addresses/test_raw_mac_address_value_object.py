@@ -1,7 +1,3 @@
-"""
-Test RawMacAddressValueObject value object.
-"""
-
 from pytest import mark
 
 from tests.usables.internet.mac_addresses.helpers import (
@@ -14,9 +10,6 @@ from value_object_pattern.usables.internet.mac_addresses import RawMacAddressVal
 
 @mark.unit_testing
 def test_raw_mac_address_value_object_happy_path() -> None:
-    """
-    Test RawMacAddressValueObject value object happy path.
-    """
     assert_mac_address_value_object_happy_path(
         value_object_type=RawMacAddressValueObject,
         raw_value='d5b9eb4dc2cc',
@@ -26,9 +19,6 @@ def test_raw_mac_address_value_object_happy_path() -> None:
 
 @mark.unit_testing
 def test_raw_mac_address_value_object_conversions() -> None:
-    """
-    Test RawMacAddressValueObject value object conversions.
-    """
     mac_address = RawMacAddressValueObject(value='d5b9eb4dc2cc')
 
     assert mac_address.to_universal().value == 'D5:B9:EB:4D:C2:CC'
@@ -39,17 +29,11 @@ def test_raw_mac_address_value_object_conversions() -> None:
 
 @mark.unit_testing
 def test_raw_mac_address_value_object_invalid_value() -> None:
-    """
-    Test RawMacAddressValueObject value object raises ValueError for invalid values.
-    """
     assert_mac_address_value_object_invalid_value(value_object_type=RawMacAddressValueObject)
 
 
 @mark.unit_testing
 def test_raw_mac_address_value_object_invalid_processed_value() -> None:
-    """
-    Test RawMacAddressValueObject defensive validation branch for invalid processed values.
-    """
     assert_mac_address_value_object_invalid_processed_value(
         value_object_type=RawMacAddressValueObject,
         raw_value='d5b9eb4dc2cc',

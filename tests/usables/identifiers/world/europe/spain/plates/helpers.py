@@ -1,7 +1,3 @@
-"""
-Test helpers for Spanish vehicle plate value objects.
-"""
-
 from typing import Any
 
 from pytest import raises as assert_raises
@@ -17,9 +13,6 @@ def assert_vehicle_plate_value_object_happy_path(
     raw_value: str,
     expected_value: str,
 ) -> None:
-    """
-    Assert a vehicle plate value object happy path.
-    """
     plate = value_object_type(value=raw_value)
 
     assert type(plate.value) is str
@@ -30,9 +23,6 @@ def assert_vehicle_plate_value_object_happy_path(
 
 
 def assert_vehicle_plate_value_object_invalid_value(*, value_object_type: Any) -> None:
-    """
-    Assert a vehicle plate value object rejects invalid values.
-    """
     with assert_raises(
         expected_exception=ValueError,
         match=r'.*ValueObject value <<<invalid>>> is not a valid Spanish .*\.',
@@ -46,9 +36,6 @@ def assert_vehicle_plate_value_object_invalid_processed_value(
     raw_value: str,
     expected_value: str,
 ) -> None:
-    """
-    Assert a vehicle plate value object rejects invalid processed values.
-    """
     plate = value_object_type(value=raw_value)
 
     with assert_raises(

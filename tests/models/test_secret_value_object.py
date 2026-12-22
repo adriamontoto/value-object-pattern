@@ -1,7 +1,3 @@
-"""
-Test SecretValueObject composition.
-"""
-
 from __future__ import annotations
 
 from sys import version_info
@@ -25,140 +21,84 @@ from value_object_pattern.usables import BooleanValueObject, IntegerValueObject,
 
 
 class SecretStringBefore(SecretValueObject, StringValueObject):
-    """
-    Secret marker before its string value object.
-    """
+    pass
 
 
 class SecretStringAfter(StringValueObject, SecretValueObject):
-    """
-    Secret marker after its string value object.
-    """
+    pass
 
 
 class SecretIntegerBefore(SecretValueObject, IntegerValueObject):
-    """
-    Secret marker before its integer value object.
-    """
+    pass
 
 
 class SecretIntegerAfter(IntegerValueObject, SecretValueObject):
-    """
-    Secret marker after its integer value object.
-    """
+    pass
 
 
 class SecretBooleanBefore(SecretValueObject, BooleanValueObject):
-    """
-    Secret marker before its boolean value object.
-    """
+    pass
 
 
 class SecretBooleanAfter(BooleanValueObject, SecretValueObject):
-    """
-    Secret marker after its boolean value object.
-    """
+    pass
 
 
 class SecretListBefore(SecretValueObject, ListValueObject[str]):
-    """
-    Secret marker before its list value object.
-    """
+    pass
 
 
 class SecretListAfter(ListValueObject[str], SecretValueObject):
-    """
-    Secret marker after its list value object.
-    """
+    pass
 
 
 class SecretDictBefore(SecretValueObject, DictValueObject[str, str]):
-    """
-    Secret marker before its dictionary value object.
-    """
+    pass
 
 
 class SecretDictAfter(DictValueObject[str, str], SecretValueObject):
-    """
-    Secret marker after its dictionary value object.
-    """
+    pass
 
 
 class AnyListValueObject(ListValueObject[Any]):
-    """
-    List value object accepting any nested value.
-    """
+    pass
 
 
 class SecretHolder(BaseModel):
-    """
-    Model containing a secret value object.
-    """
-
     def __init__(self, *, secret: ValueObject[Any]) -> None:
-        """
-        Initialize the holder.
-        """
         self.secret = secret
 
 
 class ProcessedStringValueObject(StringValueObject):
-    """
-    String value object that uppercases its stored value.
-    """
-
     @process(order=0)
     def _uppercase(self, value: str) -> str:
-        """
-        Return the uppercased value.
-        """
         return value.upper()
 
 
 class SecretProcessedStringBefore(SecretValueObject, ProcessedStringValueObject):
-    """
-    Secret marker before a processed string value object.
-    """
+    pass
 
 
 class SecretProcessedStringAfter(ProcessedStringValueObject, SecretValueObject):
-    """
-    Secret marker after a processed string value object.
-    """
+    pass
 
 
 class CustomDisplayStringValueObject(StringValueObject):
-    """
-    String value object with a custom non-secret display value.
-    """
-
     @override
     def _value_for_display(self) -> str:
-        """
-        Return a custom display value.
-        """
         return 'custom-display'
 
 
 class SecretCustomDisplayString(CustomDisplayStringValueObject, SecretValueObject):
-    """
-    Secret marker after a custom display value object.
-    """
+    pass
 
 
 class CustomMaskSecretString(SecretValueObject, StringValueObject):
-    """
-    Secret string composition with a custom mask.
-    """
-
     _MASK = '[REDACTED]'
 
 
 @mark.unit_testing
 def test_secret_value_object_redacts_all_representative_types_in_either_order() -> None:
-    """
-    Test secret composition with scalar and collection value objects in either inheritance order.
-    """
     string_value = StringMother.create()
     integer_value = IntegerMother.create()
     boolean_value = BooleanMother.create()
@@ -186,9 +126,6 @@ def test_secret_value_object_redacts_all_representative_types_in_either_order() 
 
 @mark.unit_testing
 def test_secret_value_object_preserves_wrapped_value_types() -> None:
-    """
-    Test the accompanying value-object bases retain their wrapped types.
-    """
     string_before: str = SecretStringBefore(value=StringMother.create()).value
     string_after: str = SecretStringAfter(value=StringMother.create()).value
     integer_before: int = SecretIntegerBefore(value=IntegerMother.create()).value
@@ -213,9 +150,6 @@ def test_secret_value_object_preserves_wrapped_value_types() -> None:
 
 @mark.unit_testing
 def test_secret_value_object_preserves_validation_in_either_order() -> None:
-    """
-    Test secret composition does not bypass its accompanying value-object validation.
-    """
     invalid_value = StringMother.invalid_type()
 
     for value_object_type in (SecretStringBefore, SecretStringAfter):
@@ -230,9 +164,6 @@ def test_secret_value_object_preserves_validation_in_either_order() -> None:
 
 @mark.unit_testing
 def test_secret_value_object_preserves_processing_in_either_order() -> None:
-    """
-    Test secret composition does not bypass its accompanying value-object processing.
-    """
     raw_value = StringMother.create(value='hidden-value')
 
     for value_object_type in (SecretProcessedStringBefore, SecretProcessedStringAfter):
@@ -244,9 +175,6 @@ def test_secret_value_object_preserves_processing_in_either_order() -> None:
 
 @mark.unit_testing
 def test_secret_value_object_redaction_precedes_custom_display_hooks() -> None:
-    """
-    Test secret redaction takes precedence over a value object's regular display hook.
-    """
     raw_value = StringMother.create()
     secret = SecretCustomDisplayString(value=raw_value)
 
@@ -257,9 +185,6 @@ def test_secret_value_object_redaction_precedes_custom_display_hooks() -> None:
 
 @mark.unit_testing
 def test_secret_value_object_supports_custom_masks() -> None:
-    """
-    Test secret compositions may customize their fixed display mask.
-    """
     raw_value = StringMother.create()
     secret = CustomMaskSecretString(value=raw_value)
 
@@ -270,9 +195,6 @@ def test_secret_value_object_supports_custom_masks() -> None:
 
 @mark.unit_testing
 def test_secret_value_object_redacts_nested_model_and_collection_display_paths() -> None:
-    """
-    Test nested display paths redact secrets while primitive conversion keeps raw values.
-    """
     raw_value = StringMother.create()
     secret = SecretStringAfter(value=raw_value)
     holder = SecretHolder(secret=secret)
