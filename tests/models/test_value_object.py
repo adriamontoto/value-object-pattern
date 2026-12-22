@@ -28,6 +28,7 @@ from value_object_pattern.usables import (
     BytesValueObject,
     FloatValueObject,
     IntegerValueObject,
+    NotEmptyStringValueObject,
     StringValueObject,
     TrimmedStringValueObject,
 )
@@ -148,7 +149,6 @@ class ValueObjectD(ValueObjectB, ValueObjectA):
 
 @mark.unit_testing
 def test_value_object_reuses_cached_decorated_methods() -> None:
-
     class CachedHooksValueObject(ValueObject[str]):
         @validation(order=0)
         def _ensure_value_is_string(self, value: str) -> None:
@@ -177,7 +177,6 @@ def test_value_object_reuses_cached_decorated_methods() -> None:
 
 @mark.unit_testing
 def test_value_object_can_disable_decorated_method_cache() -> None:
-
     class DynamicHooksValueObject(ValueObject[str]):
         _cache_decorated_methods = False
 
@@ -207,7 +206,6 @@ def test_value_object_can_disable_decorated_method_cache() -> None:
 
 @mark.unit_testing
 def test_value_object_subclass_has_independent_decorated_method_cache() -> None:
-
     class CachedParentValueObject(ValueObject[str]):
         @process(order=0)
         def _append_parent_marker(self, value: str) -> str:
@@ -233,7 +231,6 @@ def test_value_object_subclass_has_independent_decorated_method_cache() -> None:
 
 @mark.unit_testing
 def test_value_object_cached_early_process_runs_once_per_instance() -> None:
-
     class EarlyProcessValueObject(ValueObject[str]):
         calls: ClassVar[list[str]] = []
 
@@ -667,7 +664,6 @@ def test_value_object_parameter_attribute_can_not_contain_leading_or_trailing_wh
 
 @mark.unit_testing
 def test_value_object_process_method_order_happy_path() -> None:
-
     class UpperStringValueObject(ValueObject[str]):
         @process(order=IntegerMother.create(min=0))
         def ensure_value_is_upper(self, value: str) -> str:
@@ -964,7 +960,6 @@ def test_value_object_title_attribute_can_not_contain_leading_or_trailing_whites
 
 @mark.unit_testing
 def test_value_object_validation_method_order_happy_path() -> None:
-
     class PositiveIntegerValueObject(ValueObject[int]):
         @validation()
         def ensure_value_is_integer(self, value: int) -> None:
@@ -1000,16 +995,19 @@ def test_value_object_validation_method_order_invalid_value() -> None:
                     raise TypeError(f'Value object must be an integer, not {type(value).__name__}.')
 
 
+@mark.unit_testing
 def test_value_object_a_validation_order() -> None:
     value_object_a = ValueObjectA(value='')
     assert value_object_a.value == 'A1A2A3A4A5'
 
 
+@mark.unit_testing
 def test_value_object_b_validation_order() -> None:
     value_object_b = ValueObjectB(value='')
     assert value_object_b.value == 'B1B2B3B5B4'
 
 
+@mark.unit_testing
 def test_value_object_c_validation_order() -> None:
     value_object_c = ValueObjectC(value='')
     cached_value_object_c = ValueObjectC(value='')
@@ -1018,6 +1016,7 @@ def test_value_object_c_validation_order() -> None:
     assert cached_value_object_c.value == value_object_c.value
 
 
+@mark.unit_testing
 def test_value_object_d_validation_order() -> None:
     value_object_d = ValueObjectD(value='')
 
@@ -1067,7 +1066,6 @@ def test_value_object_type_returns_any_when_subclass_is_not_parameterized() -> N
 
 @mark.unit_testing
 def test_value_object_type_returns_any_when_no_generic_arguments_are_available() -> None:
-
     class _Placeholder:
         __origin__ = ValueObject
         __args__ = ()
@@ -1083,3 +1081,27 @@ def test_value_object_type_returns_any_when_no_generic_arguments_are_available()
 
     finally:
         NoArgsValueObject.__orig_bases__ = original_bases  # type: ignore[ty:missing-attribute]
+
+
+@mark.unit_testing
+def test_value_object_error_message_replaces_composed_class_names_whole() -> None:
+    class Subject(NotEmptyStringValueObject, TrimmedStringValueObject):
+        pass
+
+    with assert_raises(
+        expected_exception=ValueError,
+        match=r'^Subject value <<< subject >>> contains leading or trailing whitespaces\. Only trimmed values are allowed\.$',  # noqa: E501
+    ):
+        Subject(value=' subject ')
+
+
+@mark.unit_testing
+def test_value_object_error_message_does_not_replace_inside_the_inserted_title() -> None:
+    class PrefixedTrimmedStringValueObject(NotEmptyStringValueObject, TrimmedStringValueObject):
+        pass
+
+    with assert_raises(
+        expected_exception=ValueError,
+        match=r'^PrefixedTrimmedStringValueObject value <<<>>> is an empty string\. Only non-empty strings are allowed\.$',  # noqa: E501
+    ):
+        PrefixedTrimmedStringValueObject(value='')

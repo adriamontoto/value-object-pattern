@@ -14,6 +14,7 @@ else:
 from abc import ABC
 from builtins import type as builtins_type
 from copy import deepcopy
+from re import escape, sub
 from typing import Any, Callable, ClassVar, Generic, TypeVar, cast, get_args
 
 from ._hashing import make_hashable
@@ -385,8 +386,9 @@ class ValueObject(ABC, Generic[T]):  # noqa: UP046
 
         except Exception as error:
             classes = self._post_order_dfs_mro(cls=self.__class__, cut_off=ValueObject)
-            for class_name in {cls.__name__ for cls in classes}:
-                error.args = (str(object=error.args[0]).replace(class_name, self.title),)
+            class_names = sorted({cls.__name__ for cls in classes}, key=len, reverse=True)
+            pattern = rf'(?<!\w)(?:{"|".join(map(escape, class_names))})(?!\w)'
+            error.args = (sub(pattern=pattern, repl=lambda _: self.title, string=str(object=error.args[0])),)
 
             error.args = (str(object=error.args[0]).replace('value', self.parameter, 1),)
 
