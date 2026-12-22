@@ -16,8 +16,7 @@ class ProductSku(NotEmptyStringValueObject, TrimmedStringValueObject):
             raise ValueError('ProductSku value must start with 'sku-'.')
 ```
 
-Use multiple inheritance with reusable bases when each base contributes a reusable validation rule. Add a custom
-validator only for the domain-specific rule.
+Use multiple inheritance with reusable bases when each base contributes a reusable validation rule. Add a custom validator only for the domain-specific rule.
 
 ## Normalization Example
 
@@ -36,13 +35,11 @@ class NormalizedEmail(StringValueObject):
         return value.lower()
 ```
 
-Use `@process` only for deterministic transformations. Do not use it for remote lookups, random values, current time, or
-stateful operations.
+Use `@process` only for deterministic transformations. Do not use it for remote lookups, random values, current time, or stateful operations.
 
 ## Media Type Defaults
 
-Use `MediaTypeValueObject` for validated HTTP media types. Its named constructors cover common JSON, text, form,
-multipart, document, archive, image, audio, and video types:
+Use `MediaTypeValueObject` for validated HTTP media types. Its named constructors cover common JSON, text, form, multipart, document, archive, image, audio, and video types:
 
 ```python
 from value_object_pattern.usables.internet import MediaTypeValueObject
@@ -105,8 +102,7 @@ payload = registration.to_primitives()
 
 ## Collection Example
 
-Use concrete collection wrappers when the outer collection type matters, and protocol wrappers when broader inputs are
-valid. Constructors and update helpers accept primitive items, already-created typed items, or a mixture of both:
+Use concrete collection wrappers when the outer collection type matters, and protocol wrappers when broader inputs are valid. Constructors and update helpers accept primitive items, already-created typed items, or a mixture of both:
 
 ```python
 from value_object_pattern.models.collections import (
@@ -149,9 +145,7 @@ assert tags.value == {'python', 'typing'}
 assert frozen_tags.value == frozenset({'python', 'typing'})
 ```
 
-`SequenceValueObject` rejects text and binary scalar sequences, while `TupleValueObject` accepts only tuples.
-`MappingValueObject` returns a read-only snapshot. Collection update helpers return new instances and do not mutate the
-original collection value object.
+`SequenceValueObject` rejects text and binary scalar sequences, while `TupleValueObject` accepts only tuples. `MappingValueObject` returns a read-only snapshot. Collection update helpers return new instances and do not mutate the original collection value object.
 
 ## Pytest Patterns
 
@@ -208,8 +202,7 @@ def test_user_registration_from_primitives_builds_value_objects() -> None:
 - `BaseModel.from_primitives()` and `to_primitives()` are tested at API/persistence boundaries.
 - Collections are tested for helper return values and non-mutation of the original instance.
 - Date/datetime helpers receive explicit reference values.
-- `SecretValueObject` composition is tested in both inheritance orders across representative scalar and collection
-  value objects. Display redaction is asserted separately from stored `.value` and raw primitive conversion.
+- `SecretValueObject` composition is tested in both inheritance orders across representative scalar and collection value objects. Display redaction is asserted separately from stored `.value` and raw primitive conversion.
 
 ## Review Prompts For Agents
 

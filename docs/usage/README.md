@@ -1,7 +1,6 @@
 # Usage Guide
 
-Value objects are small immutable wrappers that validate and optionally normalize a single value. They are useful when a
-plain primitive is too permissive for the domain rule.
+Value objects are small immutable wrappers that validate and optionally normalize a single value. They are useful when a plain primitive is too permissive for the domain rule.
 
 ## Define A Value Object
 
@@ -51,9 +50,7 @@ class LowerTrimmedName(StringValueObject):
 assert LowerTrimmedName(value='  ADA  ').value == 'ada'
 ```
 
-Processing runs after validation unless a validator opts into early processing. A validator declared with
-`@validation(order=N, early_process=True)` receives both the raw `value` and the `processed_value`, so it can check the
-normalized form before the value is stored:
+Processing runs after validation unless a validator opts into early processing. A validator declared with `@validation(order=N, early_process=True)` receives both the raw `value` and the `processed_value`, so it can check the normalized form before the value is stored:
 
 ```python
 from value_object_pattern import process, validation
@@ -84,8 +81,7 @@ from value_object_pattern.usables import NotEmptyStringValueObject
 name = NotEmptyStringValueObject(value='Ada', title='User', parameter='name')
 ```
 
-If validation fails, the error message uses `User name` instead of the reusable class name and default `value`
-parameter:
+If validation fails, the error message uses `User name` instead of the reusable class name and default `value` parameter:
 
 ```python
 from value_object_pattern.usables import NotEmptyStringValueObject
@@ -96,11 +92,9 @@ except ValueError as error:
     assert str(error) == 'User name <<<>>> is an empty string. Only non-empty strings are allowed.'
 ```
 
-- `title` defaults to the concrete class name. It replaces the name of every class in the value object's hierarchy
-  that appears in the error message.
+- `title` defaults to the concrete class name. It replaces the name of every class in the value object's hierarchy that appears in the error message.
 - `parameter` defaults to `value`. It replaces the first occurrence of `value` in the error message.
-- Both must be non-empty strings. `title` must also be trimmed. Otherwise the constructor raises `TypeError` for a
-  non-string and `ValueError` for an empty or untrimmed value.
+- Both must be non-empty strings. `title` must also be trimmed. Otherwise the constructor raises `TypeError` for a non-string and `ValueError` for an empty or untrimmed value.
 - The `.title` and `.parameter` properties return the stored context. `repr()` and equality ignore them.
 
 ## Decorators
@@ -111,16 +105,11 @@ except ValueError as error:
 | `@process(order=None)`                               | `value_object_pattern`            | Returns the next value; the last result is stored.      |
 | `@classproperty`                                     | `value_object_pattern.decorators` | Read-only property computed from the class.             |
 
-Validation and process hooks run parent classes first. Inside one class, hooks with an explicit `order` run in
-ascending order, then hooks without one run by method name. Give every hook an explicit `order` when one depends on
-another.
+Validation and process hooks run parent classes first. Inside one class, hooks with an explicit `order` run in ascending order, then hooks without one run by method name. Give every hook an explicit `order` when one depends on another.
 
 ## Work With Semantic Versions
 
-`SemanticVersionValueObject` validates the normal `major.minor.patch` form defined by
-[Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html). Each component must be a non-negative ASCII integer
-without leading zeros. Prefixes such as `v`, pre-release identifiers, build metadata, and surrounding whitespace are
-rejected.
+`SemanticVersionValueObject` validates the normal `major.minor.patch` form defined by [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html). Each component must be a non-negative ASCII integer without leading zeros. Prefixes such as `v`, pre-release identifiers, build metadata, and surrounding whitespace are rejected.
 
 ```python
 from value_object_pattern.usables.internet import SemanticVersionValueObject
@@ -138,9 +127,7 @@ version = version.increase_patch()
 assert version.value == '1.2.4'
 ```
 
-Value objects are immutable, so each increment returns a new instance. Increasing minor resets patch to zero;
-increasing major resets minor and patch to zero. Increment methods preserve the concrete subclass, `title`, and
-`parameter`, and run construction validation again, including any additional subclass rules.
+Value objects are immutable, so each increment returns a new instance. Increasing minor resets patch to zero; increasing major resets minor and patch to zero. Increment methods preserve the concrete subclass, `title`, and `parameter`, and run construction validation again, including any additional subclass rules.
 
 ## Use BaseModel For Aggregates
 
@@ -164,9 +151,7 @@ assert user.to_primitives() == {'age': 42, 'name': 'Ada'}
 
 Double-underscore private attributes are omitted from public representation and primitive output.
 
-Datetime annotations accept ISO-format strings during primitive conversion, including in nested models and
-collections. The parsed datetime preserves its offset; use domain validation to require an offset or normalize to UTC.
-Invalid datetime strings raise `ValueError` for a direct datetime annotation. Union candidates are tried in order.
+Datetime annotations accept ISO-format strings during primitive conversion, including in nested models and collections. The parsed datetime preserves its offset; use domain validation to require an offset or normalize to UTC. Invalid datetime strings raise `ValueError` for a direct datetime annotation. Union candidates are tried in order.
 
 ## Use Collection Value Objects
 
@@ -223,24 +208,13 @@ assert tags.value == {'python', 'typing'}
 assert frozen_tags.value == frozenset({'python', 'typing'})
 ```
 
-Collection constructors and update helpers accept primitive items, already-created typed items, or a mixture of both.
-Helpers return new value-object instances rather than mutating the original object. `ListValueObject`,
-`DictValueObject`, `TupleValueObject`, `SetValueObject`, and `FrozenSetValueObject` require their concrete outer
-collection type. `SequenceValueObject` accepts non-scalar sequences and normalizes them to tuples, while
-`MappingValueObject` accepts any mapping and exposes a read-only snapshot. Collection inputs and `.value` use shallow
-defensive boundaries, and set wrappers provide persistent set algebra.
+Collection constructors and update helpers accept primitive items, already-created typed items, or a mixture of both. Helpers return new value-object instances rather than mutating the original object. `ListValueObject`, `DictValueObject`, `TupleValueObject`, `SetValueObject`, and `FrozenSetValueObject` require their concrete outer collection type. `SequenceValueObject` accepts non-scalar sequences and normalizes them to tuples, while `MappingValueObject` accepts any mapping and exposes a read-only snapshot. Collection inputs and `.value` use shallow defensive boundaries, and set wrappers provide persistent set algebra.
 
-List and sequence wrappers provide `add`, `extend`, `insert`, `replace`, `remove_at`, `delete`, and `delete_all`.
-Dictionary and mapping wrappers provide `get`, `set`, `merge`, and `delete`. Set wrappers provide `add`, `update`,
-`remove`, and `discard`.
+List and sequence wrappers provide `add`, `extend`, `insert`, `replace`, `remove_at`, `delete`, and `delete_all`. Dictionary and mapping wrappers provide `get`, `set`, `merge`, and `delete`. Set wrappers provide `add`, `update`, `remove`, and `discard`.
 
-List, sequence, and tuple wrappers also provide `count(item)` and `index(item, start, stop)`, which convert primitive
-items like the update helpers. Every collection wrapper provides `is_empty()`.
+List, sequence, and tuple wrappers also provide `count(item)` and `index(item, start, stop)`, which convert primitive items like the update helpers. Every collection wrapper provides `is_empty()`.
 
-Set and frozen-set wrappers provide keyword-only set algebra. `union`, `intersection`, `difference`, and
-`symmetric_difference` return a new wrapper. `issubset`, `issuperset`, and `isdisjoint` return a `bool`. Each accepts
-`values=` as a set or another set value object. The operators `|`, `&`, `-`, `^`, `<=`, `<`, `>=`, and `>` follow
-the same rules.
+Set and frozen-set wrappers provide keyword-only set algebra. `union`, `intersection`, `difference`, and `symmetric_difference` return a new wrapper. `issubset`, `issuperset`, and `isdisjoint` return a `bool`. Each accepts `values=` as a set or another set value object. The operators `|`, `&`, `-`, `^`, `<=`, `<`, `>=`, and `>` follow the same rules.
 
 ```python
 from value_object_pattern.models.collections import ListValueObject, SetValueObject
@@ -262,9 +236,7 @@ assert not numbers.is_empty()
 
 ### Customize Collection Exceptions
 
-Every error raised under a collection value object's control is routed through a protected `_raise_*` hook. Override
-the relevant hook in a named subclass to replace the exception type or message while keeping validation and collection
-operations unchanged.
+Every error raised under a collection value object's control is routed through a protected `_raise_*` hook. Override the relevant hook in a named subclass to replace the exception type or message while keeping validation and collection operations unchanged.
 
 ```python
 from typing import Any, NoReturn
@@ -281,16 +253,11 @@ class Quantities(ListValueObject[int]):
         raise InvalidQuantityError(f'invalid quantity: {value}')
 ```
 
-Generic parameterization errors use class-level hooks such as `_raise_missing_type_arguments()`,
-`_raise_invalid_type_argument_count()`, and `_raise_type_argument_is_not_type()`. Instance validation and operation
-hooks cover outer collection types, key/item/value types, missing keys or items, indexes, tuple input, and set operands.
-Default hooks retain the standard exception classes and messages. Errors produced outside the wrapper's control, such
-as mutating the read-only `mappingproxy` returned by `MappingValueObject.value`, remain native Python errors.
+Generic parameterization errors use class-level hooks such as `_raise_missing_type_arguments()`, `_raise_invalid_type_argument_count()`, and `_raise_type_argument_is_not_type()`. Instance validation and operation hooks cover outer collection types, key/item/value types, missing keys or items, indexes, tuple input, and set operands. Default hooks retain the standard exception classes and messages. Errors produced outside the wrapper's control, such as mutating the read-only `mappingproxy` returned by `MappingValueObject.value`, remain native Python errors.
 
 ## Define Class-Level Properties
 
-`classproperty` from `value_object_pattern.decorators` is a read-only descriptor that works like `@property` on the
-class. The getter receives the class, so the value is available from the class and from its instances.
+`classproperty(function)` from `value_object_pattern.decorators` is a read-only descriptor that works like `@property` on the class. It raises `TypeError` when `function` is not callable. The getter receives the class, so the value is available from the class and from its instances.
 
 ```python
 from value_object_pattern.decorators import classproperty

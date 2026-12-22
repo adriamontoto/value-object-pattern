@@ -1,7 +1,6 @@
 # Value Object Pattern Documentation
 
-Value Object Pattern provides typed building blocks for immutable value objects, reusable validators, primitive
-conversion, and small domain models.
+Value Object Pattern provides typed building blocks for immutable value objects, reusable validators, primitive conversion, and small domain models.
 
 Use this page as the documentation hub:
 

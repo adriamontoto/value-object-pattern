@@ -1,7 +1,6 @@
 # Reusable Value Object Catalog
 
-Use this file to select built-in validators before writing custom classes. Verify the installed package version when
-working in a consuming project.
+Use this file to select built-in validators before writing custom classes. Verify the installed package version when working in a consuming project.
 
 ## Root Public API
 
@@ -147,12 +146,15 @@ from value_object_pattern.usables.dates import (
 
 Pass explicit `reference_date` or `reference_datetime` in tests.
 
-ISO-only date parsing is a breaking change from earlier permissive releases: convert human-readable, ambiguous,
-and incomplete inputs to complete ISO strings before construction. Date-only value objects reject strings with a
-time component. `Z` and explicit offsets are supported for datetimes; naive datetimes retain local-time interpretation
-before UTC normalization. Calendar-year helpers clamp February 29 anniversaries to February 28 in non-leap years.
-Datetime separators are `T`, `t`, or a space; hours are 0 through 23, with fractions allowed only on seconds.
-Arbitrary separators, fractional hours/minutes, and end-of-day `24:00` forms are rejected across supported versions.
+ISO-only date parsing is a breaking change from earlier permissive releases: convert human-readable, ambiguous, and incomplete inputs to complete ISO strings before construction. Date-only value objects reject strings with a time component. `Z` and explicit offsets are supported for datetimes; naive datetimes retain local-time interpretation before UTC normalization. Calendar-year helpers clamp February 29 anniversaries to February 28 in non-leap years. Datetime separators are `T`, `t`, or a space; hours are 0 through 23, with fractions allowed only on seconds. Arbitrary separators, fractional hours/minutes, and end-of-day `24:00` forms are rejected across supported versions.
+
+### Date, datetime, and duration helpers
+
+`DurationValueObject` and its four sign variants provide keyword-only factories: `from_seconds(seconds=...)`, `from_minutes(minutes=...)`, `from_hours(hours=...)`, and `from_days(days=...)`. Each takes an integer, accepts optional `title` and `parameter`, and runs the class validation, so `PositiveDurationValueObject.from_seconds(seconds=0)` raises `ValueError`. `to_seconds()`, `to_minutes()`, `to_hours()`, and `to_days()` return the duration as a `float`; for example, `DurationValueObject.from_hours(hours=36).to_days()` returns `1.5`.
+
+`DateValueObject` and `StringDateValueObject` provide `is_today(reference_date=...)`, which returns whether the stored date equals `reference_date`, and `is_in_range(start_date=..., end_date=...)`, which returns whether the stored date lies between both dates, inclusive. `DatetimeValueObject` and `StringDatetimeValueObject` provide `is_now(reference_datetime=...)`, which returns whether the stored datetime equals `reference_datetime`, `is_today(reference_datetime=...)`, which compares only the calendar date, and `is_in_range(start_datetime=..., end_datetime=...)`, inclusive. `is_in_range` raises `ValueError` when the start is later than the end, and every helper raises `TypeError` for an argument of the wrong type.
+
+`StringDatetimeValueObject.STRING_DATETIME_ISO_DATETIME_PATTERN` is the regular expression, as a string, that defines the accepted ISO datetime forms before `datetime.fromisoformat` parses them.
 
 ## UUID Identifiers
 
@@ -174,8 +176,7 @@ Use exact versioned classes when UUID version matters.
 from value_object_pattern.usables.identifiers import UlidValueObject
 ```
 
-`UlidValueObject` validates the canonical 26-character Crockford Base32 representation, rejects values above the
-128-bit maximum, and stores valid values in uppercase. It validates existing identifiers but does not generate them.
+`UlidValueObject` validates the canonical 26-character Crockford Base32 representation, rejects values above the 128-bit maximum, and stores valid values in uppercase. It validates existing identifiers but does not generate them.
 
 ## World Identifiers
 
@@ -195,6 +196,18 @@ from value_object_pattern.usables.identifiers.world import Iso3166Alpha2CodeValu
 
 These validators check syntax/catalog/checksum-style rules. They do not prove legal status or ownership.
 
+Country identifiers convert between each other. Each method returns a value object of the target type:
+
+| Value object | Conversion methods |
+| ------------ | ------------------ |
+| `Iso3166Alpha2CodeValueObject` | `to_alpha3()`, `to_numeric()`, `to_phone_code()`, `to_tld()` |
+| `Iso3166Alpha3CodeValueObject` | `to_alpha2()`, `to_numeric()`, `to_phone_code()`, `to_tld()` |
+| `Iso3166NumericCodeValueObject` | `to_alpha2_code()`, `to_alpha3_code()`, `to_phone_code()`, `to_tld()` |
+| `CountryTldValueObject` | `to_alpha2()`, `to_alpha3()`, `to_numeric()`, `to_phone_code()` |
+| `PhoneCodeValueObject` | `to_alpha2()`, `to_alpha3()`, `to_numeric()`, `to_tld()` |
+
+For example, `Iso3166Alpha2CodeValueObject(value='ES').to_alpha3()` returns `Iso3166Alpha3CodeValueObject(value='ESP')`, and `to_tld()` returns `CountryTldValueObject(value='es')`.
+
 ## Spanish Identifiers
 
 ```python
@@ -211,10 +224,7 @@ from value_object_pattern.usables.identifiers.world.europe.spain import DniValue
 | `PhoneNumberValueObject`  | Spanish phone number values.                |
 | `VehiclePlateValueObject` | Any supported Spanish vehicle plate format. |
 
-Specific Spanish vehicle plate validators are available from
-`value_object_pattern.usables.identifiers.world.europe.spain.plates`, including ordinary, temporary, official, service,
-diplomatic, international, historical, provincial, and ministry formats. Use `VehiclePlateValueObject` when any
-supported format is acceptable.
+Specific Spanish vehicle plate validators are available from `value_object_pattern.usables.identifiers.world.europe.spain.plates`, including ordinary, temporary, official, service, diplomatic, international, historical, provincial, and ministry formats. Use `VehiclePlateValueObject` when any supported format is acceptable.
 
 | Family                              | Value Objects                                                                                                                                                                                                                                                                                                                                     |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -223,6 +233,10 @@ supported format is acceptable.
 | Official and service plates         | `CivilGuardVehiclePlateValueObject`, `NationalPoliceVehiclePlateValueObject`, `StateMotorPoolVehiclePlateValueObject`, `NavyVehiclePlateValueObject`, `ArmyVehiclePlateValueObject`, `AirForceVehiclePlateValueObject`                                                                                                                            |
 | Diplomatic and international plates | `DiplomaticCorpsVehiclePlateValueObject`, `ConsularCorpsVehiclePlateValueObject`, `InternationalOrganizationVehiclePlateValueObject`                                                                                                                                                                                                              |
 | Other supported formats             | `AdministrativeTechnicianVehiclePlateValueObject`, `CanariasPoliceVehiclePlateValueObject`, `CatalanPoliceVehiclePlateValueObject`, `EspecialVehiclePlateValueObject`, `HistoricalVehiclePlateValueObject`, `MinistryDevelopmentVehiclePlateValueObject`, `MinistryEnvironmentVehiclePlateValueObject`, `ProvincialSystemVehiclePlateValueObject` |
+
+`PhoneNumberValueObject` stores the number as `34 600000000` and its `phone_code` property returns the country code as a `PhoneCodeValueObject`, for example `PhoneCodeValueObject(value='34')`.
+
+Spanish identifiers, vehicle plates, credit cards, `IbanValueObject`, `ImeiValueObject`, `VinValueObject`, and the format-specific MAC classes provide two class methods that return compiled regular expressions: `validation_regex()` matches a complete normalized value, and `identification_regex()` finds the value inside free text, allowing separators such as spaces or hyphens. For example, `DniValueObject.validation_regex()` returns `re.compile('[0-9]{8}[TRWAGMYFPDXBNJZSQVHLCKE]')`.
 
 ## Internet
 
@@ -272,9 +286,7 @@ Addresses, networks, and protocol values:
 
 Semantic versions:
 
-`SemanticVersionValueObject` is exported from `value_object_pattern.usables.internet`. It preserves the input string
-and requires non-negative ASCII integer components without leading zeros. It rejects version prefixes, pre-release
-identifiers, build metadata, and surrounding whitespace.
+`SemanticVersionValueObject` is exported from `value_object_pattern.usables.internet`. It preserves the input string and requires non-negative ASCII integer components without leading zeros. It rejects version prefixes, pre-release identifiers, build metadata, and surrounding whitespace.
 
 ```python
 from value_object_pattern.usables.internet import SemanticVersionValueObject
@@ -287,9 +299,7 @@ assert version.increase_major().value == '2.0.0'
 assert version.value == '1.2.3'
 ```
 
-Each increment returns a new instance of the same concrete subclass, preserving `title` and `parameter` and rerunning
-validation. Increasing minor resets patch to zero; increasing major resets minor and patch to zero. Override
-`_raise_value_is_not_semantic_version(value)` to customize format errors.
+Each increment returns a new instance of the same concrete subclass, preserving `title` and `parameter` and rerunning validation. Increasing minor resets patch to zero; increasing major resets minor and patch to zero. Override `_raise_value_is_not_semantic_version(value)` to customize format errors.
 
 Keys, slugs, and metadata:
 
@@ -313,6 +323,66 @@ MAC format-specific classes live under `value_object_pattern.usables.internet.ma
 | `CiscoMacAddressValueObject`     | Dot-separated quads, such as `D5B9.EB4D.C276`. |
 | `SpaceMacAddressValueObject`     | Space-separated, such as `D5 B9 EB 4D C2 76`.  |
 
+### Internet helpers and named constructors
+
+`UrlValueObject`, `HttpUrlValueObject`, `HttpsUrlValueObject`, and `HttpHttpsUrlValueObject` expose the parsed parts of the stored URL through the `scheme`, `netloc`, `path`, `query`, and `fragment` properties. For `https://example.com:8080/a?x=1#top`, they return `https`, `example.com:8080`, `/a`, `x=1`, and `top`. A missing part returns `None`.
+
+Address and network constants are named constructors that take no arguments:
+
+| Value object | Named constructors |
+| ------------ | ------------------ |
+| `Ipv4AddressValueObject` | `UNSPECIFIED()` (`0.0.0.0`), `LOOPBACK()` (`127.0.0.1`), `BROADCAST()` (`255.255.255.255`) |
+| `Ipv6AddressValueObject` | `UNSPECIFIED()` (`::`), `LOOPBACK()` (`::1`) |
+| `MacAddressValueObject` | `NULL()` (`000000000000`), `BROADCAST()` (`FFFFFFFFFFFF`) |
+
+`Ipv4AddressValueObject` and `Ipv6AddressValueObject` provide `is_reserved()`, `is_private()`, `is_global()`, `is_multicast()`, `is_unspecified()`, `is_loopback()`, and `is_link_local()`. Each returns a `bool` with the meaning of the matching `ipaddress` property.
+
+`Ipv4NetworkValueObject` provides `get_network()` and `get_broadcast()`, which return an `Ipv4AddressValueObject`, `get_mask()`, which returns the prefix length as an `int`, `get_number_addresses()`, which returns an `int`, and `hosts()` and `all_addresses()`, which yield `Ipv4AddressValueObject` instances. `hosts()` skips the network and broadcast addresses; `all_addresses()` includes them. `Ipv6NetworkValueObject` provides the same methods except `get_broadcast()`, and yields `Ipv6AddressValueObject` instances.
+
+`IpAddressValueObject` provides `is_ipv4_address()` and `is_ipv6_address()`. `IpNetworkValueObject` provides `is_ipv4_network()` and `is_ipv6_network()`. `HostValueObject` provides `is_domain()`, `is_ipv4_address()`, and `is_ipv6_address()`. Each returns a `bool`.
+
+`MacAddressValueObject` and every format-specific MAC class provide `to_raw()`, `to_universal()`, `to_windows()`, `to_cisco()`, and `to_space()`, which return the address as a string in that format.
+
+`PortValueObject` named constructors take no arguments and return the port shown in parentheses: `FTP_DATA` (20), `FTP_CONTROL` (21), `SSH` (22), `TELNET` (23), `SMTP` (25), `DNS` (53), `DHCP_SERVER` (67), `DHCP_CLIENT` (68), `HTTP` (80), `POP3` (110), `NTP` (123), `IMAP` (143), `SNMP_MONITOR` (161), `SNMP_TRAP` (162), `LDAP` (389), `HTTPS` (443), `DoH` (443), `SMTPS` (465), `DoT` (853), `IMAPS` (993), `POP3S` (995), `OPENVPN` (1194), `MICROSOFT_SQL_SERVER` (1433), `ORACLE` (1521), `MYSQL` (3306), `MARIADB` (3306), `RDP` (3389), `POSTGRESQL` (5432), `REDIS` (6379), `MINECRAFT` (25565), `MONGODB` (27017), `WIREGUARD` (51820).
+
+`PortValueObject.system_ports()` returns `(0, 1023)`, `PortValueObject.user_ports()` returns `(1024, 49151)`, and `PortValueObject.ephemeral_ports()` returns `(1024, 65535)`, the range RFC 6056 recommends. Each returns a tuple of two `PortValueObject` instances: the first and last port of the range.
+
+`HttpMethodValueObject` named constructors: `CONNECT()`, `DELETE()`, `GET()`, `HEAD()`, `OPTIONS()`, `PATCH()`, `POST()`, `PUT()`, `QUERY()`, `TRACE()`.
+
+`HttpStatusCodeValueObject` named constructors:
+
+| Class | Named constructors |
+| ----- | ------------------ |
+| Informational (1xx) | `CONTINUE` (100), `SWITCHING_PROTOCOLS` (101), `PROCESSING` (102), `EARLY_HINTS` (103), `UPLOAD_RESUMPTION_SUPPORTED` (104) |
+| Success (2xx) | `OK` (200), `CREATED` (201), `ACCEPTED` (202), `NON_AUTHORITATIVE_INFORMATION` (203), `NO_CONTENT` (204), `RESET_CONTENT` (205), `PARTIAL_CONTENT` (206), `MULTI_STATUS` (207), `ALREADY_REPORTED` (208), `IM_USED` (226) |
+| Redirection (3xx) | `MULTIPLE_CHOICES` (300), `MOVED_PERMANENTLY` (301), `FOUND` (302), `SEE_OTHER` (303), `NOT_MODIFIED` (304), `USE_PROXY` (305), `UNUSED` (306), `TEMPORARY_REDIRECT` (307), `PERMANENT_REDIRECT` (308) |
+| Client error (4xx) | `BAD_REQUEST` (400), `UNAUTHORIZED` (401), `PAYMENT_REQUIRED` (402), `FORBIDDEN` (403), `NOT_FOUND` (404), `METHOD_NOT_ALLOWED` (405), `NOT_ACCEPTABLE` (406), `PROXY_AUTHENTICATION_REQUIRED` (407), `REQUEST_TIMEOUT` (408), `CONFLICT` (409), `GONE` (410), `LENGTH_REQUIRED` (411), `PRECONDITION_FAILED` (412), `CONTENT_TOO_LARGE` (413), `URI_TOO_LONG` (414), `UNSUPPORTED_MEDIA_TYPE` (415), `RANGE_NOT_SATISFIABLE` (416), `EXPECTATION_FAILED` (417), `IM_A_TEAPOT` (418), `MISDIRECTED_REQUEST` (421), `UNPROCESSABLE_CONTENT` (422), `LOCKED` (423), `FAILED_DEPENDENCY` (424), `TOO_EARLY` (425), `UPGRADE_REQUIRED` (426), `PRECONDITION_REQUIRED` (428), `TOO_MANY_REQUESTS` (429), `REQUEST_HEADER_FIELDS_TOO_LARGE` (431), `UNAVAILABLE_FOR_LEGAL_REASONS` (451) |
+| Server error (5xx) | `INTERNAL_SERVER_ERROR` (500), `NOT_IMPLEMENTED` (501), `BAD_GATEWAY` (502), `SERVICE_UNAVAILABLE` (503), `GATEWAY_TIMEOUT` (504), `HTTP_VERSION_NOT_SUPPORTED` (505), `VARIANT_ALSO_NEGOTIATES` (506), `INSUFFICIENT_STORAGE` (507), `LOOP_DETECTED` (508), `NOT_EXTENDED` (510), `NETWORK_AUTHENTICATION_REQUIRED` (511) |
+
+`MediaTypeValueObject` named constructors:
+
+| Named constructor | Value |
+| ----------------- | ----- |
+| `APPLICATION_OCTET_STREAM()` | `application/octet-stream` |
+| `APPLICATION_PDF()` | `application/pdf` |
+| `APPLICATION_XML()` | `application/xml` |
+| `APPLICATION_ZIP()` | `application/zip` |
+| `AUDIO_MPEG()` | `audio/mpeg` |
+| `FORM_URLENCODED()` | `application/x-www-form-urlencoded` |
+| `IMAGE_GIF()` | `image/gif` |
+| `IMAGE_JPEG()` | `image/jpeg` |
+| `IMAGE_PNG()` | `image/png` |
+| `IMAGE_SVG_XML()` | `image/svg+xml` |
+| `MULTIPART_FORM_DATA()` | `multipart/form-data` |
+| `JSON()` | `application/json` |
+| `TEXT_CSS()` | `text/css` |
+| `TEXT_HTML()` | `text/html` |
+| `TEXT_JAVASCRIPT()` | `text/javascript` |
+| `TEXT_PLAIN()` | `text/plain` |
+| `VIDEO_MP4()` | `video/mp4` |
+
+The `top_level_type`, `subtype`, and `parameters` properties return the parsed parts of the stored media type.
+
 ## Money
 
 ```python
@@ -330,8 +400,6 @@ from value_object_pattern.usables.money.credit_cards import VisaCreditCardValueO
 | `AmexCreditCardValueObject`       | American Express shape and Luhn checksum.                     |
 | `DiscoverCreditCardValueObject`   | Discover shape and Luhn checksum.                             |
 
-`validate_luhn_checksum(value=...)` from `value_object_pattern.usables.utils` returns whether a digit string passes the
-Luhn checksum; the credit-card value objects use it. It raises `ValueError` on non-digit characters and returns `True`
-for an empty string, so validate a non-empty digit string first.
+`validate_luhn_checksum(value=...)` from `value_object_pattern.usables.utils` returns whether a digit string passes the Luhn checksum; the credit-card value objects use it. It raises `ValueError` on non-digit characters and returns `True` for an empty string, so validate a non-empty digit string first.
 
 Never treat payment-shaped validation as authorization, ownership proof, or permission to store sensitive payment data.

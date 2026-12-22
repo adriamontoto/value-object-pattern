@@ -1,7 +1,6 @@
 # Primitive Conversion
 
-Value Object Pattern includes recursive conversion helpers for moving between primitives and richer value-object/model
-types. This is useful at API, persistence, messaging, and test boundaries.
+Value Object Pattern includes recursive conversion helpers for moving between primitives and richer value-object/model types. This is useful at API, persistence, messaging, and test boundaries.
 
 ## To Primitives
 
@@ -22,9 +21,7 @@ user = User(name=NotEmptyStringValueObject(value='Ada'))
 assert user.to_primitives() == {'name': 'Ada'}
 ```
 
-When nested in a model or typed collection, value objects convert through their stored value and enums convert through
-their member value. A value object composed with `SecretValueObject` redacts `str()` and `repr()` without changing
-primitive conversion.
+When nested in a model or typed collection, value objects convert through their stored value and enums convert through their member value. A value object composed with `SecretValueObject` redacts `str()` and `repr()` without changing primitive conversion.
 
 ## Hashing collections
 
@@ -55,12 +52,9 @@ assert isinstance(user.age, PositiveIntegerValueObject)
 
 ## Collections
 
-Typed collection constructors accept primitive items, already-created typed items, or a mixture of both. Use a named
-subclass when the collection has domain meaning, or construct an inline collection for local typed-collection
-validation. `from_primitives()` remains available when an explicit boundary-conversion name is clearer:
+Typed collection constructors accept primitive items, already-created typed items, or a mixture of both. Use a named subclass when the collection has domain meaning, or construct an inline collection for local typed-collection validation. `from_primitives()` remains available when an explicit boundary-conversion name is clearer:
 
-Collection updates are immutable: list positional helpers return new instances, and dictionary `merge()` converts and
-combines multiple typed or primitive entries into a new instance.
+Collection updates are immutable: list positional helpers return new instances, and dictionary `merge()` converts and combines multiple typed or primitive entries into a new instance.
 
 | Class                      | Accepted outer input                | `to_primitives()` outer type |
 | -------------------------- | ----------------------------------- | ---------------------------- |
@@ -109,14 +103,11 @@ assert set_value.to_primitives() == {1, 2}
 assert frozen.to_primitives() == frozenset({1, 2})
 ```
 
-Mapping and sequence protocol wrappers snapshot their inputs. Concrete list, dictionary, tuple, set, and frozen-set
-wrappers require the matching outer type. All update helpers return a new wrapper, and set operators preserve the
-wrapper class.
+Mapping and sequence protocol wrappers snapshot their inputs. Concrete list, dictionary, tuple, set, and frozen-set wrappers require the matching outer type. All update helpers return a new wrapper, and set operators preserve the wrapper class.
 
 ## Unions
 
-`UnionValueObject` tries union candidates in order and stores the first matching converted value. You can use a named
-subclass when the union has domain meaning, or construct an inline union for local conversion:
+`UnionValueObject` tries union candidates in order and stores the first matching converted value. You can use a named subclass when the union has domain meaning, or construct an inline union for local conversion:
 
 ```python
 from value_object_pattern import UnionValueObject

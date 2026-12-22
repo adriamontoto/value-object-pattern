@@ -1,7 +1,6 @@
 # Date And Time Value Objects
 
-Date and time value objects validate Python date/time objects and common string representations. They are useful at API
-and persistence boundaries where plain strings should be normalized into explicit domain types.
+Date and time value objects validate Python date/time objects and common string representations. They are useful at API and persistence boundaries where plain strings should be normalized into explicit domain types.
 
 ## Imports
 
@@ -43,8 +42,7 @@ from value_object_pattern.usables.dates import (
 
 ## ISO String Inputs
 
-Date and datetime strings use the Python standard-library ISO parsers. Inputs must already be trimmed, and invalid
-dates retain the value objects' existing validation errors.
+Date and datetime strings use the Python standard-library ISO parsers. Inputs must already be trimmed, and invalid dates retain the value objects' existing validation errors.
 
 ```python
 from value_object_pattern.usables.dates import StringDateValueObject, StringDatetimeValueObject
@@ -55,28 +53,27 @@ assert StringDatetimeValueObject(value='2000-05-20T08:30:00Z').value == '2000-05
 assert StringDatetimeValueObject(value='2000-05-20T08:30:00+02:00').value == '2000-05-20T06:30:00+00:00'
 ```
 
-Naive ISO datetimes keep the existing local-time interpretation when converted to UTC. Include `Z` or an explicit
-offset when the result must be independent of the machine's local timezone.
+Naive ISO datetimes keep the existing local-time interpretation when converted to UTC. Include `Z` or an explicit offset when the result must be independent of the machine's local timezone.
 
-Datetimes accept calendar or ISO week dates, optionally followed by a time separated by `T`, `t`, or a space.
-Times support hours, hours and minutes, or hours/minutes/seconds, with consistent colon-separated or compact notation.
-Fractions are accepted on seconds, and UTC `Z` or signed numeric offsets are supported. Fractional hours/minutes,
-arbitrary separator characters, and end-of-day `24:00` forms are rejected consistently across supported Python versions.
+Datetimes accept calendar or ISO week dates, optionally followed by a time separated by `T`, `t`, or a space. Times support hours, hours and minutes, or hours/minutes/seconds, with consistent colon-separated or compact notation. Fractions are accepted on seconds, and UTC `Z` or signed numeric offsets are supported. Fractional hours/minutes, arbitrary separator characters, and end-of-day `24:00` forms are rejected consistently across supported Python versions.
 
 ### Migrating From Permissive Parsing
 
-ISO-only parsing is a breaking input-format change for the next major release. Human-readable inputs such as
-`May 20, 2000`, ambiguous slash-separated dates, and partial dates such as `2000-05` are rejected. Convert them to a
-complete ISO representation before construction; for example, replace `May 20, 2000` with `2000-05-20`.
+ISO-only parsing is a breaking input-format change for the next major release. Human-readable inputs such as `May 20, 2000`, ambiguous slash-separated dates, and partial dates such as `2000-05` are rejected. Convert them to a complete ISO representation before construction; for example, replace `May 20, 2000` with `2000-05-20`.
 
-`StringDateValueObject` also rejects datetime strings instead of discarding their time component. Use
-`StringDatetimeValueObject` when the input includes a time.
+`StringDateValueObject` also rejects datetime strings instead of discarding their time component. Use `StringDatetimeValueObject` when the input includes a time.
 
 ### Calendar Years
 
-`calculate_age()` counts completed calendar years and preserves the time of day for datetime values. A February 29
-anniversary falls on February 28 in a non-leap year and on February 29 in a leap year. Calendar calculations use
-internal standard-library helpers and do not require `python-dateutil`.
+`calculate_age()` counts completed calendar years and preserves the time of day for datetime values. A February 29 anniversary falls on February 28 in a non-leap year and on February 29 in a leap year. Calendar calculations use internal standard-library helpers and do not require `python-dateutil`.
+
+## Helpers
+
+`DurationValueObject` and its four sign variants provide keyword-only factories: `from_seconds(seconds=...)`, `from_minutes(minutes=...)`, `from_hours(hours=...)`, and `from_days(days=...)`. Each takes an integer, accepts optional `title` and `parameter`, and runs the class validation, so `PositiveDurationValueObject.from_seconds(seconds=0)` raises `ValueError`. `to_seconds()`, `to_minutes()`, `to_hours()`, and `to_days()` return the duration as a `float`; for example, `DurationValueObject.from_hours(hours=36).to_days()` returns `1.5`.
+
+`DateValueObject` and `StringDateValueObject` provide `is_today(reference_date=...)`, which returns whether the stored date equals `reference_date`, and `is_in_range(start_date=..., end_date=...)`, which returns whether the stored date lies between both dates, inclusive. `DatetimeValueObject` and `StringDatetimeValueObject` provide `is_now(reference_datetime=...)`, which returns whether the stored datetime equals `reference_datetime`, `is_today(reference_datetime=...)`, which compares only the calendar date, and `is_in_range(start_datetime=..., end_datetime=...)`, inclusive. `is_in_range` raises `ValueError` when the start is later than the end, and every helper raises `TypeError` for an argument of the wrong type.
+
+`StringDatetimeValueObject.STRING_DATETIME_ISO_DATETIME_PATTERN` is the regular expression, as a string, that defines the accepted ISO datetime forms before `datetime.fromisoformat` parses them.
 
 ## Example
 
@@ -108,7 +105,6 @@ assert text_time.value == "14:30:00"
 
 - Use object-backed date/time value objects inside domain models.
 - Use string-backed date/time value objects at text-oriented boundaries.
-- Use a sign-constrained duration for domain values such as positive timeouts; use `DurationValueObject` when signed
-  differences are valid and `TimeValueObject` for a time of day.
+- Use a sign-constrained duration for domain values such as positive timeouts; use `DurationValueObject` when signed differences are valid and `TimeValueObject` for a time of day.
 - Pass explicit reference dates in tests instead of relying on the current date.
 - Keep timezone validation separate from business scheduling rules such as working days or service windows.

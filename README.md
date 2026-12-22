@@ -20,9 +20,7 @@
     </a>
 </p>
 
-The **Value Object Pattern** is a Python 🐍 package for building immutable, self-validating value objects 📦. It helps
-move validation, normalization, primitive conversion, and domain-specific constraints out of scattered application code
-and into small typed objects that can be reused across models, services, APIs, and tests.
+The **Value Object Pattern** is a Python 🐍 package for building immutable, self-validating value objects 📦. It helps move validation, normalization, primitive conversion, and domain-specific constraints out of scattered application code and into small typed objects that can be reused across models, services, APIs, and tests.
 <br><br>
 
 ## Table of Contents
@@ -58,8 +56,7 @@ You can install the companion AI-agent skill from [skills.sh](https://www.skills
 npx skills add adriamontoto/value-object-pattern
 ```
 
-Review the skill source in [`skills/value-object-pattern`](skills/value-object-pattern) before installing it in
-sensitive environments.
+Review the skill source in [`skills/value-object-pattern`](skills/value-object-pattern) before installing it in sensitive environments.
 
 <p align="right">
     <a href="#readme-top">🔼 Back to top</a>
@@ -74,12 +71,9 @@ The root README is the entry point. Deeper guides live in this repository and ar
 - [`docs/README.md`](docs/README.md): Documentation hub.
 - [`docs/usage/README.md`](docs/usage/README.md): Custom value objects, validators, processors, and model composition.
 - [`docs/catalog/README.md`](docs/catalog/README.md): Feature map by reusable value-object category.
-- Catalog details: [`primitives`](docs/catalog/primitives/README.md), [`dates`](docs/catalog/dates/README.md),
-  [`identifiers`](docs/catalog/identifiers/README.md), [`internet`](docs/catalog/internet/README.md), and
-  [`money`](docs/catalog/money/README.md).
+- Catalog details: [`primitives`](docs/catalog/primitives/README.md), [`dates`](docs/catalog/dates/README.md), [`identifiers`](docs/catalog/identifiers/README.md), [`internet`](docs/catalog/internet/README.md), and [`money`](docs/catalog/money/README.md).
 - [`docs/conversion/README.md`](docs/conversion/README.md): Primitive conversion and nested model behavior.
-- [`AI Skill`](skills/value-object-pattern/SKILL.md): Installable skill package that teaches AI agents how to use Value
-  Object Pattern.
+- [`AI Skill`](skills/value-object-pattern/SKILL.md): Installable skill package that teaches AI agents how to use Value Object Pattern.
 
 <p align="right">
     <a href="#readme-top">🔼 Back to top</a>
@@ -169,9 +163,7 @@ assert name.value == 'ada'
 
 ## 🤔 Why Value Objects?
 
-Value objects make domain rules explicit. A plain `str`, `int`, or `dict` can carry almost anything, so every function
-that receives it has to remember what "valid" means. A value object gives that rule a name and enforces it at the point
-where the value enters the model.
+Value objects make domain rules explicit. A plain `str`, `int`, or `dict` can carry almost anything, so every function that receives it has to remember what "valid" means. A value object gives that rule a name and enforces it at the point where the value enters the model.
 
 Without a value object, the same rule tends to be repeated across services, controllers, tests, and serializers:
 
@@ -184,8 +176,7 @@ def register_user(email: str, age: int) -> None:
         raise ValueError('Invalid age.')
 ```
 
-With value objects, the signature communicates the expected shape and invalid values are rejected before the rest of the
-code depends on them:
+With value objects, the signature communicates the expected shape and invalid values are rejected before the rest of the code depends on them:
 
 ```python
 from value_object_pattern.usables import PositiveIntegerValueObject
@@ -197,15 +188,13 @@ def register_user(email: EmailAddressValueObject, age: PositiveIntegerValueObjec
     assert age.value > 0
 ```
 
-This is useful when a value has a reusable meaning: email address, positive quantity, trimmed name, country code, URL,
-UUID, money identifier, or any project-specific concept such as `TenantSlug`, `OrderLimit`, or `CustomerName`.
+This is useful when a value has a reusable meaning: email address, positive quantity, trimmed name, country code, URL, UUID, money identifier, or any project-specific concept such as `TenantSlug`, `OrderLimit`, or `CustomerName`.
 
 Raw literals and primitives are still the right choice when the value is simple or intentionally exact:
 
 - Use raw primitives inside low-level calculations where no domain rule is being expressed.
 - Use hardcoded values for exact examples, snapshots, JSON, SQL, URLs, error messages, and public documentation output.
-- Use explicit boundary values for deliberate limits such as zero, one, minimum length, maximum length, empty strings,
-  first date, last date, or a known invalid format.
+- Use explicit boundary values for deliberate limits such as zero, one, minimum length, maximum length, empty strings, first date, last date, or a known invalid format.
 - Use `.value` when crossing into libraries, APIs, or storage layers that expect primitives.
 
 ```python
@@ -217,8 +206,7 @@ assert quantity.value == 10
 assert quantity.value + 5 == 15
 ```
 
-The practical rule is simple: use value objects for named domain constraints, and use primitives for exact literals,
-low-level operations, and boundary examples.
+The practical rule is simple: use value objects for named domain constraints, and use primitives for exact literals, low-level operations, and boundary examples.
 
 <p align="right">
     <a href="#readme-top">🔼 Back to top</a>

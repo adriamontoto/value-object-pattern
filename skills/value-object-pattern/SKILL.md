@@ -12,18 +12,15 @@ metadata:
 
 # Value Object Pattern
 
-Use this skill to help users apply the `value-object-pattern` Python package in their own projects. The package creates
-immutable, self-validating value objects and reusable validation primitives.
+Use this skill to help users apply the `value-object-pattern` Python package in their own projects. The package creates immutable, self-validating value objects and reusable validation primitives.
 
 ## First Steps
 
 1. Inspect the consuming project before editing:
    - Check dependency files for `value-object-pattern` and its pinned version.
    - Check existing domain model, validation, and test conventions.
-   - Treat the installed version as authoritative; this skill follows the repository working tree and may describe APIs
-     newer than the consuming project's release.
-   - If the package is absent and the task requires it, propose adding `value-object-pattern` instead of inventing a
-     local framework.
+   - Treat the installed version as authoritative; this skill follows the repository working tree and may describe APIs newer than the consuming project's release.
+   - If the package is absent and the task requires it, propose adding `value-object-pattern` instead of inventing a local framework.
 2. Decide whether a value object is warranted:
    - Use a value object when a primitive has a named domain meaning or reusable rule.
    - Keep raw primitives for exact literals, boundary examples, low-level calculations, and third-party API calls.
@@ -31,18 +28,14 @@ immutable, self-validating value objects and reusable validation primitives.
 3. Prefer reusable value objects before writing custom classes.
 4. For custom rules, subclass `ValueObject[T]` or the closest reusable base class.
 5. Add focused tests for valid construction, invalid construction, normalization, primitive conversion, and display.
-6. When a reusable validator exposes a protected `_raise_*` hook, override that hook for domain-specific exceptions;
-   do not replace `_validate()` or duplicate the inherited validation pipeline.
+6. When a reusable validator exposes a protected `_raise_*` hook, override that hook for domain-specific exceptions; do not replace `_validate()` or duplicate the inherited validation pipeline.
 
 ## What To Load
 
-- Read [references/core-api.md](references/core-api.md) when creating custom value objects, enum-backed values, unions,
-  or ordered validation/processing hooks.
-- Read [references/conversion-and-modeling.md](references/conversion-and-modeling.md) when modeling aggregates,
-  serializing/deserializing, using `BaseModel`, or working with typed collection value objects.
+- Read [references/core-api.md](references/core-api.md) when creating custom value objects, enum-backed values, unions, or ordered validation/processing hooks.
+- Read [references/conversion-and-modeling.md](references/conversion-and-modeling.md) when modeling aggregates, serializing/deserializing, using `BaseModel`, or working with typed collection value objects.
 - Read [references/reusable-catalog.md](references/reusable-catalog.md) when choosing built-in validators or imports.
-- Read [references/examples-and-testing.md](references/examples-and-testing.md) when writing examples, tests, or review
-  guidance.
+- Read [references/examples-and-testing.md](references/examples-and-testing.md) when writing examples, tests, or review guidance.
 
 ## Default Implementation Pattern
 
@@ -85,9 +78,7 @@ class TenantName(NotEmptyStringValueObject, TrimmedStringValueObject):
 - Hook order is explicit when order matters.
 - Tests assert `.value`, normalization, expected failures, and boundary conversion.
 - `BaseModel.from_primitives()` is backed by constructor annotations.
-- `SecretValueObject` is a non-generic, composition-only display marker that works with every value-object type in
-  either inheritance order. It is not encryption or secure storage; primitive conversion still exposes the raw stored
-  value.
+- `SecretValueObject` is a non-generic, composition-only display marker that works with every value-object type in either inheritance order. It is not encryption or secure storage; primitive conversion still exposes the raw stored value.
 - Public API imports are stable for the consuming project; if in doubt, use documented package paths.
 
 ## Common Mistakes
@@ -95,16 +86,11 @@ class TenantName(NotEmptyStringValueObject, TrimmedStringValueObject):
 - Do not scatter the same validation rule across services after creating a value object.
 - Do not compare a value object directly with a raw primitive unless the project has intentionally added that behavior.
 - Do not mutate value objects; create a new instance or use collection helpers that return a new instance.
-- Import `SemanticVersionValueObject` from `value_object_pattern.usables.internet`. It accepts only normal
-  `major.minor.patch` strings. Its `increase_patch()`, `increase_minor()`, and `increase_major()` methods return new
-  instances; retain the result to advance a version.
+- Import `SemanticVersionValueObject` from `value_object_pattern.usables.internet`. It accepts only normal `major.minor.patch` strings. Its `increase_patch()`, `increase_minor()`, and `increase_major()` methods return new instances; retain the result to advance a version.
 - Do not call `.value` too early inside domain logic. Keep rich types until crossing a primitive-only boundary.
 - Do not use current time implicitly in tests for date/datetime helpers. Pass explicit reference dates or datetimes.
-- Date and datetime string value objects use standard-library ISO parsing. Convert human-readable or ambiguous dates
-  to complete ISO strings before construction; see the date/time contract in `references/reusable-catalog.md`.
+- Date and datetime string value objects use standard-library ISO parsing. Convert human-readable or ambiguous dates to complete ISO strings before construction; see the date/time contract in `references/reusable-catalog.md`.
 
 ## When Editing This Repository
 
-Follow the repository `AGENTS.md`: inspect before modifying, preserve local style, update nearby tests and exports, and
-run the relevant Make targets. If public value-object APIs, reusable catalog entries, primitive conversion behavior, or
-documented package-version facts change, update this skill and its routed references in the same change.
+Follow the repository `AGENTS.md`: inspect before modifying, preserve local style, update nearby tests and exports, and run the relevant Make targets. If public value-object APIs, reusable catalog entries, primitive conversion behavior, or documented package-version facts change, update this skill and its routed references in the same change.

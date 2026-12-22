@@ -1,7 +1,6 @@
 # Value Object Catalog
 
-This catalog summarizes the reusable value-object surface by category. Common primitive validators are exported from
-`value_object_pattern.usables`; specialized validators live under their domain packages.
+This catalog summarizes the reusable value-object surface by category. Common primitive validators are exported from `value_object_pattern.usables`; specialized validators live under their domain packages.
 
 For deeper category references, use:
 

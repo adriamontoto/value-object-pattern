@@ -29,9 +29,7 @@ Run commands from the repository root.
 - Create the default virtual environment, install all dependency groups, and install hooks: `make setup`
 - Create all configured virtual environments: `make setup-all`
 - Install all dependency groups into an existing environment: `make install`
-- Install one dependency group: `make install GROUP=test`, `make install GROUP=lint`, `make install GROUP=format`,
-  `make install GROUP=coverage`, `make install GROUP=develop`, `make install GROUP=release`, or
-  `make install GROUP=types`
+- Install one dependency group: `make install GROUP=test`, `make install GROUP=lint`, `make install GROUP=format`, `make install GROUP=coverage`, `make install GROUP=develop`, `make install GROUP=release`, or `make install GROUP=types`
 - Install runtime dependencies only: `make install GROUP=production`
 
 The Makefile defaults to:
@@ -118,9 +116,9 @@ The canonical style is defined in `pyproject.toml`.
 - Ty runs with the project rules configured in `pyproject.toml`.
 - Imports are sorted by Ruff/isort with `value_object_pattern` as first-party.
 - Public modules and classes use docstrings following the existing PEP 257 style.
-- Always use multiline docstrings with the opening and closing triple quotes on separate lines; do not use one-line
-  docstrings.
+- Always use multiline docstrings with the opening and closing triple quotes on separate lines; do not use one-line docstrings.
 - Test modules, test functions, and test helpers carry no docstrings; name each test after the behavior it checks.
+- In Markdown files, keep each paragraph and list item on one line; do not hard-wrap prose. Nested list items stay on their own lines.
 - Keep runtime code compatible with Python `>=3.11`.
 - When using `typing.override`, preserve the existing compatibility pattern that imports from `typing` on Python 3.12+ and from `typing_extensions` otherwise.
 
@@ -129,21 +127,14 @@ Architecture conventions:
 - New value objects should follow the existing value-object model style and validation flow.
 - `create()` and validators should preserve existing explicit-value behavior where nearby code does so.
 - `UnionValueObject[T]` and every public typed collection support both named subclasses and inline construction.
-- `ListValueObject` and `DictValueObject` require exact `list` and `dict` inputs. `TupleValueObject`, `SetValueObject`,
-  and `FrozenSetValueObject` also require their exact outer types. `SequenceValueObject` accepts non-text sequences and
-  normalizes them to tuples; `MappingValueObject` accepts mappings and exposes a read-only snapshot.
-- Collection constructors and persistent update helpers accept primitive or already-converted items. Preserve the
-  shallow defensive-copy boundaries and overridable `_raise_*` hooks when changing collection behavior.
+- `ListValueObject` and `DictValueObject` require exact `list` and `dict` inputs. `TupleValueObject`, `SetValueObject`, and `FrozenSetValueObject` also require their exact outer types. `SequenceValueObject` accepts non-text sequences and normalizes them to tuples; `MappingValueObject` accepts mappings and exposes a read-only snapshot.
+- Collection constructors and persistent update helpers accept primitive or already-converted items. Preserve the shallow defensive-copy boundaries and overridable `_raise_*` hooks when changing collection behavior.
 - Put reusable validation logic under the closest existing validators module.
 - Add public exports only when the value object is intended for package users.
 - Keep static data files under the relevant `utils/` package.
-- Keep the root README concise, put complete user-facing inventories in `docs/catalog/`, and keep usage/conversion
-  behavior in their dedicated guides.
-- When public APIs, import paths, reusable value-object behavior, catalog entries, examples, or documented package-version
-  facts change, update the installable Agent Skill under `skills/value-object-pattern/` in the same change.
-- Document every public name by name in both `docs/` and `skills/value-object-pattern/`, and in the root README where
-  it fits. This covers value objects, models, secrets, usables, collections, decorators, utilities, and their public
-  methods and options, such as `title`, `parameter`, `order`, and `early_process`.
+- Keep the root README concise, put complete user-facing inventories in `docs/catalog/`, and keep usage/conversion behavior in their dedicated guides.
+- When public APIs, import paths, reusable value-object behavior, catalog entries, examples, or documented package-version facts change, update the installable Agent Skill under `skills/value-object-pattern/` in the same change.
+- Document every public name by name in both `docs/` and `skills/value-object-pattern/`, and in the root README where it fits. This covers value objects, models, secrets, usables, collections, decorators, utilities, and their public methods and options, such as `title`, `parameter`, `order`, and `early_process`.
 
 ## Build And Release
 

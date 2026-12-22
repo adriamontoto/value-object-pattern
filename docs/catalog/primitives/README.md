@@ -1,7 +1,6 @@
 # Primitive Value Objects
 
-Primitive value objects wrap common Python scalar types and apply focused validation rules. Use these classes when the
-domain rule is generic enough to be shared across projects.
+Primitive value objects wrap common Python scalar types and apply focused validation rules. Use these classes when the domain rule is generic enough to be shared across projects.
 
 ## Imports
 
@@ -90,7 +89,5 @@ assert key.value == "page_size"
 ## Selection Notes
 
 - Use primitive value objects for reusable shape rules, not business-specific policy.
-- Compose the root `SecretValueObject` marker with any primitive value object when its display must be redacted. The
-  marker works in either inheritance order and does not encrypt or hash the stored value.
-- Prefer custom subclasses when the name should explain a domain concept such as `UserName`, `RetryLimit`, or
-  `TenantSlug`.
+- Compose the root `SecretValueObject` marker with any primitive value object when its display must be redacted. The marker works in either inheritance order and does not encrypt or hash the stored value.
+- Prefer custom subclasses when the name should explain a domain concept such as `UserName`, `RetryLimit`, or `TenantSlug`.
