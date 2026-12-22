@@ -26,7 +26,7 @@ class PositiveOrZeroDurationValueObject(DurationValueObject):
     ```
     """
 
-    @validation(order=1)
+    @validation(order=0)
     def _ensure_value_is_positive_or_zero(self, value: timedelta) -> None:
         """
         Ensure the duration is greater than or equal to zero.
@@ -50,4 +50,4 @@ class PositiveOrZeroDurationValueObject(DurationValueObject):
         Raises:
             ValueError: Always raised with the invalid value.
         """
-        raise ValueError(f'DurationValueObject value <<<{value}>>> must be a positive or zero duration.')
+        raise ValueError(f'PositiveOrZeroDurationValueObject value <<<{value}>>> must be a positive or zero duration.')

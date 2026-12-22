@@ -26,7 +26,7 @@ class NegativeDurationValueObject(DurationValueObject):
     ```
     """
 
-    @validation(order=1)
+    @validation(order=0)
     def _ensure_value_is_negative(self, value: timedelta) -> None:
         """
         Ensure the duration is less than zero.
@@ -50,4 +50,4 @@ class NegativeDurationValueObject(DurationValueObject):
         Raises:
             ValueError: Always raised with the invalid value.
         """
-        raise ValueError(f'DurationValueObject value <<<{value}>>> must be a negative duration.')
+        raise ValueError(f'NegativeDurationValueObject value <<<{value}>>> must be a negative duration.')
