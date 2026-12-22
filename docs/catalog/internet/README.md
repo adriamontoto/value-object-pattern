@@ -48,6 +48,18 @@ from value_object_pattern.usables.internet.uri import HttpsUrlValueObject, UrlVa
 
 Format-specific MAC classes are exported from `value_object_pattern.usables.internet.mac_addresses`.
 
+| Value Object                     | Format              | Example             |
+| -------------------------------- | ------------------- | ------------------- |
+| `RawMacAddressValueObject`       | 12 hex digits       | `D5B9EB4DC276`      |
+| `UniversalMacAddressValueObject` | Colon-separated     | `D5:B9:EB:4D:C2:76` |
+| `WindowsMacAddressValueObject`   | Hyphen-separated    | `D5-B9-EB-4D-C2-76` |
+| `CiscoMacAddressValueObject`     | Dot-separated quads | `D5B9.EB4D.C276`    |
+| `SpaceMacAddressValueObject`     | Space-separated     | `D5 B9 EB 4D C2 76` |
+
+`MacAddressValueObject` accepts any of these formats and stores the raw form. Its `to_raw()`, `to_universal()`,
+`to_windows()`, `to_cisco()`, and `to_space()` methods return the address in each format. Every MAC value object stores
+hex digits in uppercase.
+
 ## HTTP Methods And Status Codes
 
 `HttpMethodValueObject` accepts the case-sensitive methods `CONNECT`, `DELETE`, `GET`, `HEAD`, `OPTIONS`, `PATCH`,

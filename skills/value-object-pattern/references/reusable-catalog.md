@@ -216,6 +216,14 @@ Specific Spanish vehicle plate validators are available from
 diplomatic, international, historical, provincial, and ministry formats. Use `VehiclePlateValueObject` when any
 supported format is acceptable.
 
+| Family                              | Value Objects                                                                                                                                                                                                                                                                                                                                     |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ordinary plates                     | `OrdinaryVehiclePlateValueObject`, `OrdinaryTruckVehiclePlateValueObject`, `TwoWheelsVehiclePlateValueObject`                                                                                                                                                                                                                                     |
+| Temporary plates                    | `TemporalCompanyNotRegisteredVehiclePlateValueObject`, `TemporalCompanyRegisteredVehiclePlateValueObject`, `TemporalPrivateIndividualVehiclePlateValueObject`                                                                                                                                                                                     |
+| Official and service plates         | `CivilGuardVehiclePlateValueObject`, `NationalPoliceVehiclePlateValueObject`, `StateMotorPoolVehiclePlateValueObject`, `NavyVehiclePlateValueObject`, `ArmyVehiclePlateValueObject`, `AirForceVehiclePlateValueObject`                                                                                                                            |
+| Diplomatic and international plates | `DiplomaticCorpsVehiclePlateValueObject`, `ConsularCorpsVehiclePlateValueObject`, `InternationalOrganizationVehiclePlateValueObject`                                                                                                                                                                                                              |
+| Other supported formats             | `AdministrativeTechnicianVehiclePlateValueObject`, `CanariasPoliceVehiclePlateValueObject`, `CatalanPoliceVehiclePlateValueObject`, `EspecialVehiclePlateValueObject`, `HistoricalVehiclePlateValueObject`, `MinistryDevelopmentVehiclePlateValueObject`, `MinistryEnvironmentVehiclePlateValueObject`, `ProvincialSystemVehiclePlateValueObject` |
+
 ## Internet
 
 ```python
@@ -296,6 +304,14 @@ Keys, slugs, and metadata:
 | `ImeiValueObject`           | IMEI values under `value_object_pattern.usables.internet.mobile`. |
 
 MAC format-specific classes live under `value_object_pattern.usables.internet.mac_addresses`.
+
+| Value Object                     | Format                                         |
+| -------------------------------- | ---------------------------------------------- |
+| `RawMacAddressValueObject`       | 12 hex digits, such as `D5B9EB4DC276`.         |
+| `UniversalMacAddressValueObject` | Colon-separated, such as `D5:B9:EB:4D:C2:76`.  |
+| `WindowsMacAddressValueObject`   | Hyphen-separated, such as `D5-B9-EB-4D-C2-76`. |
+| `CiscoMacAddressValueObject`     | Dot-separated quads, such as `D5B9.EB4D.C276`. |
+| `SpaceMacAddressValueObject`     | Space-separated, such as `D5 B9 EB 4D C2 76`.  |
 
 ## Money
 
