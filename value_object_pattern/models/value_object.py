@@ -23,6 +23,25 @@ from ._secret_redaction import contains_secret_type, redact_error
 T = TypeVar('T')
 
 
+def _restore_value_object(cls: builtins_type[Any], type_argument: Any, is_inline: bool) -> Any:
+    """
+    Create an empty instance for `pickle`, which then restores its state.
+
+    Args:
+        cls: Concrete class, or the generic class of an inline class such as `ListValueObject[int]`.
+        type_argument: Type argument of an inline class.
+        is_inline: Whether `cls` must be parameterized with `type_argument`.
+
+    Returns:
+        Any: Instance without state.
+    """
+    if is_inline:
+        parameterized: Any = cls[type_argument]
+        cls = parameterized if isinstance(parameterized, builtins_type) else parameterized._runtime_class()
+
+    return cls.__new__(cls)
+
+
 class ValueObject(ABC, Generic[T]):  # noqa: UP046
     """
     Store a single immutable value after running validation and processing hooks.
@@ -274,6 +293,35 @@ class ValueObject(ABC, Generic[T]):  # noqa: UP046
             raise AttributeError(f'Cannot modify attribute "{public_key}" of immutable instance.')
 
         raise AttributeError(f'{self.__class__.__name__} object has no attribute "{key}".')
+
+    @override
+    def __reduce__(self) -> tuple[Any, ...]:
+        """
+        Describe how `pickle` restores the value object.
+
+        The stored state is restored as is, without running validation or processing again. The pickled data contains
+        the raw value, also for secrets.
+
+        Returns:
+            tuple[Any, ...]: Function that creates an empty instance, its arguments, and the state to restore.
+        """
+        inline_parameterization = self.__class__.__dict__.get('_inline_parameterization')
+        if inline_parameterization is None:
+            return _restore_value_object, (self.__class__, None, False), self.__getstate__()
+
+        origin, type_argument = inline_parameterization
+        return _restore_value_object, (origin, type_argument, True), self.__getstate__()
+
+    def __setstate__(self, state: Any) -> None:
+        """
+        Restore the state of an instance created by `pickle`.
+
+        Args:
+            state: State returned by `object.__getstate__`.
+        """
+        for attributes in state if isinstance(state, tuple) else (state,):
+            for name, attribute in (attributes or {}).items():
+                object.__setattr__(self, name, attribute)
 
     def __copy__(self) -> ValueObject[T]:
         """

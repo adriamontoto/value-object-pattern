@@ -174,6 +174,7 @@ class MappingValueObject(ValueObject[Mapping[K, V]], Generic[K, V]):  # noqa: UP
                 (cls,),
                 {
                     '_is_parameterized_mapping_value_object': True,
+                    '_inline_parameterization': (cls, item),
                     '_key_type': key_type,
                     '_value_type': value_type,
                 },

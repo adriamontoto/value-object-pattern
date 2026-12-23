@@ -6,6 +6,7 @@ else:
     from typing_extensions import override  # pragma: no cover
 
 from copy import copy, deepcopy
+from multiprocessing import Pipe
 from typing import Any, ClassVar, cast
 
 from object_mother_pattern import (
@@ -22,7 +23,24 @@ from object_mother_pattern import (
 from object_mother_pattern.mothers.identifiers import StringUuidMother, UuidMother
 from pytest import mark, raises as assert_raises
 
-from value_object_pattern import ValueObject, process, validation
+from value_object_pattern import (
+    BaseModel,
+    FallbackValueObject,
+    SecretValueObject,
+    UnionValueObject,
+    ValueObject,
+    process,
+    validation,
+)
+from value_object_pattern.models.collections import (
+    DictValueObject,
+    FrozenSetValueObject,
+    ListValueObject as TypedListValueObject,
+    MappingValueObject,
+    SequenceValueObject,
+    SetValueObject,
+    TupleValueObject,
+)
 from value_object_pattern.usables import (
     BooleanValueObject,
     BytesValueObject,
@@ -1151,3 +1169,139 @@ def test_value_object_error_message_does_not_replace_inside_the_inserted_title()
         match=r'^PrefixedTrimmedStringValueObject value <<<>>> is an empty string\. Only non-empty strings are allowed\.$',  # noqa: E501
     ):
         PrefixedTrimmedStringValueObject(value='')
+
+
+class Exclaimed(StringValueObject):
+    @process(order=0)
+    def _exclaim(self, value: str) -> str:
+        return f'{value}!'
+
+
+class Token(StringValueObject, SecretValueObject):
+    pass
+
+
+class OptionalName(StringValueObject, FallbackValueObject[None]):
+    pass
+
+
+class Numbers(TypedListValueObject[int]):
+    pass
+
+
+class User(BaseModel):
+    def __init__(self, name: StringValueObject) -> None:
+        self.name = name
+
+
+def _restore(*, value: Any) -> Any:
+    receiver, sender = Pipe(duplex=False)
+    with receiver, sender:
+        sender.send(value)
+
+        return receiver.recv()
+
+
+@mark.unit_testing
+def test_value_object_pickle_restores_value_and_error_context() -> None:
+    restored = _restore(value=StringValueObject(value='Ada', title='User', parameter='name'))
+
+    assert type(restored) is StringValueObject
+    assert (restored.value, restored.title, restored.parameter) == ('Ada', 'User', 'name')
+
+
+@mark.unit_testing
+def test_value_object_pickle_does_not_process_value_again() -> None:
+    assert _restore(value=Exclaimed(value='hello')).value == 'hello!'
+
+
+@mark.unit_testing
+def test_value_object_pickle_restored_instance_is_immutable() -> None:
+    restored = _restore(value=StringValueObject(value='Ada'))
+
+    with assert_raises(
+        expected_exception=AttributeError,
+        match=r'^Cannot modify attribute "value" of immutable instance\.$',
+    ):
+        restored.value = 'Grace'
+
+
+@mark.unit_testing
+def test_value_object_pickle_supports_secret() -> None:
+    restored = _restore(value=Token(value='hidden'))
+
+    assert str(restored) == '********'
+    assert restored.value == 'hidden'
+
+
+@mark.unit_testing
+def test_value_object_pickle_supports_fallback() -> None:
+    assert _restore(value=OptionalName(value='Ada')).value == 'Ada'
+
+
+@mark.unit_testing
+def test_value_object_pickle_supports_model() -> None:
+    user = User(name=StringValueObject(value='Ada'))
+
+    assert _restore(value=user) == user
+
+
+@mark.unit_testing
+def test_value_object_pickle_supports_named_collection() -> None:
+    assert _restore(value=Numbers(value=[1, 2])) == Numbers(value=[1, 2])
+
+
+@mark.unit_testing
+def test_value_object_pickle_supports_inline_list() -> None:
+    values = TypedListValueObject[IntegerValueObject](value=[1, 2])
+
+    assert _restore(value=values) == values
+
+
+@mark.unit_testing
+def test_value_object_pickle_supports_inline_dict() -> None:
+    values = DictValueObject[str, int](value={'a': 1})
+
+    assert _restore(value=values) == values
+
+
+@mark.unit_testing
+def test_value_object_pickle_supports_inline_mapping() -> None:
+    values = MappingValueObject[str, int](value={'a': 1})
+
+    assert _restore(value=values) == values
+
+
+@mark.unit_testing
+def test_value_object_pickle_supports_inline_sequence() -> None:
+    values = SequenceValueObject[int](value=[1, 2])
+
+    assert _restore(value=values) == values
+
+
+@mark.unit_testing
+def test_value_object_pickle_supports_inline_tuple() -> None:
+    values = TupleValueObject[int](value=(1, 2))
+
+    assert _restore(value=values) == values
+
+
+@mark.unit_testing
+def test_value_object_pickle_supports_inline_set() -> None:
+    values = SetValueObject[int](value={1, 2})
+
+    assert _restore(value=values) == values
+
+
+@mark.unit_testing
+def test_value_object_pickle_supports_inline_frozen_set() -> None:
+    values = FrozenSetValueObject[int](value=frozenset({1, 2}))
+
+    assert _restore(value=values) == values
+
+
+@mark.unit_testing
+def test_value_object_pickle_supports_inline_union() -> None:
+    value = UnionValueObject[int | str](value='Ada')
+
+    assert _restore(value=value) == value

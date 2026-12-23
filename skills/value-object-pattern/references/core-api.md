@@ -197,6 +197,10 @@ assert token.value == 'secret'
 
 Construction errors of a `SecretValueObject`, and of collections, unions, and models that contain one, show `********` instead of the raw value. If the original message contains the value in another place, it is replaced with a generic message. The message is masked, not custom attributes or local variables of the error.
 
+## Pickle
+
+Value objects support `pickle`. The stored value is restored without running validation or processing again. The pickled data contains the raw value, also for secrets. Load only trusted data. An inline class nested inside another inline class, such as `ListValueObject[ListValueObject[int]]`, needs a named subclass.
+
 ## Handle Invalid Values With A Fallback
 
 A constructor raises for an invalid value. Compose `FallbackValueObject` with a value object when the class should decide what the constructor returns instead, and override `_on_invalid_value(value=..., error=...)`:

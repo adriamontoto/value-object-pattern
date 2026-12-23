@@ -258,7 +258,7 @@ assert token.value == 'hidden-token'
 assert pin.value == 1234
 ```
 
-Display redaction is not encryption: `.value` and primitive conversion still expose the raw stored value. Construction errors show `********` instead of the secret.
+Display redaction is not encryption: `.value`, primitive conversion, and `pickle` still expose the raw stored value. Construction errors show `********` instead of the secret.
 
 Compose `FallbackValueObject[F]` when an invalid value should produce a fallback instead of an error. `F` is what `_on_invalid_value` can return besides an instance of the class:
 

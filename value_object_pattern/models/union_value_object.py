@@ -121,6 +121,7 @@ class _UnionValueObjectAlias:
                 (self.__origin__,),
                 {
                     '_is_inline_parameterized_union_value_object': True,
+                    '_inline_parameterization': (self.__origin__, type_argument),
                     '_type': type_argument,
                 },
             )

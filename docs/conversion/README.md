@@ -156,6 +156,10 @@ assert Server.from_primitives(primitives={'machine_id': ''}).machine_id is None
 
 Annotated as `MachineId`, the same field raises `TypeError`. Unions use fallbacks only when no candidate accepts the value. See the [Usage Guide](../usage/README.md#handle-invalid-values-with-a-fallback) for every rule.
 
+## Pickle
+
+Value objects support `pickle`. The stored value is restored without running validation or processing again. The pickled data contains the raw value, also for secrets. Load only trusted data. An inline class nested inside another inline class, such as `ListValueObject[ListValueObject[int]]`, needs a named subclass.
+
 ## Conversion Checklist
 
 - Add constructor annotations to `BaseModel` subclasses if you want `from_primitives()` to build rich types.

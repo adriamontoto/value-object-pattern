@@ -181,6 +181,7 @@ class SequenceValueObject(ValueObject[Sequence[T]], Generic[T]):  # noqa: UP046
                 (cls,),
                 {
                     '_is_parameterized_sequence_value_object': True,
+                    '_inline_parameterization': (cls, item),
                     '_type': type_argument,
                 },
             )

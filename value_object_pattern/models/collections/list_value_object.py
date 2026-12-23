@@ -120,6 +120,7 @@ class ListValueObject(ValueObject[list[T]], Generic[T]):  # noqa: UP046
                 (cls,),
                 {
                     '_is_parameterized_list_value_object': True,
+                    '_inline_parameterization': (cls, item),
                     '_type': item,
                 },
             )

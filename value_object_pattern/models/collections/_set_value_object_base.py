@@ -152,6 +152,7 @@ class _SetValueObjectBase(ValueObject[AbstractSet[T]], Generic[T]):  # noqa: UP0
                 (cls,),
                 {
                     '_is_parameterized_set_value_object': True,
+                    '_inline_parameterization': (cls, item),
                     '_type': type_argument,
                 },
             )
