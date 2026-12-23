@@ -18,6 +18,7 @@ from re import escape, sub
 from typing import Any, Callable, ClassVar, Generic, TypeVar, cast, get_args
 
 from ._hashing import make_hashable
+from ._secret_redaction import contains_secret_type, redact_error
 
 T = TypeVar('T')
 
@@ -123,10 +124,15 @@ class ValueObject(ABC, Generic[T]):  # noqa: UP046
         object.__setattr__(self, '_parameter', parameter)
         object.__setattr__(self, '_early_processed', None)
 
-        self._validate(value=value)
-        value = self._process(value=value) if self._early_processed is None else self._early_processed
+        try:
+            self._validate(value=value)
+            processed_value = self._process(value=value) if self._early_processed is None else self._early_processed
 
-        object.__setattr__(self, '_value', value)
+        except Exception as error:
+            self._redact_secret_error(error=error, value=value)
+            raise
+
+        object.__setattr__(self, '_value', processed_value)
 
     @override
     def __repr__(self) -> str:
@@ -393,6 +399,20 @@ class ValueObject(ABC, Generic[T]):  # noqa: UP046
             error.args = (str(object=error.args[0]).replace('value', self.parameter, 1),)
 
             raise error
+
+    def _redact_secret_error(self, *, error: Exception, value: Any) -> None:
+        """
+        Remove the raw value from a construction error when this class can hold a secret.
+
+        Args:
+            error: Error to modify in place.
+            value: Raw value that caused the error.
+        """
+        if not contains_secret_type(expected_type=self.__class__):
+            return
+
+        title = getattr(self, '_title', self.__class__.__name__)
+        redact_error(error=error, value=value, subject=f'{title} {getattr(self, "_parameter", "value")}')
 
     def _value_for_display(self) -> Any:
         """

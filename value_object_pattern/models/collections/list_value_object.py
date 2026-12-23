@@ -170,8 +170,14 @@ class ListValueObject(ValueObject[list[T]], Generic[T]):  # noqa: UP046
         assert values.value == [EvenIntegerValueObject(value=2), four]
         ```
         """
-        if isinstance(value, list):
-            value = [from_primitive(value=item, expected_type=self._type) for item in value]
+        raw_value = value
+        try:
+            if isinstance(value, list):
+                value = [from_primitive(value=item, expected_type=self._type) for item in value]
+
+        except Exception as error:
+            self._redact_secret_error(error=error, value=raw_value)
+            raise
 
         super().__init__(value=cast(list[T], value), title=title, parameter=parameter)
 

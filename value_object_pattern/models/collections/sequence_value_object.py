@@ -143,9 +143,15 @@ class SequenceValueObject(ValueObject[Sequence[T]], Generic[T]):  # noqa: UP046
         assert values.value == (EvenIntegerValueObject(value=2), four)
         ```
         """
-        if self._accepts_value(value=value):
-            converted_items = [from_primitive(value=item, expected_type=self._type) for item in value]
-            value = converted_items if isinstance(value, list) else tuple(converted_items)
+        raw_value = value
+        try:
+            if self._accepts_value(value=value):
+                converted_items = [from_primitive(value=item, expected_type=self._type) for item in value]
+                value = converted_items if isinstance(value, list) else tuple(converted_items)
+
+        except Exception as error:
+            self._redact_secret_error(error=error, value=raw_value)
+            raise
 
         super().__init__(value=cast(Sequence[T], value), title=title, parameter=parameter)
 

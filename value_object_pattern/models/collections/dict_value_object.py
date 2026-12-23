@@ -123,7 +123,11 @@ class DictValueObject(ValueObject[dict[K, V]], Generic[K, V]):  # noqa: UP046
             cls._runtime_classes[key] = type(
                 f'{cls.__name__}[{cls._type_label(type=key_type)}, {cls._type_label(type=value_type)}]',
                 (cls,),
-                {'_is_parameterized_dict_value_object': True, '_key_type': key_type, '_value_type': value_type},
+                {
+                    '_is_parameterized_dict_value_object': True,
+                    '_key_type': key_type,
+                    '_value_type': value_type,
+                },
             )
 
         return cls._runtime_classes[key]
@@ -193,14 +197,20 @@ class DictValueObject(ValueObject[dict[K, V]], Generic[K, V]):  # noqa: UP046
         assert values.value == {'raw': EvenIntegerValueObject(value=2), 'typed': four}
         ```
         """
-        if isinstance(value, dict):
-            value = {
-                from_primitive(value=key, expected_type=self._key_type): from_primitive(
-                    value=item,
-                    expected_type=self._value_type,
-                )
-                for key, item in value.items()
-            }
+        raw_value = value
+        try:
+            if isinstance(value, dict):
+                value = {
+                    from_primitive(value=key, expected_type=self._key_type): from_primitive(
+                        value=item,
+                        expected_type=self._value_type,
+                    )
+                    for key, item in value.items()
+                }
+
+        except Exception as error:
+            self._redact_secret_error(error=error, value=raw_value)
+            raise
 
         super().__init__(value=cast(dict[K, V], value), title=title, parameter=parameter)
 

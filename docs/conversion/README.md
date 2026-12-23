@@ -23,6 +23,8 @@ assert user.to_primitives() == {'name': 'Ada'}
 
 When nested in a model or typed collection, value objects convert through their stored value and enums convert through their member value. A value object composed with `SecretValueObject` redacts `str()` and `repr()` without changing primitive conversion.
 
+Construction errors of a `SecretValueObject`, and of collections, unions, and models that contain one, show `********` instead of the raw value. If the original message contains the value in another place, it is replaced with a generic message. The message is masked, not custom attributes or local variables of the error.
+
 ## Hashing collections
 
 `hash()` includes the contents of lists, tuples, mappings, and sets recursively. List and tuple order matters; mapping and set order does not. Cyclic collections and unsupported unhashable objects raise `TypeError`. Hashes are intended for in-process use: they can collide and are not stable fingerprints across Python processes.

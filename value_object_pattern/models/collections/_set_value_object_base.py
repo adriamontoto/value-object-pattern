@@ -115,8 +115,14 @@ class _SetValueObjectBase(ValueObject[AbstractSet[T]], Generic[T]):  # noqa: UP0
         assert values.value == {EvenIntegerValueObject(value=2), four}
         ```
         """
-        if isinstance(value, self._set_type):
-            value = self._set_type(from_primitive(value=item, expected_type=self._type) for item in value)
+        raw_value = value
+        try:
+            if isinstance(value, self._set_type):
+                value = self._set_type(from_primitive(value=item, expected_type=self._type) for item in value)
+
+        except Exception as error:
+            self._redact_secret_error(error=error, value=raw_value)
+            raise
 
         super().__init__(value=cast(AbstractSet[T], value), title=title, parameter=parameter)
 
@@ -144,7 +150,10 @@ class _SetValueObjectBase(ValueObject[AbstractSet[T]], Generic[T]):  # noqa: UP0
             cls._runtime_classes[key] = type(
                 f'{cls.__name__}[{type_label}]',
                 (cls,),
-                {'_is_parameterized_set_value_object': True, '_type': type_argument},
+                {
+                    '_is_parameterized_set_value_object': True,
+                    '_type': type_argument,
+                },
             )
 
         return cls._runtime_classes[key]

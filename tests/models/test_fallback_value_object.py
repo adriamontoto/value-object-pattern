@@ -126,20 +126,26 @@ def test_fallback_value_object_propagates_error_raised_by_hook() -> None:
         MachineIdWithCustomError(value='')
 
     assert type(error.value.__cause__) is ValueError
+    assert str(error.value.__cause__) == (
+        'MachineIdWithCustomError value <<<>>> is an empty string. Only non-empty strings are allowed.'
+    )
 
 
 @mark.unit_testing
 def test_fallback_value_object_raises_when_hook_builds_another_invalid_instance() -> None:
-    with assert_raises(expected_exception=ValueError, match=r'is an empty string'):
+    with assert_raises(
+        expected_exception=ValueError,
+        match=r'^MachineIdWithInvalidDefault value <<<>>> is an empty string\. Only non-empty strings are allowed\.$',
+    ):
         MachineIdWithInvalidDefault(value='')
 
 
 @mark.unit_testing
 def test_fallback_value_object_handles_new_failures_after_hook_raises() -> None:
-    with assert_raises(expected_exception=LookupError):
+    with assert_raises(expected_exception=LookupError, match=r'^Machine id is not available\.$'):
         MachineIdWithCustomError(value='')
 
-    with assert_raises(expected_exception=LookupError):
+    with assert_raises(expected_exception=LookupError, match=r'^Machine id is not available\.$'):
         MachineIdWithCustomError(value='')
 
 
@@ -188,19 +194,28 @@ def test_fallback_value_object_raises_when_parameter_is_invalid() -> None:
 
 @mark.unit_testing
 def test_fallback_value_object_raises_when_value_argument_is_missing() -> None:
-    with assert_raises(expected_exception=TypeError, match=r'value'):
+    with assert_raises(
+        expected_exception=TypeError,
+        match=r"^missing a required (keyword-only )?argument: 'value'$",
+    ):
         cast(Any, MachineId)()
 
 
 @mark.unit_testing
 def test_fallback_value_object_raises_when_value_is_positional() -> None:
-    with assert_raises(expected_exception=TypeError, match=r'positional'):
+    with assert_raises(
+        expected_exception=TypeError,
+        match=r'^too many positional arguments$',
+    ):
         cast(Any, MachineId)('machine-1')
 
 
 @mark.unit_testing
 def test_fallback_value_object_raises_when_argument_is_unknown() -> None:
-    with assert_raises(expected_exception=TypeError, match=r'unknown'):
+    with assert_raises(
+        expected_exception=TypeError,
+        match=r"^got an unexpected keyword argument 'unknown'$",
+    ):
         cast(Any, MachineId)(value='machine-1', unknown=True)
 
 
@@ -267,7 +282,10 @@ def test_fallback_value_object_none_from_nested_field_does_not_replace_optional_
         def __init__(self, server: Server | None) -> None:
             self.server = server
 
-    with assert_raises(expected_exception=TypeError, match=r'^Rack parameter <<<server>>>'):
+    with assert_raises(
+        expected_exception=TypeError,
+        match=r"^Rack parameter <<<server>>> value <<<\{'machine_id': ''\}>>> must be of type <<<Server \| NoneType>>> type\. Got <<<dict>>> type\.$",  # noqa: E501
+    ):
         Rack.from_primitives(primitives={'server': {'machine_id': ''}})
 
 
@@ -298,7 +316,10 @@ def test_fallback_value_object_hook_is_not_called_for_missing_optional_model_fie
 
 @mark.unit_testing
 def test_fallback_value_object_none_is_rejected_by_typed_list() -> None:
-    with assert_raises(expected_exception=TypeError, match=r'must be of type <<<MachineId>>> type'):
+    with assert_raises(
+        expected_exception=TypeError,
+        match=r'^MachineId fallback <<<None>>> must be of type <<<MachineId>>> type\. Got <<<NoneType>>> type\.$',
+    ):
         ListValueObject[MachineId](value=['machine-1', ''])
 
 
@@ -334,7 +355,10 @@ def test_fallback_value_object_union_uses_none_when_no_candidate_matches() -> No
 def test_fallback_value_object_union_raises_when_fallback_is_not_a_candidate() -> None:
     value: Any = ''
 
-    with assert_raises(expected_exception=TypeError, match=r'must be of type <<<MachineId \| int>>> type'):
+    with assert_raises(
+        expected_exception=TypeError,
+        match=r'^UnionValueObject\[MachineId \| int\] value <<<>>> must be of type <<<MachineId \| int>>> type\. Got <<<str>>> type\.$',  # noqa: E501
+    ):
         UnionValueObject[MachineId | int](value=value)
 
 
@@ -344,7 +368,10 @@ def test_fallback_value_object_model_raises_when_fallback_is_not_a_candidate() -
         def __init__(self, machine_id: MachineId | int) -> None:
             self.machine_id = machine_id
 
-    with assert_raises(expected_exception=TypeError, match=r'must be of type <<<MachineId \| int>>> type'):
+    with assert_raises(
+        expected_exception=TypeError,
+        match=r'^Server parameter <<<machine_id>>> value <<<>>> must be of type <<<MachineId \| int>>> type\. Got <<<str>>> type\.$',  # noqa: E501
+    ):
         Server.from_primitives(primitives={'machine_id': ''})
 
 

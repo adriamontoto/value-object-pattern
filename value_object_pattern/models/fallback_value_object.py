@@ -9,6 +9,8 @@ from contextvars import ContextVar
 from inspect import signature
 from typing import TYPE_CHECKING, Any, Callable, Generic, Self, TypeVar
 
+from ._secret_redaction import contains_secret_type
+from .secret_value_object import SecretValueObject
 from .value_object import ValueObject
 
 F = TypeVar('F')
@@ -47,7 +49,8 @@ class FallbackTypeError(TypeError):
             fallback: Object returned by `_on_invalid_value`.
             expected_type: Class that produced the fallback.
         """
-        super().__init__(f'{expected_type.__name__} fallback <<<{fallback}>>> must be of type <<<{expected_type.__name__}>>> type. Got <<<{type(fallback).__name__}>>> type.')  # noqa: E501  # fmt: skip
+        shown = SecretValueObject._MASK if contains_secret_type(expected_type=expected_type) else fallback
+        super().__init__(f'{expected_type.__name__} fallback <<<{shown}>>> must be of type <<<{expected_type.__name__}>>> type. Got <<<{type(fallback).__name__}>>> type.')  # noqa: E501  # fmt: skip
         self.fallback = fallback
         self.expected_type = expected_type
 

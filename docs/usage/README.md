@@ -123,7 +123,7 @@ assert MachineId(value='machine-1').value == 'machine-1'
 - The marker works in either inheritance order. Without an override, the constructor raises the original error.
 - The override can return anything, such as `None`, another instance, or a different object, or raise a domain error. The result is not validated.
 - The type argument declares what the constructor can return besides an instance of the class. With `FallbackValueObject[None]`, `ty` infers `MachineId | None`. Use `Never` when the hook only returns instances of the class or raises. It is not enforced at runtime.
-- The hook receives every `Exception` raised during construction, including programming errors inside validation and process hooks. Do not log `value` or `error` for secrets, because both can contain the raw value.
+- The hook receives every `Exception` raised during construction, including programming errors inside validation and process hooks. Do not log `value` for secrets, because it is the raw value.
 - Wrong constructor arguments and an invalid `title` or `parameter` always raise.
 - Building the same class with another invalid value inside the hook raises instead of calling the hook again.
 - `BaseModel` conversion and typed collections accept a fallback that the annotation allows. A `None` fallback is valid for `MachineId | None` and raises `TypeError` for `MachineId`.

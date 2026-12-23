@@ -13,10 +13,31 @@ from object_mother_pattern import BooleanMother, IntegerMother, StringMother
 from object_mother_pattern.models import DictMother, ListMother
 from pytest import mark, raises as assert_raises
 
-from value_object_pattern import BaseModel, SecretValueObject, ValueObject, process
-from value_object_pattern.models.collections import DictValueObject, ListValueObject
+from value_object_pattern import (
+    BaseModel,
+    FallbackValueObject,
+    SecretValueObject,
+    UnionValueObject,
+    ValueObject,
+    process,
+    validation,
+)
+from value_object_pattern.models.collections import (
+    DictValueObject,
+    FrozenSetValueObject,
+    ListValueObject,
+    MappingValueObject,
+    SequenceValueObject,
+    SetValueObject,
+    TupleValueObject,
+)
 from value_object_pattern.models.primitive_conversion import to_primitive
-from value_object_pattern.usables import BooleanValueObject, IntegerValueObject, StringValueObject
+from value_object_pattern.usables import (
+    BooleanValueObject,
+    IntegerValueObject,
+    StringValueObject,
+    TrimmedStringValueObject,
+)
 
 
 class SecretStringBefore(SecretValueObject, StringValueObject):
@@ -218,7 +239,7 @@ def test_secret_value_object_preserves_wrapped_value_types() -> None:
 def test_secret_value_object_preserves_validation_when_secret_is_before() -> None:
     with assert_raises(
         expected_exception=TypeError,
-        match=r'SecretStringBefore value <<<1>>> must be a string\. Got <<<int>>> type\.',
+        match=r'SecretStringBefore value <<<\*{8}>>> must be a string\. Got <<<int>>> type\.',
     ):
         SecretStringBefore(value=cast(Any, 1))
 
@@ -227,7 +248,7 @@ def test_secret_value_object_preserves_validation_when_secret_is_before() -> Non
 def test_secret_value_object_preserves_validation_when_secret_is_after() -> None:
     with assert_raises(
         expected_exception=TypeError,
-        match=r'SecretStringAfter value <<<1>>> must be a string\. Got <<<int>>> type\.',
+        match=r'SecretStringAfter value <<<\*{8}>>> must be a string\. Got <<<int>>> type\.',
     ):
         SecretStringAfter(value=cast(Any, 1))
 
@@ -288,3 +309,286 @@ def test_secret_value_object_redacts_nested_collection_display_paths() -> None:
     assert '********' in str(sequence)
     assert raw_value not in repr(sequence)
     assert '********' in repr(sequence)
+
+
+RAW_VALUE: Any = ' my-password '
+
+
+class Token(TrimmedStringValueObject, SecretValueObject):
+    pass
+
+
+class Credentials(BaseModel):
+    def __init__(self, token: Token, parent: Credentials | None = None) -> None:
+        self.token = token
+        self.parent = parent
+
+
+@mark.unit_testing
+def test_secret_error_masks_value_and_keeps_reason() -> None:
+    with assert_raises(
+        expected_exception=ValueError,
+        match=r'^Token value <<<\*\*\*\*\*\*\*\*>>> contains leading or trailing whitespaces\. Only trimmed values are allowed\.$',  # noqa: E501
+    ):
+        Token(value=RAW_VALUE)
+
+
+@mark.unit_testing
+def test_secret_error_keeps_title_parameter_and_type_names() -> None:
+    value: Any = 12345
+
+    with assert_raises(
+        expected_exception=TypeError,
+        match=r'^Login token <<<\*\*\*\*\*\*\*\*>>> must be a string\. Got <<<int>>> type\.$',
+    ):
+        Token(value=value, title='Login', parameter='token')
+
+
+@mark.unit_testing
+def test_secret_error_is_replaced_when_processing_error_contains_value() -> None:
+    class Pin(ValueObject[Any], SecretValueObject):
+        @process(order=0)
+        def _convert(self, value: Any) -> int:
+            return int(value)
+
+    with assert_raises(
+        expected_exception=ValueError,
+        match=r'^Pin value is not valid\.$',
+    ):
+        Pin(value=RAW_VALUE)
+
+
+@mark.unit_testing
+def test_secret_error_masks_sections_derived_from_value() -> None:
+    class Key(ValueObject[str], SecretValueObject):
+        @validation(order=0)
+        def _reject(self, value: str) -> None:
+            raise ValueError(f'Key value starts with <<<{value[:4]}>>> characters.')
+
+    with assert_raises(
+        expected_exception=ValueError,
+        match=r'^Key value starts with <<<\*\*\*\*\*\*\*\*>>> characters\.$',
+    ):
+        Key(value='abcdefgh')
+
+
+@mark.unit_testing
+def test_secret_error_masks_values_inside_mappings() -> None:
+    class Settings(ValueObject[dict[str, str]], SecretValueObject):
+        @validation(order=0)
+        def _reject(self, value: dict[str, str]) -> None:
+            raise ValueError(f'Settings value contains {value["token"]} text.')
+
+    with assert_raises(
+        expected_exception=ValueError,
+        match=r'^Settings value is not valid\.$',
+    ):
+        Settings(value={'token': RAW_VALUE})
+
+
+@mark.unit_testing
+def test_secret_error_masks_non_string_error_arguments() -> None:
+    class Key(ValueObject[str], SecretValueObject):
+        @validation(order=0)
+        def _reject(self, value: str) -> None:
+            raise ValueError('Key value is rejected.')
+
+        @process(order=0)
+        def _process_key(self, value: str) -> str:
+            raise ValueError('Key failed.', [value], 7)
+
+        @override
+        def _validate(self, value: str) -> None:
+            return None
+
+    with assert_raises(
+        expected_exception=ValueError, match=r"^\('Key failed\.', 'Key value is not valid\.', 7\)$"
+    ) as error:
+        Key(value=RAW_VALUE)
+
+    assert error.value.args == ('Key failed.', 'Key value is not valid.', 7)
+
+
+@mark.unit_testing
+def test_secret_error_keeps_related_error_without_value() -> None:
+    class Key(ValueObject[str], SecretValueObject):
+        @validation(order=0)
+        def _reject(self, value: str) -> None:
+            raise ValueError('Key value is rejected.') from RuntimeError('Service <<<vault>>> is offline.')
+
+    with assert_raises(
+        expected_exception=ValueError,
+        match=r'^Key value is rejected\.$',
+    ) as error:
+        Key(value=RAW_VALUE)
+
+    assert str(error.value.__cause__) == 'Service <<<vault>>> is offline.'
+
+
+@mark.unit_testing
+def test_secret_error_is_masked_in_secret_list() -> None:
+    class Tokens(ListValueObject[TrimmedStringValueObject], SecretValueObject):
+        pass
+
+    with assert_raises(
+        expected_exception=ValueError,
+        match=r'^TrimmedStringValueObject value <<<\*\*\*\*\*\*\*\*>>> contains leading or trailing whitespaces\. Only trimmed values are allowed\.$',  # noqa: E501
+    ):
+        Tokens(value=[RAW_VALUE])
+
+
+@mark.unit_testing
+def test_secret_error_is_masked_in_list_of_secrets() -> None:
+    with assert_raises(
+        expected_exception=ValueError,
+        match=r'^Token value <<<\*\*\*\*\*\*\*\*>>> contains leading or trailing whitespaces\. Only trimmed values are allowed\.$',  # noqa: E501
+    ):
+        ListValueObject[Token](value=[RAW_VALUE])
+
+
+@mark.unit_testing
+def test_secret_error_keeps_type_name_of_collection_item() -> None:
+    with assert_raises(
+        expected_exception=TypeError,
+        match=r'^Token value <<<\*\*\*\*\*\*\*\*>>> must be a string\. Got <<<int>>> type\.$',
+    ):
+        ListValueObject[Token](value=[12345])
+
+
+@mark.unit_testing
+def test_secret_error_is_masked_when_list_of_secrets_has_wrong_type() -> None:
+    with assert_raises(
+        expected_exception=TypeError,
+        match=r'^ListValueObject\[Token\] value <<<\*\*\*\*\*\*\*\*>>> must be a list\. Got <<<str>>> type\.$',
+    ):
+        ListValueObject[Token](value=RAW_VALUE)
+
+
+@mark.unit_testing
+def test_secret_error_is_masked_in_dict_of_secrets() -> None:
+    with assert_raises(
+        expected_exception=ValueError,
+        match=r'^Token value <<<\*\*\*\*\*\*\*\*>>> contains leading or trailing whitespaces\. Only trimmed values are allowed\.$',  # noqa: E501
+    ):
+        DictValueObject[str, Token](value={'key': RAW_VALUE})
+
+
+@mark.unit_testing
+def test_secret_error_is_masked_in_mapping_of_secrets() -> None:
+    with assert_raises(
+        expected_exception=ValueError,
+        match=r'^Token value <<<\*\*\*\*\*\*\*\*>>> contains leading or trailing whitespaces\. Only trimmed values are allowed\.$',  # noqa: E501
+    ):
+        MappingValueObject[str, Token](value={'key': RAW_VALUE})
+
+
+@mark.unit_testing
+def test_secret_error_is_masked_in_sequence_of_secrets() -> None:
+    with assert_raises(
+        expected_exception=ValueError,
+        match=r'^Token value <<<\*\*\*\*\*\*\*\*>>> contains leading or trailing whitespaces\. Only trimmed values are allowed\.$',  # noqa: E501
+    ):
+        SequenceValueObject[Token](value=[RAW_VALUE])
+
+
+@mark.unit_testing
+def test_secret_error_is_masked_in_tuple_of_secrets() -> None:
+    with assert_raises(
+        expected_exception=ValueError,
+        match=r'^Token value <<<\*\*\*\*\*\*\*\*>>> contains leading or trailing whitespaces\. Only trimmed values are allowed\.$',  # noqa: E501
+    ):
+        TupleValueObject[Token](value=(RAW_VALUE,))
+
+
+@mark.unit_testing
+def test_secret_error_is_masked_in_set_of_secrets() -> None:
+    with assert_raises(
+        expected_exception=ValueError,
+        match=r'^Token value <<<\*\*\*\*\*\*\*\*>>> contains leading or trailing whitespaces\. Only trimmed values are allowed\.$',  # noqa: E501
+    ):
+        SetValueObject[Token](value={RAW_VALUE})
+
+
+@mark.unit_testing
+def test_secret_error_is_masked_in_frozen_set_of_secrets() -> None:
+    with assert_raises(
+        expected_exception=ValueError,
+        match=r'^Token value <<<\*\*\*\*\*\*\*\*>>> contains leading or trailing whitespaces\. Only trimmed values are allowed\.$',  # noqa: E501
+    ):
+        FrozenSetValueObject[Token](value=frozenset({RAW_VALUE}))
+
+
+@mark.unit_testing
+def test_secret_error_is_masked_in_union_with_secret() -> None:
+    with assert_raises(
+        expected_exception=TypeError,
+        match=r'^UnionValueObject\[Token \| int\] value <<<\*\*\*\*\*\*\*\*>>> must be of type <<<Token \| int>>> type\. Got <<<str>>> type\.$',  # noqa: E501
+    ) as error:
+        UnionValueObject[Token | int](value=RAW_VALUE)
+
+    assert str(error.value.__cause__) == (
+        'UnionValueObject value <<<********>>> must be of type <<<int>>> type. Got <<<str>>> type.'
+    )
+
+
+@mark.unit_testing
+def test_secret_error_is_masked_in_optional_model_field() -> None:
+    class Login(BaseModel):
+        def __init__(self, token: Token | None) -> None:
+            self.token = token
+
+    with assert_raises(
+        expected_exception=TypeError,
+        match=r'^Login parameter <<<token>>> value <<<\*\*\*\*\*\*\*\*>>> must be of type <<<Token \| NoneType>>> type\. Got <<<str>>> type\.$',  # noqa: E501
+    ):
+        Login.from_primitives(primitives={'token': RAW_VALUE})
+
+
+@mark.unit_testing
+def test_secret_error_is_masked_in_optional_model_with_secret_field() -> None:
+    class Login(BaseModel):
+        def __init__(self, credentials: Credentials | None) -> None:
+            self.credentials = credentials
+
+    with assert_raises(
+        expected_exception=TypeError,
+        match=r'^Login parameter <<<credentials>>> value <<<\*\*\*\*\*\*\*\*>>> must be of type <<<Credentials \| NoneType>>> type\. Got <<<dict>>> type\.$',  # noqa: E501
+    ):
+        Login.from_primitives(primitives={'credentials': {'token': RAW_VALUE}})
+
+
+@mark.unit_testing
+def test_secret_error_given_to_fallback_hook_is_masked() -> None:
+    class SafeToken(TrimmedStringValueObject, SecretValueObject, FallbackValueObject[str]):
+        @override
+        @classmethod
+        def _on_invalid_value(cls, *, value: Any, error: Exception) -> str:
+            return str(error)
+
+    assert SafeToken(value=RAW_VALUE) == (
+        'SafeToken value <<<********>>> contains leading or trailing whitespaces. Only trimmed values are allowed.'
+    )
+
+
+@mark.unit_testing
+def test_secret_fallback_of_another_type_is_masked() -> None:
+    class RawToken(TrimmedStringValueObject, SecretValueObject, FallbackValueObject[str]):
+        @override
+        @classmethod
+        def _on_invalid_value(cls, *, value: Any, error: Exception) -> str:
+            return str(value)
+
+    with assert_raises(
+        expected_exception=TypeError,
+        match=r'^RawToken fallback <<<\*\*\*\*\*\*\*\*>>> must be of type <<<RawToken>>> type\. Got <<<str>>> type\.$',
+    ):
+        ListValueObject[RawToken](value=[RAW_VALUE])
+
+
+@mark.unit_testing
+def test_error_without_secret_keeps_raw_value() -> None:
+    with assert_raises(
+        expected_exception=ValueError,
+        match=r'^TrimmedStringValueObject value <<< my-password >>> contains leading or trailing whitespaces\. Only trimmed values are allowed\.$',  # noqa: E501
+    ):
+        TrimmedStringValueObject(value=RAW_VALUE)

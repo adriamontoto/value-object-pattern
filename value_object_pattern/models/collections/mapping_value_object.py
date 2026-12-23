@@ -128,14 +128,20 @@ class MappingValueObject(ValueObject[Mapping[K, V]], Generic[K, V]):  # noqa: UP
         assert dict(values.value) == {'raw': EvenIntegerValueObject(value=2), 'typed': four}
         ```
         """
-        if isinstance(value, Mapping):
-            value = {
-                from_primitive(value=key, expected_type=self._key_type): from_primitive(
-                    value=item,
-                    expected_type=self._value_type,
-                )
-                for key, item in value.items()
-            }
+        raw_value = value
+        try:
+            if isinstance(value, Mapping):
+                value = {
+                    from_primitive(value=key, expected_type=self._key_type): from_primitive(
+                        value=item,
+                        expected_type=self._value_type,
+                    )
+                    for key, item in value.items()
+                }
+
+        except Exception as error:
+            self._redact_secret_error(error=error, value=raw_value)
+            raise
 
         super().__init__(value=cast(Mapping[K, V], value), title=title, parameter=parameter)
 

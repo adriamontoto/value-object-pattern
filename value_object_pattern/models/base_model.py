@@ -19,6 +19,7 @@ from types import UnionType
 from typing import Any, NoReturn, Self, Union, get_args, get_origin, get_type_hints
 
 from ._hashing import make_hashable
+from ._secret_redaction import contains_secret_type, redact_error
 from .primitive_conversion import from_primitive, to_display_primitive, to_primitive
 from .type_matching import matches_expected_type, resolve_type_alias
 
@@ -424,11 +425,23 @@ class BaseModel(ABC):
                 value=converted_value,
                 expected_type=expected_type,
             ):
-                cls._raise_value_is_not_of_type(
-                    parameter=parameter_name,
-                    value=converted_value,
-                    expected_type=expected_type,
-                )
+                try:
+                    cls._raise_value_is_not_of_type(
+                        parameter=parameter_name,
+                        value=converted_value,
+                        expected_type=expected_type,
+                    )
+
+                except Exception as error:
+                    if contains_secret_type(expected_type=expected_type):
+                        redact_error(
+                            error=error,
+                            value=converted_value,
+                            subject=f'{cls.__name__} {parameter_name}',
+                            visible_names=frozenset({parameter_name}),
+                        )
+
+                    raise
 
             converted_primitives[parameter_name] = converted_value
 

@@ -11,8 +11,8 @@ class SecretValueObject:
     inheritance order. The accompanying value object supplies the wrapped type, validation, processing, and primitive
     conversion behavior.
 
-    The raw value remains available through `.value` and primitive conversion. Redaction is a presentation guard, not
-    encryption or secure secret storage.
+    Construction errors show the same mask instead of the raw value. The raw value remains available through `.value`
+    and primitive conversion. Redaction is a presentation guard, not encryption or secure secret storage.
 
     Example:
     ```python
