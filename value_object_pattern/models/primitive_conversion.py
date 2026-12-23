@@ -10,6 +10,7 @@ from inspect import _empty, isclass
 from types import UnionType
 from typing import Any, Union, get_args, get_origin
 
+from .fallback_value_object import FallbackTypeError, attempt_strict_then_fallback, ensure_fallback_type
 from .type_matching import matches_expected_type, resolve_type_alias
 from .value_object import ValueObject
 
@@ -232,6 +233,8 @@ def _convert_union_from_primitive(*, value: Any, expected_type: Any) -> Any:
     """
     Converts a primitive using the first matching union candidate.
 
+    Fallbacks of `FallbackValueObject` candidates are used only when no candidate accepts the value.
+
     Args:
         value (Any): Primitive value.
         expected_type (Any): Union annotation.
@@ -239,20 +242,42 @@ def _convert_union_from_primitive(*, value: Any, expected_type: Any) -> Any:
     Returns:
         Any: Converted value or the raw value if no candidate matches.
     """
-    last_error: Exception | None = None
-    for allowed_type in get_args(expected_type):
-        try:
-            converted_value = from_primitive(value=value, expected_type=allowed_type)
 
-        except Exception as error:
-            last_error = error
-            continue
+    def attempt() -> tuple[bool, Any]:
+        """
+        Try every union candidate once in annotation order.
 
-        if matches_expected_type(value=converted_value, expected_type=allowed_type):
-            return converted_value
+        Returns:
+            tuple[bool, Any]: Whether a candidate matched, and the converted or raw value.
+        """
+        last_error: Exception | None = None
+        for allowed_type in get_args(expected_type):
+            try:
+                converted_value = from_primitive(value=value, expected_type=allowed_type)
 
-    _ = last_error
-    return value
+            except FallbackTypeError as error:
+                if error.expected_type is allowed_type and matches_expected_type(
+                    value=error.fallback,
+                    expected_type=expected_type,
+                ):
+                    return True, error.fallback
+
+                last_error = error
+                continue
+
+            except Exception as error:
+                last_error = error
+                continue
+
+            if matches_expected_type(value=converted_value, expected_type=allowed_type):
+                return True, converted_value
+
+        _ = last_error
+        return False, value
+
+    _, converted = attempt_strict_then_fallback(attempt=attempt)
+
+    return converted
 
 
 def _convert_collection_from_primitive(*, value: Any, expected_type: Any) -> Any:
@@ -471,15 +496,18 @@ def _convert_value_object_class_from_primitive(*, value: Any, expected_type: typ
 
     Returns:
         Any: Converted ValueObject.
+
+    Raises:
+        FallbackTypeError: If a fallback class returned an object of another type.
     """
     if isinstance(value, expected_type):
         return value
 
     from_primitives_method = getattr(expected_type, 'from_primitives', None)
-    if callable(from_primitives_method):
-        return from_primitives_method(value)
+    converted = from_primitives_method(value) if callable(from_primitives_method) else expected_type(value=value)
+    ensure_fallback_type(value=converted, expected_type=expected_type)
 
-    return expected_type(value=value)
+    return converted
 
 
 def _convert_from_primitives_class_from_primitive(*, value: Any, expected_type: type[Any]) -> Any:

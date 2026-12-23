@@ -8,6 +8,7 @@ Use this file when creating or reviewing custom value objects.
 from value_object_pattern import (
     BaseModel,
     EnumerationValueObject,
+    FallbackValueObject,
     SecretValueObject,
     UnionValueObject,
     ValueObject,
@@ -193,6 +194,41 @@ token = SecretToken(value='secret')
 assert str(token) == '********'
 assert token.value == 'secret'
 ```
+
+## Handle Invalid Values With A Fallback
+
+A constructor raises for an invalid value. Compose `FallbackValueObject` with a value object when the class should decide what the constructor returns instead, and override `_on_invalid_value(value=..., error=...)`:
+
+```python
+from typing import Any
+
+from value_object_pattern import FallbackValueObject
+from value_object_pattern.usables import NotEmptyStringValueObject
+
+
+class MachineId(NotEmptyStringValueObject, FallbackValueObject[None]):
+    @classmethod
+    def _on_invalid_value(cls, *, value: Any, error: Exception) -> None:
+        return None
+
+
+machine_id = MachineId(value='')
+
+assert machine_id is None
+assert MachineId(value='machine-1').value == 'machine-1'
+```
+
+- The marker works in either inheritance order. Without an override, the constructor raises the original error.
+- The override can return anything, such as `None`, another instance, or a different object, or raise a domain error. The result is not validated.
+- The type argument declares what the constructor can return besides an instance of the class. With `FallbackValueObject[None]`, `ty` infers `MachineId | None`. Use `Never` when the hook only returns instances of the class or raises. It is not enforced at runtime.
+- The hook receives every `Exception` raised during construction, including programming errors inside validation and process hooks. Do not log `value` or `error` for secrets, because both can contain the raw value.
+- Wrong constructor arguments and an invalid `title` or `parameter` always raise.
+- Building the same class with another invalid value inside the hook raises instead of calling the hook again.
+- `BaseModel` conversion and typed collections accept a fallback that the annotation allows. A `None` fallback is valid for `MachineId | None` and raises `TypeError` for `MachineId`.
+- Unions first try every candidate without fallbacks. The hook runs only when no candidate accepts the value, so `None` for a `MachineId | None` field never reaches it.
+- When a union or a model field with a union annotation rejects the fallback, or the hook raises, it raises its own `TypeError` instead of the hook error.
+- Type checkers expect only `value`, `title`, and `parameter` in the constructor of a class with this marker. Additional constructor arguments work at runtime but are reported by the type checker.
+- A class with this marker cannot also inherit from a class with an unrelated metaclass, such as a `Protocol`.
 
 ## Error Context
 

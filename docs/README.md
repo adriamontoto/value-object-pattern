@@ -24,6 +24,7 @@ Core imports:
 from value_object_pattern import (
     BaseModel,
     EnumerationValueObject,
+    FallbackValueObject,
     SecretValueObject,
     UnionValueObject,
     ValueObject,

@@ -220,6 +220,7 @@ The practical rule is simple: use value objects for named domain constraints, an
 | --------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `ValueObject[T]`            | Base class for immutable validated single-value wrappers.                                             |
 | `SecretValueObject`         | Composition marker that redacts any value object's display in either inheritance order.               |
+| `FallbackValueObject[F]`    | Composition marker that lets a value object choose its result for invalid values.                     |
 | `EnumerationValueObject[E]` | Stores enum members while accepting enum members or raw enum values.                                  |
 | `UnionValueObject[T]`       | Accepts and converts values that match a union annotation; supports subclass and inline construction. |
 | `BaseModel`                 | Adds representation, equality, copying, and primitive conversion for aggregate-like models.           |
@@ -258,6 +259,24 @@ assert pin.value == 1234
 ```
 
 Display redaction is not encryption: `.value` and primitive conversion still expose the raw stored value.
+
+Compose `FallbackValueObject[F]` when an invalid value should produce a fallback instead of an error. `F` is what `_on_invalid_value` can return besides an instance of the class:
+
+```python
+from typing import Any
+
+from value_object_pattern import FallbackValueObject
+from value_object_pattern.usables import NotEmptyStringValueObject
+
+
+class MachineId(NotEmptyStringValueObject, FallbackValueObject[None]):
+    @classmethod
+    def _on_invalid_value(cls, *, value: Any, error: Exception) -> None:
+        return None
+
+
+assert MachineId(value='') is None
+```
 
 <p align="right">
     <a href="#readme-top">🔼 Back to top</a>

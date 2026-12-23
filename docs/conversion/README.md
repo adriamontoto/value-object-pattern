@@ -127,6 +127,33 @@ assert name.value == 'Ada'
 assert isinstance(inline_identifier.value, PositiveIntegerValueObject)
 ```
 
+## Fallbacks
+
+A value object composed with `FallbackValueObject` can convert an invalid primitive to a fallback. The annotation must allow that fallback:
+
+```python
+from typing import Any
+
+from value_object_pattern import BaseModel, FallbackValueObject
+from value_object_pattern.usables import NotEmptyStringValueObject
+
+
+class MachineId(NotEmptyStringValueObject, FallbackValueObject[None]):
+    @classmethod
+    def _on_invalid_value(cls, *, value: Any, error: Exception) -> None:
+        return None
+
+
+class Server(BaseModel):
+    def __init__(self, machine_id: MachineId | None) -> None:
+        self.machine_id = machine_id
+
+
+assert Server.from_primitives(primitives={'machine_id': ''}).machine_id is None
+```
+
+Annotated as `MachineId`, the same field raises `TypeError`. Unions use fallbacks only when no candidate accepts the value. See the [Usage Guide](../usage/README.md#handle-invalid-values-with-a-fallback) for every rule.
+
 ## Conversion Checklist
 
 - Add constructor annotations to `BaseModel` subclasses if you want `from_primitives()` to build rich types.

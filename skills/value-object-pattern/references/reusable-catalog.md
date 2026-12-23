@@ -8,6 +8,7 @@ Use this file to select built-in validators before writing custom classes. Verif
 from value_object_pattern import (
     BaseModel,
     EnumerationValueObject,
+    FallbackValueObject,
     SecretValueObject,
     UnionValueObject,
     ValueObject,
@@ -15,6 +16,8 @@ from value_object_pattern import (
     validation,
 )
 ```
+
+Compose `FallbackValueObject[F]` with any typed value-object base and override `_on_invalid_value()` to choose what the constructor returns for an invalid value. `F` is what it can return besides an instance of the class, such as `None`. See `core-api.md` for its rules.
 
 Compose non-generic `SecretValueObject` with any typed value-object base that requires display redaction. It works in either inheritance order while the other base retains typing, validation, processing, and raw primitive conversion.
 

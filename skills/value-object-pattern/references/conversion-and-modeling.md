@@ -210,5 +210,6 @@ Parameterization hooks are class methods: `_raise_missing_type_arguments()`, `_r
 - `SequenceValueObject` rejects text and binary scalar sequences and normalizes accepted input to a tuple.
 - `MappingValueObject` snapshots arbitrary mappings and exposes a read-only mapping value.
 - `UnionValueObject` tries candidates in annotation order and can be constructed inline as `UnionValueObject[T](...)`.
+- A `FallbackValueObject` fallback must match the annotation: a `None` fallback is valid for `MachineId | None` and raises `TypeError` for `MachineId`. Unions use fallbacks only when no candidate accepts the value.
 - A value object composed with `SecretValueObject` redacts `str()` and `repr()` in either inheritance order while raw primitive conversion returns the stored value.
 - Keep raw primitive conversion near I/O; avoid unpacking `.value` throughout domain code.

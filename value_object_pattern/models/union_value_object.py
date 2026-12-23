@@ -19,6 +19,7 @@ from typing import Any, ClassVar, Generic, NoReturn, Self, TypeVar, Union, get_a
 from value_object_pattern.decorators import process, validation
 
 from .base_model import BaseModel
+from .fallback_value_object import FallbackTypeError, attempt_strict_then_fallback
 from .primitive_conversion import from_primitive
 from .type_matching import matches_expected_type
 from .value_object import ValueObject
@@ -245,6 +246,8 @@ class UnionValueObject(ValueObject[T], Generic[T]):  # noqa: UP046
         """
         Stores the value as the first matching union candidate.
 
+        Fallbacks of `FallbackValueObject` candidates are used only when no candidate accepts the value.
+
         Args:
             value (T): The provided value.
 
@@ -258,12 +261,36 @@ class UnionValueObject(ValueObject[T], Generic[T]):  # noqa: UP046
         allowed_types = get_args(self._type) if origin in (Union, UnionType) else (self._type,)
         last_error: Exception | None = None
 
-        for allowed_type in allowed_types:
-            try:
-                return self._coerce_value_to_type(value=value, expected_type=allowed_type)
+        def attempt() -> tuple[bool, Any]:
+            """
+            Try every union candidate once in annotation order.
 
-            except Exception as error:
-                last_error = error
+            Returns:
+                tuple[bool, Any]: Whether a candidate matched, and the converted or raw value.
+            """
+            nonlocal last_error
+
+            for allowed_type in allowed_types:
+                try:
+                    return True, self._coerce_value_to_type(value=value, expected_type=allowed_type)
+
+                except FallbackTypeError as error:
+                    if error.expected_type is allowed_type and matches_expected_type(
+                        value=error.fallback,
+                        expected_type=self._type,
+                    ):
+                        return True, error.fallback
+
+                    last_error = error
+
+                except Exception as error:
+                    last_error = error
+
+            return False, value
+
+        matched, converted = attempt_strict_then_fallback(attempt=attempt)
+        if matched:
+            return converted
 
         try:
             self._raise_value_is_not_of_type(value=value)
