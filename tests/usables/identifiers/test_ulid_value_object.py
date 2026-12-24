@@ -48,3 +48,16 @@ def test_ulid_value_object_rejects_invalid_type() -> None:
         match=r'UlidValueObject value <<<1>>> must be a string. Got <<<int>>> type.',
     ):
         UlidValueObject(value=value)
+
+
+@mark.unit_testing
+def test_ulid_value_object_operators() -> None:
+    lower = UlidValueObject(value='01ARZ3NDEKTSV4RRFFQ69G5FAV')
+    higher = UlidValueObject(value='01arz3ndektsv4rrffq69g5faw')
+
+    assert lower < higher
+    assert lower <= higher
+    assert higher > lower
+    assert higher >= lower
+    assert not higher < lower
+    assert sorted([higher, lower]) == [lower, higher]

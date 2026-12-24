@@ -7,10 +7,11 @@ from typing import Any, NoReturn, Self
 
 from value_object_pattern.decorators import validation
 from value_object_pattern.models import ValueObject
+from value_object_pattern.models._ordering import _OrderingOperators
 from value_object_pattern.usables import IntegerValueObject
 
 
-class DurationValueObject(ValueObject[timedelta]):
+class DurationValueObject(ValueObject[timedelta], _OrderingOperators):
     """
     Validate and store an exact `datetime.timedelta` value.
 

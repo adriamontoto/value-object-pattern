@@ -6,9 +6,10 @@ from typing import Any, NoReturn
 
 from value_object_pattern.decorators import validation
 from value_object_pattern.models import ValueObject
+from value_object_pattern.models._ordering import _OrderingOperators
 
 
-class IntegerValueObject(ValueObject[int]):
+class IntegerValueObject(ValueObject[int], _OrderingOperators):
     """
     Ensure the provided value is exactly an `int`.
 

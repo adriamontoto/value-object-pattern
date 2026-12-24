@@ -27,3 +27,16 @@ def test_integer_value_object_rejects_bool_values() -> None:
         match=r'IntegerValueObject value <<<.*>>> must be an integer. Got <<<bool>>> type.',
     ):
         IntegerValueObject(value=BooleanMother.create())
+
+
+@mark.unit_testing
+def test_integer_value_object_operators() -> None:
+    lower = IntegerValueObject(value=2)
+    higher = IntegerValueObject(value=10)
+
+    assert lower < higher
+    assert lower <= higher
+    assert higher > lower
+    assert higher >= lower
+    assert not higher < lower
+    assert sorted([higher, lower]) == [lower, higher]

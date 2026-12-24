@@ -2,14 +2,22 @@
 Provide a value object for normal semantic versions.
 """
 
+from sys import version_info
+
+if version_info >= (3, 12):
+    from typing import override  # pragma: no cover
+else:
+    from typing_extensions import override  # pragma: no cover
+
 from re import Pattern, compile as re_compile
 from typing import NoReturn, Self
 
 from value_object_pattern.decorators import validation
+from value_object_pattern.models._ordering import _OrderingOperators
 from value_object_pattern.usables import NotEmptyStringValueObject, TrimmedStringValueObject
 
 
-class SemanticVersionValueObject(NotEmptyStringValueObject, TrimmedStringValueObject):
+class SemanticVersionValueObject(NotEmptyStringValueObject, TrimmedStringValueObject, _OrderingOperators):
     """
     Validate a normal semantic version in `major.minor.patch` form. Each component is a non-negative ASCII integer
     without leading zeros. Pre-release identifiers, build metadata, version prefixes, and surrounding whitespace are
@@ -188,3 +196,13 @@ class SemanticVersionValueObject(NotEmptyStringValueObject, TrimmedStringValueOb
             ValueError: Always raised because the value is not a normal semantic version.
         """
         raise ValueError(f'SemanticVersionValueObject value <<<{value}>>> must use major.minor.patch format with non-negative ASCII integers and no leading zeros.')  # noqa: E501  # fmt: skip
+
+    @override
+    def _get_comparison_value(self) -> tuple[int, int, int]:
+        """
+        Return the value that defines the order.
+
+        Returns:
+            tuple[int, int, int]: Major, minor, and patch components.
+        """
+        return self.major, self.minor, self.patch

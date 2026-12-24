@@ -7,11 +7,12 @@ from typing import Any, NoReturn
 
 from value_object_pattern.decorators import validation
 from value_object_pattern.models import ValueObject
+from value_object_pattern.models._ordering import _OrderingOperators
 
 from .._calendar import calculate_age
 
 
-class DateValueObject(ValueObject[date]):
+class DateValueObject(ValueObject[date], _OrderingOperators):
     """
     DateValueObject value object ensures the provided value is a date.
 

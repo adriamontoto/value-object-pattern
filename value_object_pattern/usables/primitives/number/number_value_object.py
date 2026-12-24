@@ -7,9 +7,10 @@ from typing import Any, NoReturn
 
 from value_object_pattern.decorators import process, validation
 from value_object_pattern.models import ValueObject
+from value_object_pattern.models._ordering import _OrderingOperators
 
 
-class NumberValueObject(ValueObject[float]):
+class NumberValueObject(ValueObject[float], _OrderingOperators):
     """
     Validate an exact integer or float and store it as a finite float.
 

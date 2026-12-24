@@ -80,3 +80,16 @@ def test_number_value_object_rejects_integer_that_overflows_float() -> None:
         match=r'NumberValueObject value <<<.*>>> must be finite and representable as a float.',
     ):
         NumberValueObject(value=value)
+
+
+@mark.unit_testing
+def test_number_value_object_operators() -> None:
+    lower = NumberValueObject(value=2)
+    higher = NumberValueObject(value=10.5)
+
+    assert lower < higher
+    assert lower <= higher
+    assert higher > lower
+    assert higher >= lower
+    assert not higher < lower
+    assert sorted([higher, lower]) == [lower, higher]

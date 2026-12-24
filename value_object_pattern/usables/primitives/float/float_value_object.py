@@ -6,9 +6,10 @@ from typing import Any, NoReturn
 
 from value_object_pattern.decorators import validation
 from value_object_pattern.models import ValueObject
+from value_object_pattern.models._ordering import _OrderingOperators
 
 
-class FloatValueObject(ValueObject[float]):
+class FloatValueObject(ValueObject[float], _OrderingOperators):
     """
     FloatValueObject value object ensures the provided value is a float.
 

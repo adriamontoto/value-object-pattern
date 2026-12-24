@@ -133,6 +133,7 @@ Value objects in this package are designed around a few consistent rules:
 - They can normalize input with `@process` hooks.
 - They reject attribute mutation after construction.
 - They compare by concrete class and wrapped value.
+- Numbers, dates, durations, UUIDs, ULIDs, semantic versions, and IP addresses support `<`, `<=`, `>`, `>=`, and sorting.
 - They can customize validation error context with `title` and `parameter`.
 
 ```python

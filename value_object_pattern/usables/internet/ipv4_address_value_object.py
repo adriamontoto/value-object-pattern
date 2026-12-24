@@ -5,13 +5,21 @@ Ipv4AddressValueObject value object.
 
 from __future__ import annotations
 
+from sys import version_info
+
+if version_info >= (3, 12):
+    from typing import override  # pragma: no cover
+else:
+    from typing_extensions import override  # pragma: no cover
+
 from ipaddress import IPv4Address
 
 from value_object_pattern.decorators import process, validation
+from value_object_pattern.models._ordering import _OrderingOperators
 from value_object_pattern.usables import NotEmptyStringValueObject, TrimmedStringValueObject
 
 
-class Ipv4AddressValueObject(NotEmptyStringValueObject, TrimmedStringValueObject):
+class Ipv4AddressValueObject(NotEmptyStringValueObject, TrimmedStringValueObject, _OrderingOperators):
     """
     Ipv4AddressValueObject value object ensures the provided value is a valid IPv4 address.
 
@@ -277,3 +285,13 @@ class Ipv4AddressValueObject(NotEmptyStringValueObject, TrimmedStringValueObject
         ```
         """
         return cls(value='255.255.255.255')
+
+    @override
+    def _get_comparison_value(self) -> IPv4Address:
+        """
+        Return the value that defines the order.
+
+        Returns:
+            IPv4Address: Parsed address.
+        """
+        return IPv4Address(address=self.value)

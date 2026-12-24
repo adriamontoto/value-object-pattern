@@ -2,16 +2,25 @@
 IpAddressValueObject value object.
 """
 
+from sys import version_info
+
+if version_info >= (3, 12):
+    from typing import override  # pragma: no cover
+else:
+    from typing_extensions import override  # pragma: no cover
+
+from ipaddress import IPv4Address, IPv6Address, ip_address
 from typing import NoReturn
 
 from value_object_pattern import process, validation
+from value_object_pattern.models._ordering import _OrderingOperators
 from value_object_pattern.usables import NotEmptyStringValueObject, TrimmedStringValueObject
 
 from .ipv4_address_value_object import Ipv4AddressValueObject
 from .ipv6_address_value_object import Ipv6AddressValueObject
 
 
-class IpAddressValueObject(NotEmptyStringValueObject, TrimmedStringValueObject):
+class IpAddressValueObject(NotEmptyStringValueObject, TrimmedStringValueObject, _OrderingOperators):
     """
     IpAddressValueObject value object ensures the provided value is a valid ip address.
 
@@ -139,3 +148,13 @@ class IpAddressValueObject(NotEmptyStringValueObject, TrimmedStringValueObject):
 
         except (TypeError, ValueError):
             return False
+
+    @override
+    def _get_comparison_value(self) -> IPv4Address | IPv6Address:
+        """
+        Return the value that defines the order.
+
+        Returns:
+            IPv4Address | IPv6Address: Parsed address.
+        """
+        return ip_address(address=self.value)

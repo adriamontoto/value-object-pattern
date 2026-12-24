@@ -62,3 +62,16 @@ def test_ipv6_address_value_object_rejects_invalid_normalized_value(
         match=r'Ipv6AddressValueObject value <<<invalid-ipv6>>> is not a valid IPv6 address.',
     ):
         address._ensure_value_is_valid_ipv6_address(value='invalid-ipv6')
+
+
+@mark.unit_testing
+def test_ipv6_address_value_object_operators() -> None:
+    lower = Ipv6AddressValueObject(value='2001:db8::9')
+    higher = Ipv6AddressValueObject(value='2001:db8::10')
+
+    assert lower < higher
+    assert lower <= higher
+    assert higher > lower
+    assert higher >= lower
+    assert not higher < lower
+    assert sorted([higher, lower]) == [lower, higher]

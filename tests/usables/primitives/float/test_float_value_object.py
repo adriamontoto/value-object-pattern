@@ -18,3 +18,16 @@ def test_float_value_object_invalid_type() -> None:
         match=r'FloatValueObject value <<<.*>>> must be a float. Got <<<.*>>> type.',
     ):
         FloatValueObject(value=FloatMother.invalid_type())
+
+
+@mark.unit_testing
+def test_float_value_object_operators() -> None:
+    lower = FloatValueObject(value=1.5)
+    higher = FloatValueObject(value=2.5)
+
+    assert lower < higher
+    assert lower <= higher
+    assert higher > lower
+    assert higher >= lower
+    assert not higher < lower
+    assert sorted([higher, lower]) == [lower, higher]

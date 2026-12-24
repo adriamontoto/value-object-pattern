@@ -38,3 +38,16 @@ def test_uuid_value_object_invalid_type() -> None:
         match=r'StringUuidValueObject value <<<.*>>> must be a string. Got <<<.*>>> type.',
     ):
         StringUuidValueObject(value=StringUuidMother.invalid_type())
+
+
+@mark.unit_testing
+def test_string_uuid_value_object_operators() -> None:
+    lower = StringUuidValueObject(value='00000000000040008000000000000001')
+    higher = StringUuidValueObject(value='00000000-0000-4000-8000-000000000002')
+
+    assert lower < higher
+    assert lower <= higher
+    assert higher > lower
+    assert higher >= lower
+    assert not higher < lower
+    assert sorted([higher, lower]) == [lower, higher]

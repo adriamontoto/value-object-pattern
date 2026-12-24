@@ -111,3 +111,16 @@ def test_duration_value_object_factory_accepts_negative_units() -> None:
     duration = DurationValueObject.from_seconds(seconds=-1)
 
     assert duration.value == timedelta(seconds=-1)
+
+
+@mark.unit_testing
+def test_duration_value_object_operators() -> None:
+    lower = DurationValueObject(value=timedelta(seconds=-1))
+    higher = DurationValueObject(value=timedelta(seconds=1))
+
+    assert lower < higher
+    assert lower <= higher
+    assert higher > lower
+    assert higher >= lower
+    assert not higher < lower
+    assert sorted([higher, lower]) == [lower, higher]

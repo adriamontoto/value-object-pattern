@@ -409,3 +409,16 @@ def test_semantic_version_value_object_from_primitives_rejects_invalid_version()
         match=r'SemanticVersionValueObject value <<<1\.2>>> must use major\.minor\.patch format with non-negative ASCII integers and no leading zeros\.',  # noqa: E501
     ):
         Release.from_primitives(primitives={'version': '1.2'})
+
+
+@mark.unit_testing
+def test_semantic_version_value_object_operators() -> None:
+    lower = SemanticVersionValueObject(value='1.9.0')
+    higher = SemanticVersionValueObject(value='1.10.0')
+
+    assert lower < higher
+    assert lower <= higher
+    assert higher > lower
+    assert higher >= lower
+    assert not higher < lower
+    assert sorted([higher, lower]) == [lower, higher]

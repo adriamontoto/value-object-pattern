@@ -62,3 +62,16 @@ def test_ipv4_address_value_object_rejects_invalid_normalized_value(
         match=r'Ipv4AddressValueObject value <<<invalid-ipv4>>> is not a valid IPv4 address.',
     ):
         address._ensure_value_is_valid_ipv4_address(value='invalid-ipv4')
+
+
+@mark.unit_testing
+def test_ipv4_address_value_object_operators() -> None:
+    lower = Ipv4AddressValueObject(value='10.0.0.9')
+    higher = Ipv4AddressValueObject(value='10.0.0.10')
+
+    assert lower < higher
+    assert lower <= higher
+    assert higher > lower
+    assert higher >= lower
+    assert not higher < lower
+    assert sorted([higher, lower]) == [lower, higher]

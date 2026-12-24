@@ -125,3 +125,16 @@ def test_datetime_value_object_calculate_age_start_datetime_after_reference_date
         DatetimeValueObject(value=datetime(year=2026, month=5, day=20, hour=9, tzinfo=UTC)).calculate_age(
             reference_datetime=datetime(year=2000, month=5, day=20, hour=8, minute=30, tzinfo=UTC),
         )
+
+
+@mark.unit_testing
+def test_datetime_value_object_operators() -> None:
+    lower = DatetimeValueObject(value=datetime(year=1999, month=12, day=31, tzinfo=UTC))
+    higher = DatetimeValueObject(value=datetime(year=2000, month=1, day=1, tzinfo=UTC))
+
+    assert lower < higher
+    assert lower <= higher
+    assert higher > lower
+    assert higher >= lower
+    assert not higher < lower
+    assert sorted([higher, lower]) == [lower, higher]

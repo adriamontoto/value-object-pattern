@@ -2,14 +2,22 @@
 StringUuidValueObject value object.
 """
 
+from sys import version_info
+
+if version_info >= (3, 12):
+    from typing import override  # pragma: no cover
+else:
+    from typing_extensions import override  # pragma: no cover
+
 from typing import NoReturn
 from uuid import UUID
 
 from value_object_pattern.decorators import process, validation
+from value_object_pattern.models._ordering import _OrderingOperators
 from value_object_pattern.usables import NotEmptyStringValueObject, TrimmedStringValueObject
 
 
-class StringUuidValueObject(NotEmptyStringValueObject, TrimmedStringValueObject):
+class StringUuidValueObject(NotEmptyStringValueObject, TrimmedStringValueObject, _OrderingOperators):
     """
     StringUuidValueObject value object ensures the provided value is a valid UUID (all versions).
 
@@ -64,3 +72,13 @@ class StringUuidValueObject(NotEmptyStringValueObject, TrimmedStringValueObject)
             ValueError: If the `value` is not a UUID.
         """
         raise ValueError(f'StringUuidValueObject value <<<{value}>>> is not a valid UUID.')
+
+    @override
+    def _get_comparison_value(self) -> tuple[UUID, str]:
+        """
+        Return the value that defines the order.
+
+        Returns:
+            tuple[UUID, str]: UUID, then the stored text to separate forms with and without hyphens.
+        """
+        return UUID(hex=self.value), self.value

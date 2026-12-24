@@ -132,6 +132,37 @@ assert MachineId(value='machine-1').value == 'machine-1'
 - Type checkers expect only `value`, `title`, and `parameter` in the constructor of a class with this marker. Additional constructor arguments work at runtime but are reported by the type checker.
 - A class with this marker cannot also inherit from a class with an unrelated metaclass, such as a `Protocol`.
 
+## Compare And Sort Value Objects
+
+Value objects with a natural order support `<`, `<=`, `>`, and `>=`, so `sorted()`, `min()`, and `max()` work without a `key`:
+
+| Value objects                                                                   | Order                                        |
+| ------------------------------------------------------------------------------- | -------------------------------------------- |
+| `IntegerValueObject`, `FloatValueObject`, `NumberValueObject`                   | Number                                       |
+| `DateValueObject`, `DatetimeValueObject`, `DurationValueObject`                 | Time                                         |
+| `UuidValueObject`, `StringUuidValueObject`, `UlidValueObject`                   | Identifier value                             |
+| `SemanticVersionValueObject`                                                    | Major, minor, and patch as numbers           |
+| `IpAddressValueObject`, `Ipv4AddressValueObject`, `Ipv6AddressValueObject`      | Address; IPv4 and IPv6 cannot be compared    |
+
+```python
+from value_object_pattern.usables import IntegerValueObject
+from value_object_pattern.usables.internet import SemanticVersionValueObject
+
+
+class Age(IntegerValueObject):
+    pass
+
+
+assert Age(value=2) < Age(value=10)
+assert max(Age(value=2), Age(value=10)).value == 10
+assert SemanticVersionValueObject(value='1.9.0') < SemanticVersionValueObject(value='1.10.0')
+```
+
+- Every subclass inherits the operators. Override `_get_comparison_value()` in the subclass to order by another value.
+- Objects are comparable when one is an instance of the class of the other. Comparing unrelated classes, or a primitive, raises `TypeError`.
+- Comparing datetimes with and without a timezone raises `TypeError`, as in Python. `UtcDatetimeValueObject` avoids the problem.
+- General text, codes, booleans, and enums have no operators. Implement `__lt__` in your own class when it has an order.
+
 ## Decorators
 
 | Decorator                                            | Import from                       | Purpose                                                 |

@@ -113,3 +113,16 @@ def test_date_value_object_calculate_age_start_date_after_reference_date() -> No
         DateValueObject(value=date(year=2026, month=5, day=20)).calculate_age(
             reference_date=date(year=2000, month=5, day=20),
         )
+
+
+@mark.unit_testing
+def test_date_value_object_operators() -> None:
+    lower = DateValueObject(value=date(year=1999, month=12, day=31))
+    higher = DateValueObject(value=date(year=2000, month=1, day=1))
+
+    assert lower < higher
+    assert lower <= higher
+    assert higher > lower
+    assert higher >= lower
+    assert not higher < lower
+    assert sorted([higher, lower]) == [lower, higher]

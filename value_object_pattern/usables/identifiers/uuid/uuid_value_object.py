@@ -7,9 +7,10 @@ from uuid import UUID
 
 from value_object_pattern.decorators import validation
 from value_object_pattern.models import ValueObject
+from value_object_pattern.models._ordering import _OrderingOperators
 
 
-class UuidValueObject(ValueObject[UUID]):
+class UuidValueObject(ValueObject[UUID], _OrderingOperators):
     """
     UuidValueObject value object ensures the provided value is a valid UUID (all versions).
 

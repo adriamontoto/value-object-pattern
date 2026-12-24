@@ -6,10 +6,11 @@ from re import Pattern, compile as re_compile
 from typing import NoReturn
 
 from value_object_pattern.decorators import process, validation
+from value_object_pattern.models._ordering import _OrderingOperators
 from value_object_pattern.usables import NotEmptyStringValueObject, TrimmedStringValueObject
 
 
-class UlidValueObject(NotEmptyStringValueObject, TrimmedStringValueObject):
+class UlidValueObject(NotEmptyStringValueObject, TrimmedStringValueObject, _OrderingOperators):
     """
     Validate and normalize a canonical Universally Unique Lexicographically Sortable Identifier.
 
