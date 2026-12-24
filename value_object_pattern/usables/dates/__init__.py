@@ -1,5 +1,5 @@
 from .date import DateValueObject, StringDateValueObject
-from .datetime import DatetimeValueObject, StringDatetimeValueObject
+from .datetime import DatetimeValueObject, StringDatetimeValueObject, UtcDatetimeValueObject
 from .duration_value_object import DurationValueObject
 from .negative_duration_value_object import NegativeDurationValueObject
 from .negative_or_zero_duration_value_object import NegativeOrZeroDurationValueObject
@@ -22,4 +22,5 @@ __all__ = (
     'StringTimezoneValueObject',
     'TimeValueObject',
     'TimezoneValueObject',
+    'UtcDatetimeValueObject',
 )

@@ -68,6 +68,7 @@ Reusable date/time validators include:
 
 - `DateValueObject`
 - `DatetimeValueObject`
+- `UtcDatetimeValueObject`
 - `DurationValueObject`
 - `NegativeDurationValueObject`
 - `NegativeOrZeroDurationValueObject`

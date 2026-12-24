@@ -128,6 +128,7 @@ from value_object_pattern.usables.dates import (
     StringTimezoneValueObject,
     TimeValueObject,
     TimezoneValueObject,
+    UtcDatetimeValueObject,
 )
 ```
 
@@ -135,6 +136,7 @@ from value_object_pattern.usables.dates import (
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `DateValueObject`                   | Exact `datetime.date`; helpers: `is_today`, `is_later_than`, `is_in_range`, `calculate_age`.               |
 | `DatetimeValueObject`               | Exact `datetime.datetime`; helpers: `is_now`, `is_today`, `is_later_than`, `is_in_range`, `calculate_age`. |
+| `UtcDatetimeValueObject`            | Timezone-aware `datetime.datetime` stored in UTC; same helpers as `DatetimeValueObject`.                   |
 | `DurationValueObject`               | Exact signed `datetime.timedelta` values; factories and helpers support seconds, minutes, hours, and days. |
 | `NegativeDurationValueObject`       | Exact durations lower than zero.                                                                           |
 | `NegativeOrZeroDurationValueObject` | Exact durations lower than or equal to zero.                                                               |
@@ -154,6 +156,8 @@ ISO-only date parsing is a breaking change from earlier permissive releases: con
 ### Date, datetime, and duration helpers
 
 `DurationValueObject` and its four sign variants provide keyword-only factories: `from_seconds(seconds=...)`, `from_minutes(minutes=...)`, `from_hours(hours=...)`, and `from_days(days=...)`. Each takes an integer, accepts optional `title` and `parameter`, and runs the class validation, so `PositiveDurationValueObject.from_seconds(seconds=0)` raises `ValueError`. `to_seconds()`, `to_minutes()`, `to_hours()`, and `to_days()` return the duration as a `float`; for example, `DurationValueObject.from_hours(hours=36).to_days()` returns `1.5`.
+
+`UtcDatetimeValueObject` rejects a datetime without a UTC offset with `ValueError` and stores the same instant in UTC. Override `_raise_value_is_not_timezone_aware(value)` for a custom error. It inherits every `DatetimeValueObject` helper. Pass UTC references to `is_today()` and `calculate_age()`, because they compare calendar dates.
 
 `DateValueObject` and `StringDateValueObject` provide `is_today(reference_date=...)`, which returns whether the stored date equals `reference_date`, and `is_in_range(start_date=..., end_date=...)`, which returns whether the stored date lies between both dates, inclusive. `DatetimeValueObject` and `StringDatetimeValueObject` provide `is_now(reference_datetime=...)`, which returns whether the stored datetime equals `reference_datetime`, `is_today(reference_datetime=...)`, which compares only the calendar date, and `is_in_range(start_datetime=..., end_datetime=...)`, inclusive. `is_in_range` raises `ValueError` when the start is later than the end, and every helper raises `TypeError` for an argument of the wrong type.
 

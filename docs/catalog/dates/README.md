@@ -19,6 +19,7 @@ from value_object_pattern.usables.dates import (
     StringTimezoneValueObject,
     TimeValueObject,
     TimezoneValueObject,
+    UtcDatetimeValueObject,
 )
 ```
 
@@ -28,6 +29,7 @@ from value_object_pattern.usables.dates import (
 | ----------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `DateValueObject`                   | Accepts exact `datetime.date` values and exposes date comparison helpers.                                 |
 | `DatetimeValueObject`               | Accepts exact `datetime.datetime` values and exposes datetime comparison helpers.                         |
+| `UtcDatetimeValueObject`            | Requires a timezone-aware `datetime.datetime` and stores it in UTC.                                       |
 | `DurationValueObject`               | Accepts signed `datetime.timedelta` values; factories and helpers support seconds, minutes, hours, and days. |
 | `NegativeDurationValueObject`       | Accepts durations lower than zero.                                                                        |
 | `NegativeOrZeroDurationValueObject` | Accepts durations lower than or equal to zero.                                                            |
@@ -74,6 +76,20 @@ ISO-only parsing is a breaking input-format change for the next major release. H
 `DateValueObject` and `StringDateValueObject` provide `is_today(reference_date=...)`, which returns whether the stored date equals `reference_date`, and `is_in_range(start_date=..., end_date=...)`, which returns whether the stored date lies between both dates, inclusive. `DatetimeValueObject` and `StringDatetimeValueObject` provide `is_now(reference_datetime=...)`, which returns whether the stored datetime equals `reference_datetime`, `is_today(reference_datetime=...)`, which compares only the calendar date, and `is_in_range(start_datetime=..., end_datetime=...)`, inclusive. `is_in_range` raises `ValueError` when the start is later than the end, and every helper raises `TypeError` for an argument of the wrong type.
 
 `StringDatetimeValueObject.STRING_DATETIME_ISO_DATETIME_PATTERN` is the regular expression, as a string, that defines the accepted ISO datetime forms before `datetime.fromisoformat` parses them.
+
+`UtcDatetimeValueObject` rejects a datetime without a UTC offset with `ValueError` and stores the same instant in UTC. Override `_raise_value_is_not_timezone_aware(value)` for a custom error. It inherits every `DatetimeValueObject` helper. Pass UTC references to `is_today()` and `calculate_age()`, because they compare calendar dates.
+
+```python
+from datetime import datetime, timedelta, timezone
+
+from value_object_pattern.usables.dates import UtcDatetimeValueObject
+
+created_datetime = UtcDatetimeValueObject(
+    value=datetime(year=2000, month=5, day=20, hour=8, tzinfo=timezone(offset=timedelta(hours=2))),
+)
+
+assert created_datetime.value.isoformat() == '2000-05-20T06:00:00+00:00'
+```
 
 ## Example
 
