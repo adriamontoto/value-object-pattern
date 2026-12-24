@@ -6,11 +6,10 @@ from collections.abc import Collection
 from typing import Any, NoReturn
 
 from value_object_pattern.decorators import validation
+from value_object_pattern.models._composition_marker import _CompositionMarker
 
-from ._collection_marker import _CollectionMarker
 
-
-class UniqueItemsValueObject(_CollectionMarker):
+class UniqueItemsValueObject(_CompositionMarker):
     """
     Reject duplicated items in the accompanying list, sequence, or tuple value object.
 

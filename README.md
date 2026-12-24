@@ -222,6 +222,8 @@ The practical rule is simple: use value objects for named domain constraints, an
 | `ValueObject[T]`            | Base class for immutable validated single-value wrappers.                                             |
 | `SecretValueObject`         | Composition marker that redacts any value object's display in either inheritance order.               |
 | `FallbackValueObject[F]`    | Composition marker that lets a value object choose its result for invalid values.                     |
+| `LengthValueObject`         | Marker with public minimum and maximum lengths for text and collections.                              |
+| `RangeValueObject`          | Marker with public minimum and maximum values for numbers and dates.                                  |
 | `EnumerationValueObject[E]` | Stores enum members while accepting enum members or raw enum values.                                  |
 | `UnionValueObject[T]`       | Accepts and converts values that match a union annotation; supports subclass and inline construction. |
 | `BaseModel`                 | Adds representation, equality, copying, and primitive conversion for aggregate-like models.           |

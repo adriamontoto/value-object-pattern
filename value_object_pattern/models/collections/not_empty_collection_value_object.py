@@ -6,11 +6,10 @@ from collections.abc import Collection
 from typing import Any, NoReturn
 
 from value_object_pattern.decorators import validation
+from value_object_pattern.models._composition_marker import _CompositionMarker
 
-from ._collection_marker import _CollectionMarker
 
-
-class NotEmptyCollectionValueObject(_CollectionMarker):
+class NotEmptyCollectionValueObject(_CompositionMarker):
     """
     Require any accompanying collection value object to contain at least one item.
 

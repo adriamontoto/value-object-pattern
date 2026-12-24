@@ -17,6 +17,8 @@ For deeper category references, use:
 | `ValueObject[T]`            | Immutable validated wrapper for one value.                                                         |
 | `SecretValueObject`         | Order-independent display-redaction marker composed with any value-object type.                    |
 | `FallbackValueObject[F]`    | Composition marker that lets a value object choose its result for invalid values.                  |
+| `LengthValueObject`         | Marker with public minimum and maximum lengths for text and collections.                           |
+| `RangeValueObject`          | Marker with public minimum and maximum values for numbers and dates.                               |
 | `EnumerationValueObject[E]` | Enum-backed value object accepting enum members or raw enum values.                                |
 | `UnionValueObject[T]`       | Value object constrained by a union annotation; supports named subclasses and inline construction. |
 | `BaseModel`                 | Aggregate-like model with primitive conversion and public-state representation.                    |

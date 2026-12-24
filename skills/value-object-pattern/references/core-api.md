@@ -9,6 +9,8 @@ from value_object_pattern import (
     BaseModel,
     EnumerationValueObject,
     FallbackValueObject,
+    LengthValueObject,
+    RangeValueObject,
     SecretValueObject,
     UnionValueObject,
     ValueObject,
@@ -136,6 +138,49 @@ assert SemanticVersionValueObject(value='1.9.0') < SemanticVersionValueObject(va
 - Objects are comparable when one is an instance of the class of the other. Comparing unrelated classes, or a primitive, raises `TypeError`.
 - Comparing datetimes with and without a timezone raises `TypeError`, as in Python. `UtcDatetimeValueObject` avoids the problem.
 - General text, codes, booleans, and enums have no operators. Implement `__lt__` in your own class when it has an order.
+
+## Limit Length And Range
+
+Compose `LengthValueObject` with a string, bytes, or collection value object, and `RangeValueObject` with a number, date, datetime, or duration value object:
+
+```python
+from value_object_pattern import LengthValueObject, RangeValueObject
+from value_object_pattern.models.collections import ListValueObject
+from value_object_pattern.usables import IntegerValueObject, StringValueObject
+
+
+class PlanName(StringValueObject, LengthValueObject):
+    MIN_LENGTH = 3
+    MAX_LENGTH = 32
+
+
+class Tags(ListValueObject[str], LengthValueObject):
+    MAX_LENGTH = 10
+
+
+class Percentage(IntegerValueObject, RangeValueObject):
+    MIN_VALUE = 0
+    MAX_VALUE = 100
+
+
+assert PlanName(value='basic').value == 'basic'
+assert Tags(value=['python']).add(item='typing').value == ['python', 'typing']
+assert Percentage(value=100).value == 100
+```
+
+| Marker              | Limits                     | Error hooks                                                       |
+| ------------------- | -------------------------- | ----------------------------------------------------------------- |
+| `LengthValueObject` | `MIN_LENGTH`, `MAX_LENGTH` | `_raise_value_is_too_short(value)`, `_raise_value_is_too_long(value)` |
+| `RangeValueObject`  | `MIN_VALUE`, `MAX_VALUE`   | `_raise_value_is_too_low(value)`, `_raise_value_is_too_high(value)`   |
+
+- The limits are inclusive. `None`, the default, means no limit.
+- The limits are public class attributes, so a schema can reuse them, for example `Field(min_length=PlanName.MIN_LENGTH, max_length=PlanName.MAX_LENGTH)` or `Field(ge=Percentage.MIN_VALUE, le=Percentage.MAX_VALUE)`.
+- Type checkers infer the type of a limit from its value, so `PlanName.MIN_LENGTH` is an `int`.
+- Without an override, the hooks raise `ValueError`. Both markers work in either inheritance order, and their rules run after the type checks and before `@process` hooks.
+- In a collection, the length is the number of items, and the rule also applies to update helpers.
+- When several markers are combined, their rules run in the order of the bases.
+- Defining a class with a minimum greater than the maximum raises `ValueError`. A length limit must be a non-negative integer.
+- `RangeValueObject` rejects NaN when a limit is set.
 
 ## Class-Level Properties
 

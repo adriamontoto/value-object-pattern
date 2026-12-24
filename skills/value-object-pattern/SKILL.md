@@ -79,6 +79,7 @@ class TenantName(NotEmptyStringValueObject, TrimmedStringValueObject):
 - Tests assert `.value`, normalization, expected failures, and boundary conversion.
 - `BaseModel.from_primitives()` is backed by constructor annotations.
 - `UniqueItemsValueObject` and `NotEmptyCollectionValueObject`, from `value_object_pattern.models.collections`, are markers that reject duplicated items or empty collections. Override `_raise_item_is_duplicated()` or `_raise_value_is_empty()` for custom errors.
+- `LengthValueObject` (`MIN_LENGTH`, `MAX_LENGTH`) and `RangeValueObject` (`MIN_VALUE`, `MAX_VALUE`) are markers with public, inclusive limits that schemas can reuse. Override `_raise_value_is_too_short()`, `_raise_value_is_too_long()`, `_raise_value_is_too_low()`, or `_raise_value_is_too_high()` for custom errors.
 - `FallbackValueObject[F]` is a composition-only marker that works in either inheritance order. Override `_on_invalid_value()` to choose what the constructor returns for an invalid value; without an override it raises. `F` is what it can return besides an instance of the class, such as `FallbackValueObject[None]`, or `Never`.
 - `SecretValueObject` is a non-generic, composition-only display marker that works with every value-object type in either inheritance order. It is not encryption or secure storage; primitive conversion still exposes the raw stored value.
 - Public API imports are stable for the consuming project; if in doubt, use documented package paths.

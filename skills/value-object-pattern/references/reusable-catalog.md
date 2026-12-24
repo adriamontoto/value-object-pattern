@@ -9,6 +9,8 @@ from value_object_pattern import (
     BaseModel,
     EnumerationValueObject,
     FallbackValueObject,
+    LengthValueObject,
+    RangeValueObject,
     SecretValueObject,
     UnionValueObject,
     ValueObject,
