@@ -296,7 +296,7 @@ The package includes reusable validators for common shapes:
 | Category        | Examples                                                                                               |
 | --------------- | ------------------------------------------------------------------------------------------------------ |
 | Primitives      | strings, bytes, booleans, integers, floats, finite numbers, `None` / not-`None`                        |
-| String formats  | non-empty, trimmed, alpha, alphanumeric, lower/upper case, snake case, kebab case                      |
+| String formats  | non-empty, trimmed, alpha, alphanumeric, lower/upper case, snake case, kebab case, regular expressions |
 | Encoded strings | hexadecimal/Base16, Base32, Base36, ambiguity-free Base56, Bitcoin Base58, standard Base64             |
 | Dates and time  | dates, datetimes, times, durations, their string forms, and timezones                                  |
 | Identifiers     | UUIDs, ULIDs, BCP 47 language tags, world codes, Spanish identifiers, and vehicle plates               |

@@ -86,6 +86,33 @@ Strings:
 | `KebabCaseStringValueObject`                               | `kebab-case` strings.                                            |
 | `CamelCaseStringValueObject`                               | `camelCase` strings.                                             |
 | `PascalCaseStringValueObject`                              | `PascalCase` strings.                                            |
+| `StringRegexValueObject`                                   | Valid regular expressions, with matching helpers.                |
+
+`StringRegexValueObject` accepts any non-empty expression that `re.compile` accepts and keeps the original string, including surrounding whitespace. Write flags inside the expression, such as `(?i)abc`. The instance compiles the expression once and reuses it. Every method takes keyword-only arguments and raises `TypeError` for an argument that is not a string.
+
+| Member                                | Result                                                                                        |
+| ------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `matches(text=...)`                   | Whether the whole text matches.                                                               |
+| `is_found_in(text=...)`               | Whether the expression matches anywhere in the text.                                          |
+| `find_first(text=...)`                | First matched text, or `None`.                                                                |
+| `find_all(text=...)`                  | Tuple with every complete matched text, also when the expression has groups.                  |
+| `extract(text=...)`                   | Dictionary with the named groups of the first match, or `None` without a match.               |
+| `replace(text=..., replacement=...)`  | Text with every match replaced; the template supports `\1` and `\g<name>`.                    |
+| `split(text=...)`                     | Tuple with the text split at each match, including captured groups.                           |
+| `pattern`                             | Compiled `re.Pattern[str]`, for operations without a dedicated method.                        |
+
+```python
+from value_object_pattern.usables import StringRegexValueObject
+
+regex = StringRegexValueObject(value=r'(?P<name>[a-z]+)-(?P<number>[0-9]+)')
+
+assert regex.matches(text='order-42')
+assert regex.find_all(text='order-42, item-7') == ('order-42', 'item-7')
+assert regex.extract(text='order-42') == {'name': 'order', 'number': '42'}
+assert regex.replace(text='order-42', replacement=r'\g<number>') == '42'
+```
+
+An invalid replacement template raises `ValueError`. Override `_raise_value_is_not_regex(value)`, `_raise_argument_is_not_string(argument, parameter)`, or `_raise_replacement_is_not_valid(replacement)` for custom errors. A valid expression can still take very long on some texts, so this class does not make expressions from untrusted sources safe to run.
 
 Numbers, booleans, bytes, and none:
 

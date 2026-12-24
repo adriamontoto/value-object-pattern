@@ -15,6 +15,7 @@ from .pascal_case_string_value_object import PascalCaseStringValueObject
 from .printable_string_value_object import PrintableStringValueObject
 from .screaming_snake_case_string_value_object import ScreamingSnakeCaseStringValueObject
 from .snake_case_string_value_object import SnakeCaseStringValueObject
+from .string_regex_value_object import StringRegexValueObject
 from .string_value_object import StringValueObject
 from .trimmed_string_value_object import TrimmedStringValueObject
 from .uppercase_string_value_object import UppercaseStringValueObject
@@ -38,6 +39,7 @@ __all__ = (
     'PrintableStringValueObject',
     'ScreamingSnakeCaseStringValueObject',
     'SnakeCaseStringValueObject',
+    'StringRegexValueObject',
     'StringValueObject',
     'TrimmedStringValueObject',
     'UppercaseStringValueObject',

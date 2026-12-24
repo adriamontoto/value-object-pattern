@@ -38,6 +38,7 @@ For deeper category references, use:
 | --------------- | -------------------------------------------------------------------------------------------------------------- |
 | Strings         | `StringValueObject`, `NotEmptyStringValueObject`, `TrimmedStringValueObject`                                   |
 | String formats  | lower/upper case, snake case, kebab case, camel case, pascal case, alpha, alphanumeric, digit                  |
+| Regular expressions | `StringRegexValueObject`, with matching, extraction, replacement, and split methods                       |
 | Encoded strings | hexadecimal/Base16, canonical Base32, uppercase Base36, ambiguity-free Base56, Bitcoin Base58, standard Base64 |
 | Integers        | integer, positive, positive-or-zero, negative, negative-or-zero, even, odd                                     |
 | Floats          | float, positive, positive-or-zero, negative, negative-or-zero                                                  |
