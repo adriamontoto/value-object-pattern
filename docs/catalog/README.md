@@ -27,6 +27,7 @@ For deeper category references, use:
 | `MappingValueObject[K, V]`  | Typed mapping snapshot exposed through a read-only mapping.                                        |
 | `SetValueObject[T]`         | Typed defensive set wrapper with persistent updates and set algebra.                               |
 | `FrozenSetValueObject[T]`   | Typed immutable frozen-set wrapper with persistent updates and set algebra.                        |
+| `UniqueItemsValueObject`    | Collection marker that rejects duplicated items.                                                   |
 
 ## Primitive Value Objects
 

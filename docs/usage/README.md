@@ -269,6 +269,46 @@ assert numbers.index(2) == 1
 assert not numbers.is_empty()
 ```
 
+### Require Unique Items
+
+Compose this marker with a collection value object to add a rule. It works in either inheritance order:
+
+| Marker                          | Rule                                 | Error hook                                 |
+| ------------------------------- | ------------------------------------ | ------------------------------------------ |
+| `UniqueItemsValueObject`        | Rejects duplicated items.            | `_raise_item_is_duplicated(value=, item=)` |
+
+```python
+from typing import Any, NoReturn
+
+from value_object_pattern.models.collections import ListValueObject, UniqueItemsValueObject
+
+
+class DuplicatedTagError(ValueError):
+    pass
+
+
+class Tags(ListValueObject[str], UniqueItemsValueObject):
+    def _raise_item_is_duplicated(self, *, value: Any, item: Any) -> NoReturn:
+        raise DuplicatedTagError(f'The tag {item} is repeated.')
+
+
+tags = Tags(value=['python']).add(item='typing')
+
+assert tags.value == ['python', 'typing']
+
+try:
+    tags.add(item='python')
+except DuplicatedTagError as error:
+    assert str(error) == 'The tag python is repeated.'
+```
+
+- Without an override, the hook raises `ValueError`.
+- The rule also applies to the result of update helpers.
+- Items are compared after conversion, with `==`. As in Python, `1`, `1.0`, and `True` are equal.
+- Override `_get_unique_key(item=)` to compare only a part of each item, such as `return item.name`, or several parts, such as `return item.name, item.version`.
+- Use `UniqueItemsValueObject` with list, sequence, and tuple wrappers. Sets and mapping keys are already unique, and mapping values are not compared.
+- The rule checks the items before the `@process` hooks of the collection run.
+
 ### Customize Collection Exceptions
 
 Every error raised under a collection value object's control is routed through a protected `_raise_*` hook. Override the relevant hook in a named subclass to replace the exception type or message while keeping validation and collection operations unchanged.

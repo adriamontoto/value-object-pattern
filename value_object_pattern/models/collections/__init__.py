@@ -5,6 +5,7 @@ from .mapping_value_object import MappingValueObject
 from .sequence_value_object import SequenceValueObject
 from .set_value_object import SetValueObject
 from .tuple_value_object import TupleValueObject
+from .unique_items_value_object import UniqueItemsValueObject
 
 __all__ = (
     'DictValueObject',
@@ -14,4 +15,5 @@ __all__ = (
     'SequenceValueObject',
     'SetValueObject',
     'TupleValueObject',
+    'UniqueItemsValueObject',
 )

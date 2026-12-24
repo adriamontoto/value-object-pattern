@@ -532,6 +532,31 @@ class ValueObject(ABC, Generic[T]):  # noqa: UP046
 
         return result
 
+    def _move_markers_after_composed_bases(self, *, classes: list[builtins_type]) -> list[builtins_type]:
+        """
+        Place collection markers just before the value object that composes them.
+
+        Marker hooks then run after the hooks of the other bases, whatever the inheritance order, and before the hooks
+        of the composing class.
+
+        Args:
+            classes (list[type]): Classes sorted by post-order DFS MRO.
+
+        Returns:
+            list[type]: Classes in hook execution order.
+        """
+        markers = [
+            cls
+            for cls in classes
+            if getattr(cls, '_runs_after_composed_bases', False) and not issubclass(cls, ValueObject)
+        ]
+        ordered = [cls for cls in classes if cls not in markers]
+        for marker in markers:
+            composer = next(cls for cls in ordered if issubclass(cls, marker) and issubclass(cls, ValueObject))
+            ordered.insert(ordered.index(composer), marker)
+
+        return ordered
+
     def _get_cached_decorated_methods(self, attribute_name: str) -> tuple[Callable[..., Any], ...]:
         """
         Return decorated methods for the concrete value-object class, caching them when enabled.
@@ -597,7 +622,9 @@ class ValueObject(ABC, Generic[T]):  # noqa: UP046
 
             return int(class_index), 1, 0, method_name
 
-        classes = self._post_order_dfs_mro(cls=instance.__class__, cut_off=ValueObject)
+        classes = self._move_markers_after_composed_bases(
+            classes=self._post_order_dfs_mro(cls=instance.__class__, cut_off=ValueObject),
+        )
         classes_names = {cls.__name__: index for index, cls in enumerate(iterable=classes)}
 
         classes_methods: list[tuple[str, str, Callable[..., Any]]] = []

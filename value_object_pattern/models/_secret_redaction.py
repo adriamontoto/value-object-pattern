@@ -71,6 +71,7 @@ def redact_error(
     values = list(_iterate_values(value=value))
     visible_names |= {type(item).__name__ for item in values}
     fragments = {fragment for item in values for fragment in _iterate_fragments(value=item) if fragment}
+    fragments.discard(SecretValueObject._MASK)  # Secret value objects already display the mask
     _redact_arguments(error=error, fragments=fragments, visible_names=visible_names, subject=subject)
 
     visited = {id(error)}
@@ -153,7 +154,7 @@ def _contains_fragment(*, text: str, fragments: set[str]) -> bool:
 
 def _iterate_values(*, value: Any) -> Iterator[Any]:
     """
-    Yield a value and every item it contains.
+    Yield a value and every item it contains, including the raw value of secret value objects.
 
     Args:
         value: Raw secret value.
@@ -162,6 +163,9 @@ def _iterate_values(*, value: Any) -> Iterator[Any]:
         Any: The value, or an item of a collection.
     """
     yield value
+
+    if isinstance(value, SecretValueObject):
+        yield from _iterate_values(value=getattr(value, 'value', None))
 
     if isinstance(value, Mapping):
         for key, item in value.items():
