@@ -28,6 +28,7 @@ For deeper category references, use:
 | `SetValueObject[T]`         | Typed defensive set wrapper with persistent updates and set algebra.                               |
 | `FrozenSetValueObject[T]`   | Typed immutable frozen-set wrapper with persistent updates and set algebra.                        |
 | `UniqueItemsValueObject`    | Collection marker that rejects duplicated items.                                                   |
+| `NotEmptyCollectionValueObject` | Collection marker that requires at least one item.                                                 |
 
 ## Primitive Value Objects
 

@@ -47,6 +47,7 @@ from value_object_pattern.models.collections import (
     FrozenSetValueObject,
     ListValueObject,
     MappingValueObject,
+    NotEmptyCollectionValueObject,
     SequenceValueObject,
     SetValueObject,
     TupleValueObject,

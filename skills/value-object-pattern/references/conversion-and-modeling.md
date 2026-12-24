@@ -177,25 +177,30 @@ assert mapping.to_primitives() == {'sku-1': 10}
 assert tags.value == {'python', 'typing'}
 ```
 
-### Require unique items
+### Require unique or at least one item
 
-Compose this marker with a collection value object to add a rule. It works in either inheritance order:
+Compose these markers with a collection value object to add a rule. They work in either inheritance order and can be combined:
 
 | Marker                          | Rule                                 | Error hook                                 |
 | ------------------------------- | ------------------------------------ | ------------------------------------------ |
 | `UniqueItemsValueObject`        | Rejects duplicated items.            | `_raise_item_is_duplicated(value=, item=)` |
+| `NotEmptyCollectionValueObject` | Requires at least one item.          | `_raise_value_is_empty(value=)`            |
 
 ```python
 from typing import Any, NoReturn
 
-from value_object_pattern.models.collections import ListValueObject, UniqueItemsValueObject
+from value_object_pattern.models.collections import (
+    ListValueObject,
+    NotEmptyCollectionValueObject,
+    UniqueItemsValueObject,
+)
 
 
 class DuplicatedTagError(ValueError):
     pass
 
 
-class Tags(ListValueObject[str], UniqueItemsValueObject):
+class Tags(ListValueObject[str], UniqueItemsValueObject, NotEmptyCollectionValueObject):
     def _raise_item_is_duplicated(self, *, value: Any, item: Any) -> NoReturn:
         raise DuplicatedTagError(f'The tag {item} is repeated.')
 
@@ -210,12 +215,12 @@ except DuplicatedTagError as error:
     assert str(error) == 'The tag python is repeated.'
 ```
 
-- Without an override, the hook raises `ValueError`.
-- The rule also applies to the result of update helpers.
+- Without an override, both hooks raise `ValueError`.
+- The rules also apply to the result of update helpers. For example, deleting the last item of a `NotEmptyCollectionValueObject` raises.
 - Items are compared after conversion, with `==`. As in Python, `1`, `1.0`, and `True` are equal.
 - Override `_get_unique_key(item=)` to compare only a part of each item, such as `return item.name`, or several parts, such as `return item.name, item.version`.
 - Use `UniqueItemsValueObject` with list, sequence, and tuple wrappers. Sets and mapping keys are already unique, and mapping values are not compared.
-- The rule checks the items before the `@process` hooks of the collection run.
+- The rules check the items before the `@process` hooks of the collection run.
 
 ### Custom collection exceptions
 

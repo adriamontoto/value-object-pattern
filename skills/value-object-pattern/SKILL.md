@@ -78,7 +78,7 @@ class TenantName(NotEmptyStringValueObject, TrimmedStringValueObject):
 - Hook order is explicit when order matters.
 - Tests assert `.value`, normalization, expected failures, and boundary conversion.
 - `BaseModel.from_primitives()` is backed by constructor annotations.
-- `UniqueItemsValueObject`, from `value_object_pattern.models.collections`, is a marker that rejects duplicated items. Override `_raise_item_is_duplicated()` for custom errors.
+- `UniqueItemsValueObject` and `NotEmptyCollectionValueObject`, from `value_object_pattern.models.collections`, are markers that reject duplicated items or empty collections. Override `_raise_item_is_duplicated()` or `_raise_value_is_empty()` for custom errors.
 - `FallbackValueObject[F]` is a composition-only marker that works in either inheritance order. Override `_on_invalid_value()` to choose what the constructor returns for an invalid value; without an override it raises. `F` is what it can return besides an instance of the class, such as `FallbackValueObject[None]`, or `Never`.
 - `SecretValueObject` is a non-generic, composition-only display marker that works with every value-object type in either inheritance order. It is not encryption or secure storage; primitive conversion still exposes the raw stored value.
 - Public API imports are stable for the consuming project; if in doubt, use documented package paths.

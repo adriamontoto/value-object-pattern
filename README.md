@@ -232,6 +232,7 @@ The practical rule is simple: use value objects for named domain constraints, an
 | `SetValueObject[T]`         | Defensive typed set wrapper with immutable updates and set algebra.                                   |
 | `FrozenSetValueObject[T]`   | Typed frozen-set wrapper with immutable updates and set algebra.                                      |
 | `UniqueItemsValueObject`    | Collection marker that rejects duplicated items.                                                      |
+| `NotEmptyCollectionValueObject` | Collection marker that requires at least one item.                                                    |
 
 See [`docs/usage/README.md`](docs/usage/README.md) for examples of each model.
 
