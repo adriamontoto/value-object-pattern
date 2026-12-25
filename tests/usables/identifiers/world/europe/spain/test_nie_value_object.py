@@ -1,5 +1,6 @@
-from typing import Any
+from re import escape
 
+from object_mother_pattern.mothers.identifiers.countries.spain import NieMother
 from pytest import mark, raises as assert_raises
 
 from value_object_pattern.usables.identifiers.world.europe.spain import NieValueObject
@@ -17,11 +18,13 @@ def test_nie_value_object_happy_path() -> None:
 
 @mark.unit_testing
 def test_nie_value_object_invalid_value() -> None:
+    value = NieMother.invalid_value()
+
     with assert_raises(
         expected_exception=ValueError,
-        match=r'NieValueObject value <<<not-a-nie>>> is not a valid Spanish NIE.',
+        match=escape(f'NieValueObject value <<<{value}>>> is not a valid Spanish NIE.'),
     ):
-        NieValueObject(value='not-a-nie')
+        NieValueObject(value=value)
 
 
 @mark.unit_testing
@@ -35,10 +38,17 @@ def test_nie_value_object_invalid_control_letter() -> None:
 
 @mark.unit_testing
 def test_nie_value_object_invalid_processed_value() -> None:
-    nie_value: Any = NieValueObject(value='x-1234567-l')
+    nie_value = NieValueObject(value='x-1234567-l')
 
     with assert_raises(
         expected_exception=ValueError,
         match=r'NieValueObject value <<<X1234567L>>> is not a valid Spanish NIE.',
     ):
         nie_value._ensure_value_follows_validation_regex(value='X1234567L', processed_value='INVALID')
+
+
+@mark.unit_testing
+def test_nie_value_object_accepts_generated_value() -> None:
+    generated_value = NieMother.create()
+
+    assert NieValueObject(value=generated_value).value == generated_value.upper()

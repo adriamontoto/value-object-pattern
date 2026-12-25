@@ -6,10 +6,20 @@ from value_object_pattern.usables import KebabCaseStringValueObject
 
 @mark.unit_testing
 def test_kebab_case_string_value_object_happy_path() -> None:
-    string_value = KebabCaseStringValueObject(value='hello-world-123')
+    raw_value = StringMother.kebab_case()
+
+    string_value = KebabCaseStringValueObject(value=raw_value)
+
+    assert string_value.value == raw_value
+
+
+@mark.unit_testing
+def test_kebab_case_string_value_object_value_is_string() -> None:
+    raw_value = StringMother.kebab_case()
+
+    string_value = KebabCaseStringValueObject(value=raw_value)
 
     assert type(string_value.value) is str
-    assert string_value.value == 'hello-world-123'
 
 
 @mark.unit_testing

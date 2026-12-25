@@ -6,10 +6,20 @@ from value_object_pattern.usables import ScreamingSnakeCaseStringValueObject
 
 @mark.unit_testing
 def test_screaming_snake_case_string_value_object_happy_path() -> None:
-    string_value = ScreamingSnakeCaseStringValueObject(value='HELLO_WORLD_123')
+    raw_value = StringMother.screaming_snake_case()
+
+    string_value = ScreamingSnakeCaseStringValueObject(value=raw_value)
+
+    assert string_value.value == raw_value
+
+
+@mark.unit_testing
+def test_screaming_snake_case_string_value_object_value_is_string() -> None:
+    raw_value = StringMother.screaming_snake_case()
+
+    string_value = ScreamingSnakeCaseStringValueObject(value=raw_value)
 
     assert type(string_value.value) is str
-    assert string_value.value == 'HELLO_WORLD_123'
 
 
 @mark.unit_testing

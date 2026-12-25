@@ -1,3 +1,6 @@
+from re import escape
+
+from object_mother_pattern.mothers.internet import MacAddressMother
 from pytest import mark, raises as assert_raises
 
 from value_object_pattern.usables.internet import MacAddressValueObject
@@ -47,11 +50,13 @@ def test_mac_address_value_object_classmethods() -> None:
 
 @mark.unit_testing
 def test_mac_address_value_object_invalid_value() -> None:
+    value = MacAddressMother.invalid_value()
+
     with assert_raises(
         expected_exception=ValueError,
-        match=r'MacAddressValueObject value <<<invalid>>> is not a valid MAC address.',
+        match=escape(f'MacAddressValueObject value <<<{value}>>> is not a valid MAC address.'),
     ):
-        MacAddressValueObject(value='invalid')
+        MacAddressValueObject(value=value)
 
 
 @mark.unit_testing
@@ -59,3 +64,10 @@ def test_mac_address_value_object_formatting_returns_none_for_unknown_mac_addres
     mac_address = MacAddressValueObject(value='d5:b9:eb:4d:c2:cc')
 
     assert mac_address._ensure_value_is_formatted(value='invalid') is None
+
+
+@mark.unit_testing
+def test_mac_address_value_object_accepts_generated_value() -> None:
+    generated_value = MacAddressMother.raw_format()
+
+    assert MacAddressValueObject(value=generated_value).value == generated_value.upper()

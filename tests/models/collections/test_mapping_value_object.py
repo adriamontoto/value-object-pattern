@@ -287,7 +287,7 @@ def test_mapping_value_object_inline_from_primitives_delegates_through_alias() -
 
 @mark.unit_testing
 def test_mapping_value_object_from_primitives_rejects_invalid_outer_value() -> None:
-    invalid: Any = [('a', 1)]
+    invalid = [('a', 1)]
 
     with assert_raises(
         expected_exception=TypeError,

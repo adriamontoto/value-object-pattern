@@ -1,5 +1,6 @@
-from typing import Any
+from re import escape
 
+from object_mother_pattern.mothers.identifiers.countries.spain import NussMother
 from pytest import mark, raises as assert_raises
 
 from value_object_pattern.usables.identifiers.world.europe.spain import NussValueObject
@@ -30,11 +31,13 @@ def test_nuss_value_object_eight_digit_sequential_happy_path() -> None:
 
 @mark.unit_testing
 def test_nuss_value_object_invalid_value() -> None:
+    value = NussMother.invalid_value()
+
     with assert_raises(
         expected_exception=ValueError,
-        match=r'NussValueObject value <<<not-a-nuss>>> is not a valid Spanish Social Security Number.',
+        match=escape(f'NussValueObject value <<<{value}>>> is not a valid Spanish Social Security Number.'),
     ):
-        NussValueObject(value='not-a-nuss')
+        NussValueObject(value=value)
 
 
 @mark.unit_testing
@@ -57,10 +60,17 @@ def test_nuss_value_object_invalid_control_value() -> None:
 
 @mark.unit_testing
 def test_nuss_value_object_invalid_processed_value() -> None:
-    nuss_value: Any = NussValueObject(value=_nuss_value(province='28', sequential='1234567'))
+    nuss_value = NussValueObject(value=_nuss_value(province='28', sequential='1234567'))
 
     with assert_raises(
         expected_exception=ValueError,
         match=r'NussValueObject value <<<.*>>> is not a valid Spanish Social Security Number.',
     ):
         nuss_value._ensure_value_follows_validation_regex(value=nuss_value.value, processed_value='INVALID')
+
+
+@mark.unit_testing
+def test_nuss_value_object_accepts_generated_value() -> None:
+    generated_value = NussMother.create()
+
+    assert NussValueObject(value=generated_value).value == generated_value

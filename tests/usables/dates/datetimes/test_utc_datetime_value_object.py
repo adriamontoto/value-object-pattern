@@ -8,6 +8,7 @@ else:
 from datetime import UTC, date, datetime, timedelta, timezone, tzinfo
 from typing import Any, NoReturn
 
+from object_mother_pattern import DatetimeMother
 from pytest import mark, raises as assert_raises
 
 from value_object_pattern import BaseModel
@@ -40,7 +41,7 @@ class CreatedDatetime(UtcDatetimeValueObject):
 
 @mark.unit_testing
 def test_utc_datetime_value_object_keeps_utc_datetime() -> None:
-    raw_datetime = datetime(year=2000, month=5, day=20, hour=8, minute=30, tzinfo=UTC)
+    raw_datetime = DatetimeMother.create()
 
     datetime_value = UtcDatetimeValueObject(value=raw_datetime)
 

@@ -1,4 +1,5 @@
 from object_mother_pattern import StringMother
+from object_mother_pattern.mothers.internet import UserAgentMother
 from pytest import mark, raises as assert_raises
 
 from value_object_pattern.usables.internet import UserAgentValueObject
@@ -6,10 +7,12 @@ from value_object_pattern.usables.internet import UserAgentValueObject
 
 @mark.unit_testing
 def test_user_agent_value_object_happy_path() -> None:
-    string_value = UserAgentValueObject(value='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15')
+    user_agent = UserAgentMother.create()
+
+    string_value = UserAgentValueObject(value=user_agent)
 
     assert type(string_value.value) is str
-    assert string_value.value == 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15'
+    assert string_value.value == user_agent
 
 
 @mark.unit_testing

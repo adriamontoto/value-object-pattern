@@ -1,5 +1,6 @@
-from typing import Any
+from re import escape
 
+from object_mother_pattern.mothers.money import MastercardCreditCardMother, VisaCreditCardMother
 from pytest import mark, raises as assert_raises
 
 from value_object_pattern.usables.money.credit_cards import (
@@ -22,11 +23,15 @@ def test_mastercard_credit_card_value_object_happy_path() -> None:
 
 @mark.unit_testing
 def test_mastercard_credit_card_value_object_invalid_value() -> None:
+    value = VisaCreditCardMother.create()
+
     with assert_raises(
         expected_exception=ValueError,
-        match=r'MastercardCreditCardValueObject value <<<4111111111111111>>> is not a valid Mastercard credit card number.',  # noqa: E501
+        match=escape(
+            f'MastercardCreditCardValueObject value <<<{value}>>> is not a valid Mastercard credit card number.'
+        ),
     ):
-        MastercardCreditCardValueObject(value='4111111111111111')
+        MastercardCreditCardValueObject(value=value)
 
 
 @mark.unit_testing
@@ -40,10 +45,17 @@ def test_mastercard_credit_card_value_object_invalid_luhn_checksum() -> None:
 
 @mark.unit_testing
 def test_mastercard_credit_card_value_object_invalid_processed_value() -> None:
-    card: Any = MastercardCreditCardValueObject(value='5555-5555-5555-4444')
+    card = MastercardCreditCardValueObject(value='5555-5555-5555-4444')
 
     with assert_raises(
         expected_exception=ValueError,
         match=r'MastercardCreditCardValueObject value <<<5555555555554444>>> is not a valid Mastercard credit card number.',  # noqa: E501
     ):
         card._ensure_value_follows_validation_regex(value='5555555555554444', processed_value='INVALID')
+
+
+@mark.unit_testing
+def test_mastercard_credit_card_value_object_accepts_generated_value() -> None:
+    generated_value = MastercardCreditCardMother.create()
+
+    assert MastercardCreditCardValueObject(value=generated_value).value == generated_value

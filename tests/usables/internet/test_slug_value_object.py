@@ -1,26 +1,37 @@
 from object_mother_pattern import StringMother
+from object_mother_pattern.mothers.internet import SlugMother
 from pytest import mark, raises as assert_raises
 
 from value_object_pattern.usables.internet import SlugValueObject
 
 
-# TODO: make it dynamic with object mother
 @mark.unit_testing
 def test_slug_value_object_happy_path() -> None:
-    identifier = SlugValueObject(value='abc-123-def')
+    raw_value = SlugMother.create()
+
+    identifier = SlugValueObject(value=raw_value)
+
+    assert identifier.value == raw_value
+
+
+@mark.unit_testing
+def test_slug_value_object_value_is_string() -> None:
+    raw_value = SlugMother.create()
+
+    identifier = SlugValueObject(value=raw_value)
 
     assert type(identifier.value) is str
-    assert identifier.value == 'abc-123-def'
 
 
-# TODO: make it dynamic with object mother
 @mark.unit_testing
 def test_slug_value_object_invalid_underscore_separator() -> None:
+    value = f'{StringMother.lowercase()}_{StringMother.lowercase()}'
+
     with assert_raises(
         expected_exception=ValueError,
         match=r'SlugValueObject value <<<.*>>> has invalid format. Only lowercase letters and digits separated by single hyphens are allowed.',  # noqa: E501
     ):
-        SlugValueObject(value='abc_123')
+        SlugValueObject(value=value)
 
 
 @mark.unit_testing

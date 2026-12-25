@@ -1,3 +1,4 @@
+from object_mother_pattern.mothers.internet import PortMother
 from pytest import mark, raises as assert_raises
 
 from value_object_pattern.usables.internet import PortValueObject
@@ -77,3 +78,10 @@ def test_port_value_object_above_upper_bound() -> None:
         match=r'PortValueObject value <<<65536>>> must be between 0 and 65535.',
     ):
         PortValueObject(value=65536)
+
+
+@mark.unit_testing
+def test_port_value_object_accepts_generated_value() -> None:
+    generated_value = PortMother.create()
+
+    assert PortValueObject(value=generated_value).value == generated_value

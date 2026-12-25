@@ -373,7 +373,7 @@ def test_semantic_version_value_object_value_is_immutable() -> None:
 
 @mark.unit_testing
 def test_semantic_version_value_object_components_are_read_only() -> None:
-    version: Any = SemanticVersionValueObject(value='1.2.3')
+    version = SemanticVersionValueObject(value='1.2.3')
 
     for attribute in ('major', 'minor', 'patch'):
         with assert_raises(

@@ -5,7 +5,7 @@ if version_info >= (3, 12):
 else:
     from typing_extensions import override  # pragma: no cover
 
-from typing import Any, NoReturn
+from typing import NoReturn
 
 from pytest import MonkeyPatch, mark, raises as assert_raises
 
@@ -202,7 +202,7 @@ def test_url_value_object_invalid_fragment() -> None:
 
 @mark.unit_testing
 def test_url_value_object_empty_url_validation() -> None:
-    url: Any = UrlValueObject(value='https://example.com')
+    url = UrlValueObject(value='https://example.com')
 
     with assert_raises(
         expected_exception=ValueError,
@@ -213,7 +213,7 @@ def test_url_value_object_empty_url_validation() -> None:
 
 @mark.unit_testing
 def test_url_value_object_invalid_query_parser(monkeypatch: MonkeyPatch) -> None:
-    url: Any = UrlValueObject(value='https://example.com')
+    url = UrlValueObject(value='https://example.com')
 
     monkeypatch.setattr(url_module, 'parse_qs', lambda qs: (_ for _ in ()).throw(ValueError))
 

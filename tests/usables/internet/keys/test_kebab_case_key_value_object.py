@@ -6,10 +6,20 @@ from value_object_pattern.usables.internet.keys import KebabCaseKeyValueObject
 
 @mark.unit_testing
 def test_kebab_case_key_value_object_happy_path() -> None:
-    key = KebabCaseKeyValueObject(value='organization.api-keys')
+    raw_value = f'{StringMother.kebab_case()}.{StringMother.kebab_case()}'
+
+    key = KebabCaseKeyValueObject(value=raw_value)
+
+    assert key.value == raw_value
+
+
+@mark.unit_testing
+def test_kebab_case_key_value_object_value_is_string() -> None:
+    raw_value = f'{StringMother.kebab_case()}.{StringMother.kebab_case()}'
+
+    key = KebabCaseKeyValueObject(value=raw_value)
 
     assert type(key.value) is str
-    assert key.value == 'organization.api-keys'
 
 
 @mark.unit_testing

@@ -1,6 +1,7 @@
 from datetime import UTC, date, datetime
 from typing import Any
 
+from object_mother_pattern import DatetimeMother
 from pytest import mark, raises as assert_raises
 
 from value_object_pattern.usables.dates import DatetimeValueObject
@@ -8,7 +9,7 @@ from value_object_pattern.usables.dates import DatetimeValueObject
 
 @mark.unit_testing
 def test_datetime_value_object_happy_path() -> None:
-    raw_datetime = datetime(year=2000, month=5, day=20, hour=8, minute=30, tzinfo=UTC)
+    raw_datetime = DatetimeMother.create()
 
     datetime_value = DatetimeValueObject(value=raw_datetime)
 
@@ -29,7 +30,7 @@ def test_datetime_value_object_invalid_type() -> None:
 
 @mark.unit_testing
 def test_datetime_value_object_is_now() -> None:
-    reference_datetime = datetime(year=2026, month=5, day=20, hour=9, tzinfo=UTC)
+    reference_datetime = DatetimeMother.create()
 
     assert DatetimeValueObject(value=reference_datetime).is_now(reference_datetime=reference_datetime)
 

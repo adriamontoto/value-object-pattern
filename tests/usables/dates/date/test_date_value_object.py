@@ -1,7 +1,7 @@
 from datetime import date
 from typing import Any
 
-from object_mother_pattern import StringMother
+from object_mother_pattern import DateMother, StringMother
 from pytest import mark, raises as assert_raises
 
 from value_object_pattern.usables.dates import DateValueObject
@@ -9,7 +9,7 @@ from value_object_pattern.usables.dates import DateValueObject
 
 @mark.unit_testing
 def test_date_value_object_happy_path() -> None:
-    raw_date = date(year=2000, month=5, day=20)
+    raw_date = DateMother.create()
 
     date_value = DateValueObject(value=raw_date)
 
@@ -30,7 +30,7 @@ def test_date_value_object_invalid_type() -> None:
 
 @mark.unit_testing
 def test_date_value_object_is_today() -> None:
-    reference_date = date(year=2026, month=5, day=20)
+    reference_date = DateMother.create()
 
     assert DateValueObject(value=reference_date).is_today(reference_date=reference_date)
 

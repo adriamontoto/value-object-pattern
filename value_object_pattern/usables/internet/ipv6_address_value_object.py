@@ -66,9 +66,8 @@ class Ipv6AddressValueObject(NotEmptyStringValueObject, TrimmedStringValueObject
         Raises:
             ValueError: If the value is not a valid IPv6 address.
         """
-        processed_value = self._ensure_value_is_normalized(value=value)
-
         try:
+            processed_value = self._ensure_value_is_normalized(value=value)
             self._internal_ip_object = IPv6Address(address=processed_value)
 
         except AddressValueError:

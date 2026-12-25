@@ -1,5 +1,3 @@
-from typing import Any
-
 from pytest import mark, raises as assert_raises
 
 from value_object_pattern.usables.identifiers.world.europe.spain import (
@@ -46,7 +44,7 @@ def test_phone_number_value_object_invalid_value() -> None:
 
 @mark.unit_testing
 def test_phone_number_value_object_invalid_processed_value() -> None:
-    phone_number: Any = PhoneNumberValueObject(value='+34 612 345 678')
+    phone_number = PhoneNumberValueObject(value='+34 612 345 678')
 
     with assert_raises(
         expected_exception=ValueError,

@@ -1,5 +1,6 @@
-from typing import Any
+from re import escape
 
+from object_mother_pattern.mothers.identifiers.countries.spain import NifMother
 from pytest import mark, raises as assert_raises
 
 from value_object_pattern.usables.identifiers.world.europe.spain import NifValueObject
@@ -56,11 +57,13 @@ def test_nif_value_object_mixed_control_happy_path() -> None:
 
 @mark.unit_testing
 def test_nif_value_object_invalid_value() -> None:
+    value = NifMother.invalid_value()
+
     with assert_raises(
         expected_exception=ValueError,
-        match=r'NifValueObject value <<<not-a-nif>>> is not a valid Spanish company NIF.',
+        match=escape(f'NifValueObject value <<<{value}>>> is not a valid Spanish company NIF.'),
     ):
-        NifValueObject(value='not-a-nif')
+        NifValueObject(value=value)
 
 
 @mark.unit_testing
@@ -74,10 +77,17 @@ def test_nif_value_object_invalid_control_character() -> None:
 
 @mark.unit_testing
 def test_nif_value_object_invalid_processed_value() -> None:
-    nif_value: Any = NifValueObject(value='a-5881850-1')
+    nif_value = NifValueObject(value='a-5881850-1')
 
     with assert_raises(
         expected_exception=ValueError,
         match=r'NifValueObject value <<<A58818501>>> is not a valid Spanish company NIF.',
     ):
         nif_value._ensure_value_follows_validation_regex(value='A58818501', processed_value='INVALID')
+
+
+@mark.unit_testing
+def test_nif_value_object_accepts_generated_value() -> None:
+    generated_value = NifMother.create()
+
+    assert NifValueObject(value=generated_value).value == generated_value.upper()

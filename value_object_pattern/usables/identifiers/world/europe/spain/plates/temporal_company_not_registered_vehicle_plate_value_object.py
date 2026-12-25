@@ -1,5 +1,5 @@
 """
-TemporalcompanyNotRegisteredVehiclePlateValueObject value object.
+TemporalCompanyNotRegisteredVehiclePlateValueObject value object.
 """
 
 from re import Pattern, compile as re_compile
@@ -11,7 +11,7 @@ from value_object_pattern.usables import NotEmptyStringValueObject, TrimmedStrin
 
 class TemporalCompanyNotRegisteredVehiclePlateValueObject(NotEmptyStringValueObject, TrimmedStringValueObject):
     """
-    TemporalcompanyNotRegisteredVehiclePlateValueObject value object ensures the provided value is a valid Spanish temporal
+    TemporalCompanyNotRegisteredVehiclePlateValueObject value object ensures the provided value is a valid Spanish temporal
     company not registered plate. The plate format is an S followed by 4 digits followed by 3 letters, and can and it can
     contain spaces, hyphens, or no separators.
 
@@ -20,12 +20,12 @@ class TemporalCompanyNotRegisteredVehiclePlateValueObject(NotEmptyStringValueObj
 
     Example:
     ```python
-    from value_object_pattern.usables.identifiers.world.europe.spain.plates import TemporalcompanyNotRegisteredVehiclePlateValueObject
+    from value_object_pattern.usables.identifiers.world.europe.spain.plates import TemporalCompanyNotRegisteredVehiclePlateValueObject
 
-    plate = TemporalcompanyNotRegisteredVehiclePlateValueObject(value='S-1234-BCD')
+    plate = TemporalCompanyNotRegisteredVehiclePlateValueObject(value='S-1234-BCD')
 
     print(repr(plate))
-    # >>> TemporalcompanyNotRegisteredVehiclePlateValueObject(value=S1234BCD)
+    # >>> TemporalCompanyNotRegisteredVehiclePlateValueObject(value=S1234BCD)
     ```
     """  # noqa: E501  # fmt: skip
 
@@ -97,7 +97,7 @@ class TemporalCompanyNotRegisteredVehiclePlateValueObject(NotEmptyStringValueObj
         Raises:
             ValueError: If the `value` is not a valid Spanish temporal company not registered plate.
         """
-        raise ValueError(f'TemporalcompanyNotRegisteredVehiclePlateValueObject value <<<{value}>>> is not a valid Spanish temporal company not registered plate.')  # noqa: E501  # fmt: skip
+        raise ValueError(f'TemporalCompanyNotRegisteredVehiclePlateValueObject value <<<{value}>>> is not a valid Spanish temporal company not registered plate.')  # noqa: E501  # fmt: skip
 
     @classmethod
     def identification_regex(cls) -> Pattern[str]:

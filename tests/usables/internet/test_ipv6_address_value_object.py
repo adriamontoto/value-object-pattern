@@ -1,5 +1,6 @@
-from typing import Any
+from re import escape
 
+from object_mother_pattern.mothers.internet import Ipv6AddressMother
 from pytest import MonkeyPatch, mark, raises as assert_raises
 
 from value_object_pattern.usables.internet import Ipv6AddressValueObject
@@ -27,16 +28,18 @@ def test_ipv6_address_value_object_classification_methods() -> None:
 
 @mark.unit_testing
 def test_ipv6_address_value_object_invalid_value() -> None:
+    value = Ipv6AddressMother.invalid_value()
+
     with assert_raises(
         expected_exception=ValueError,
-        match=r"At least 3 parts expected in 'not-an-ipv6-address'",
+        match=escape(f'Ipv6AddressValueObject value <<<{value}>>> is not a valid IPv6 address.'),
     ):
-        Ipv6AddressValueObject(value='not-an-ipv6-address')
+        Ipv6AddressValueObject(value=value)
 
 
 @mark.unit_testing
 def test_ipv6_address_value_object_raises_invalid_ipv6_address() -> None:
-    address: Any = Ipv6AddressValueObject(value='::1')
+    address = Ipv6AddressValueObject(value='::1')
 
     with assert_raises(
         expected_exception=ValueError,
@@ -49,7 +52,7 @@ def test_ipv6_address_value_object_raises_invalid_ipv6_address() -> None:
 def test_ipv6_address_value_object_rejects_invalid_normalized_value(
     monkeypatch: MonkeyPatch,
 ) -> None:
-    address: Any = Ipv6AddressValueObject(value='::1')
+    address = Ipv6AddressValueObject(value='::1')
 
     monkeypatch.setattr(
         Ipv6AddressValueObject,
@@ -75,3 +78,10 @@ def test_ipv6_address_value_object_operators() -> None:
     assert higher >= lower
     assert not higher < lower
     assert sorted([higher, lower]) == [lower, higher]
+
+
+@mark.unit_testing
+def test_ipv6_address_value_object_accepts_generated_value() -> None:
+    generated_value = Ipv6AddressMother.create()
+
+    assert Ipv6AddressValueObject(value=generated_value).value == generated_value

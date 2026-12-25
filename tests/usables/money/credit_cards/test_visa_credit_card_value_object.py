@@ -1,5 +1,6 @@
-from typing import Any
+from re import escape
 
+from object_mother_pattern.mothers.money import MastercardCreditCardMother, VisaCreditCardMother
 from pytest import mark, raises as assert_raises
 
 from value_object_pattern.usables.money.credit_cards import VisaCreditCardValueObject
@@ -20,11 +21,13 @@ def test_visa_credit_card_value_object_happy_path() -> None:
 
 @mark.unit_testing
 def test_visa_credit_card_value_object_invalid_value() -> None:
+    value = MastercardCreditCardMother.create()
+
     with assert_raises(
         expected_exception=ValueError,
-        match=r'VisaCreditCardValueObject value <<<5555555555554444>>> is not a valid Visa credit card number.',
+        match=escape(f'VisaCreditCardValueObject value <<<{value}>>> is not a valid Visa credit card number.'),
     ):
-        VisaCreditCardValueObject(value='5555555555554444')
+        VisaCreditCardValueObject(value=value)
 
 
 @mark.unit_testing
@@ -38,10 +41,17 @@ def test_visa_credit_card_value_object_invalid_luhn_checksum() -> None:
 
 @mark.unit_testing
 def test_visa_credit_card_value_object_invalid_processed_value() -> None:
-    card: Any = VisaCreditCardValueObject(value='4111-1111-1111-1111')
+    card = VisaCreditCardValueObject(value='4111-1111-1111-1111')
 
     with assert_raises(
         expected_exception=ValueError,
         match=r'VisaCreditCardValueObject value <<<4111111111111111>>> is not a valid Visa credit card number.',
     ):
         card._ensure_value_follows_validation_regex(value='4111111111111111', processed_value='INVALID')
+
+
+@mark.unit_testing
+def test_visa_credit_card_value_object_accepts_generated_value() -> None:
+    generated_value = VisaCreditCardMother.create()
+
+    assert VisaCreditCardValueObject(value=generated_value).value == generated_value

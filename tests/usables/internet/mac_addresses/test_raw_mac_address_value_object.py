@@ -1,3 +1,4 @@
+from object_mother_pattern.mothers.internet import MacAddressMother
 from pytest import mark
 
 from tests.usables.internet.mac_addresses.helpers import (
@@ -39,3 +40,10 @@ def test_raw_mac_address_value_object_invalid_processed_value() -> None:
         raw_value='d5b9eb4dc2cc',
         expected_value='D5B9EB4DC2CC',
     )
+
+
+@mark.unit_testing
+def test_raw_mac_address_value_object_accepts_generated_value() -> None:
+    generated_value = MacAddressMother.raw_format()
+
+    assert RawMacAddressValueObject(value=generated_value).value == generated_value.upper()

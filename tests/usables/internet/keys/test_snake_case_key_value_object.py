@@ -6,10 +6,20 @@ from value_object_pattern.usables.internet.keys import SnakeCaseKeyValueObject
 
 @mark.unit_testing
 def test_snake_case_key_value_object_happy_path() -> None:
-    key = SnakeCaseKeyValueObject(value='organization.api_keys')
+    raw_value = f'{StringMother.snake_case()}.{StringMother.snake_case()}'
+
+    key = SnakeCaseKeyValueObject(value=raw_value)
+
+    assert key.value == raw_value
+
+
+@mark.unit_testing
+def test_snake_case_key_value_object_value_is_string() -> None:
+    raw_value = f'{StringMother.snake_case()}.{StringMother.snake_case()}'
+
+    key = SnakeCaseKeyValueObject(value=raw_value)
 
     assert type(key.value) is str
-    assert key.value == 'organization.api_keys'
 
 
 @mark.unit_testing

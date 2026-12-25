@@ -28,3 +28,23 @@ def test_string_timezone_value_object_invalid_value() -> None:
         match=r'StringTimezoneValueObject value <<<.*>>> must be a timezone.',
     ):
         StringTimezoneValueObject(value=StringMother.create())
+
+
+@mark.unit_testing
+def test_string_timezone_value_object_not_normalized_path() -> None:
+    with assert_raises(
+        expected_exception=ValueError,
+        match=r'StringTimezoneValueObject value <<<http://>>> must be a timezone\.',
+    ):
+        StringTimezoneValueObject(value='http://')
+
+
+@mark.unit_testing
+def test_string_timezone_value_object_too_long_value() -> None:
+    value = 'x' * 5000
+
+    with assert_raises(
+        expected_exception=ValueError,
+        match=rf'StringTimezoneValueObject value <<<{value}>>> must be a timezone\.',
+    ):
+        StringTimezoneValueObject(value=value)

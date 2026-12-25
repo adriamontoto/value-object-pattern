@@ -1,6 +1,8 @@
 from datetime import UTC, datetime, time
+from re import escape
 from typing import Any
 
+from object_mother_pattern import StringMother
 from pytest import mark, raises as assert_raises
 
 from value_object_pattern.usables.dates import TimeValueObject
@@ -46,11 +48,11 @@ def test_time_value_object_rejects_datetime() -> None:
 
 @mark.unit_testing
 def test_time_value_object_rejects_string() -> None:
-    value: Any = '14:30:00'
+    value: Any = StringMother.create()
 
     with assert_raises(
         expected_exception=TypeError,
-        match=r'TimeValueObject value <<<14:30:00>>> must be a time\. Got <<<str>>> type\.',
+        match=escape(f'TimeValueObject value <<<{value}>>> must be a time. Got <<<str>>> type.'),
     ):
         TimeValueObject(value=value)
 

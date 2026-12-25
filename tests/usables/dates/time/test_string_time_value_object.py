@@ -1,5 +1,6 @@
 from typing import Any
 
+from object_mother_pattern import IntegerMother
 from pytest import mark, raises as assert_raises
 
 from value_object_pattern.usables.dates import StringTimeValueObject
@@ -106,10 +107,10 @@ def test_string_time_value_object_rejects_empty_string() -> None:
 
 @mark.unit_testing
 def test_string_time_value_object_invalid_type() -> None:
-    value: Any = 143000
+    value: Any = IntegerMother.create()
 
     with assert_raises(
         expected_exception=TypeError,
-        match=r'StringTimeValueObject value <<<143000>>> must be a string\. Got <<<int>>> type\.',
+        match=rf'StringTimeValueObject value <<<{value}>>> must be a string\. Got <<<int>>> type\.',
     ):
         StringTimeValueObject(value=value)

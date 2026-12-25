@@ -140,7 +140,7 @@ def test_ordering_nan_is_not_ordered() -> None:
 
 @mark.unit_testing
 def test_ordering_is_not_available_for_general_text() -> None:
-    first: Any = StringValueObject(value='a')
+    first = StringValueObject(value='a')
     second: Any = StringValueObject(value='b')
 
     with assert_raises(

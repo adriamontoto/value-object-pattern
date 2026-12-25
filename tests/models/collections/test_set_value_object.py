@@ -270,7 +270,7 @@ def test_set_value_object_primitive_conversion_preserves_set_shape() -> None:
 
 @mark.unit_testing
 def test_set_value_object_from_primitives_rejects_frozen_set_outer_type() -> None:
-    invalid_set: Any = frozenset({1})
+    invalid_set = frozenset({1})
 
     with assert_raises(
         expected_exception=TypeError,

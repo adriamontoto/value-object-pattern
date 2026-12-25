@@ -37,7 +37,7 @@ class StringTimezoneValueObject(NotEmptyStringValueObject, TrimmedStringValueObj
         """
         try:
             ZoneInfo(value)
-        except ZoneInfoNotFoundError:
+        except (ZoneInfoNotFoundError, ValueError, OSError):
             self._raise_value_is_not_timezone(value=value)
 
     def _raise_value_is_not_timezone(self, value: Any) -> NoReturn:

@@ -1,5 +1,6 @@
-from typing import Any
+from re import escape
 
+from object_mother_pattern.mothers.money import AmexCreditCardMother, VisaCreditCardMother
 from pytest import mark, raises as assert_raises
 
 from value_object_pattern.usables.money.credit_cards import AmexCreditCardValueObject
@@ -20,11 +21,15 @@ def test_amex_credit_card_value_object_happy_path() -> None:
 
 @mark.unit_testing
 def test_amex_credit_card_value_object_invalid_value() -> None:
+    value = VisaCreditCardMother.create()
+
     with assert_raises(
         expected_exception=ValueError,
-        match=r'AmexCreditCardValueObject value <<<4111111111111111>>> is not a valid American Express credit card number.',  # noqa: E501
+        match=escape(
+            f'AmexCreditCardValueObject value <<<{value}>>> is not a valid American Express credit card number.'
+        ),
     ):
-        AmexCreditCardValueObject(value='4111111111111111')
+        AmexCreditCardValueObject(value=value)
 
 
 @mark.unit_testing
@@ -38,10 +43,17 @@ def test_amex_credit_card_value_object_invalid_luhn_checksum() -> None:
 
 @mark.unit_testing
 def test_amex_credit_card_value_object_invalid_processed_value() -> None:
-    card: Any = AmexCreditCardValueObject(value='3714-496353-98431')
+    card = AmexCreditCardValueObject(value='3714-496353-98431')
 
     with assert_raises(
         expected_exception=ValueError,
         match=r'AmexCreditCardValueObject value <<<371449635398431>>> is not a valid American Express credit card number.',  # noqa: E501
     ):
         card._ensure_value_follows_validation_regex(value='371449635398431', processed_value='INVALID')
+
+
+@mark.unit_testing
+def test_amex_credit_card_value_object_accepts_generated_value() -> None:
+    generated_value = AmexCreditCardMother.create()
+
+    assert AmexCreditCardValueObject(value=generated_value).value == generated_value

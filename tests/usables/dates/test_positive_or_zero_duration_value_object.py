@@ -1,6 +1,7 @@
 from datetime import timedelta
 from typing import Any
 
+from object_mother_pattern import IntegerMother
 from pytest import mark, raises as assert_raises
 
 from value_object_pattern.usables.dates import PositiveOrZeroDurationValueObject
@@ -44,11 +45,11 @@ def test_positive_or_zero_duration_value_object_opposite_sign_error() -> None:
 
 @mark.unit_testing
 def test_positive_or_zero_duration_value_object_invalid_type() -> None:
-    value: Any = 30
+    value: Any = IntegerMother.create()
 
     with assert_raises(
         expected_exception=TypeError,
-        match=r'PositiveOrZeroDurationValueObject value <<<30>>> must be a timedelta\. Got <<<int>>> type\.',
+        match=rf'PositiveOrZeroDurationValueObject value <<<{value}>>> must be a timedelta\. Got <<<int>>> type\.',
     ):
         PositiveOrZeroDurationValueObject(value=value)
 

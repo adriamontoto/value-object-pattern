@@ -1,3 +1,6 @@
+from re import escape
+
+from object_mother_pattern.mothers.internet import HostMother
 from pytest import mark, raises as assert_raises
 
 from value_object_pattern.usables.internet import HostValueObject
@@ -26,18 +29,20 @@ def test_host_value_object_accepts_localhost() -> None:
 
 @mark.unit_testing
 def test_host_value_object_accepts_ipv4_address() -> None:
-    assert HostValueObject(value='192.168.0.1').is_ipv4_address()
+    assert HostValueObject(value=HostMother.ipv4_address()).is_ipv4_address()
 
 
 @mark.unit_testing
 def test_host_value_object_accepts_ipv6_address() -> None:
-    assert HostValueObject(value='2001:db8::1').is_ipv6_address()
+    assert HostValueObject(value=HostMother.ipv6_address()).is_ipv6_address()
 
 
 @mark.unit_testing
 def test_host_value_object_invalid_value() -> None:
+    value = HostMother.invalid_value()
+
     with assert_raises(
         expected_exception=ValueError,
-        match=r'HostValueObject value <<<not_a_host>>> must be a domain or an IPv4 or IPv6 address.',
+        match=escape(f'HostValueObject value <<<{value}>>> must be a domain or an IPv4 or IPv6 address.'),
     ):
-        HostValueObject(value='not_a_host')
+        HostValueObject(value=value)

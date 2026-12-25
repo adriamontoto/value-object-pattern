@@ -1,5 +1,7 @@
 from datetime import date
+from re import escape
 
+from object_mother_pattern import StringDateMother
 from pytest import mark, raises as assert_raises
 
 from value_object_pattern.usables.dates import StringDateValueObject
@@ -7,10 +9,12 @@ from value_object_pattern.usables.dates import StringDateValueObject
 
 @mark.unit_testing
 def test_string_date_value_object_happy_path() -> None:
-    date_value = StringDateValueObject(value='2000-05-20')
+    raw_date = StringDateMother.create()
+
+    date_value = StringDateValueObject(value=raw_date)
 
     assert type(date_value.value) is str
-    assert date_value.value == '2000-05-20'
+    assert date_value.value == raw_date
 
 
 @mark.unit_testing
@@ -84,16 +88,20 @@ def test_string_date_value_object_calculate_age_on_leap_day_anniversary() -> Non
 
 @mark.unit_testing
 def test_string_date_value_object_invalid_value() -> None:
+    value = StringDateMother.invalid_value()
+
     with assert_raises(
         expected_exception=ValueError,
-        match=r'StringDateValueObject value <<<not-a-date>>> is not a valid date.',
+        match=escape(f'StringDateValueObject value <<<{value}>>> is not a valid date.'),
     ):
-        StringDateValueObject(value='not-a-date')
+        StringDateValueObject(value=value)
 
 
 @mark.unit_testing
 def test_string_date_value_object_is_today() -> None:
-    assert StringDateValueObject(value='2026-05-20').is_today(reference_date=date(year=2026, month=5, day=20))
+    raw_date = StringDateMother.create()
+
+    assert StringDateValueObject(value=raw_date).is_today(reference_date=date.fromisoformat(raw_date))
 
 
 @mark.unit_testing

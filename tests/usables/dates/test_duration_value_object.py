@@ -41,30 +41,34 @@ def test_duration_value_object_rejects_invalid_type() -> None:
 
 @mark.unit_testing
 def test_duration_value_object_from_seconds() -> None:
-    duration = DurationValueObject.from_seconds(seconds=90)
+    seconds = IntegerMother.positive()
+    duration = DurationValueObject.from_seconds(seconds=seconds)
 
-    assert duration.value == timedelta(seconds=90)
+    assert duration.value == timedelta(seconds=seconds)
 
 
 @mark.unit_testing
 def test_duration_value_object_from_minutes() -> None:
-    duration = DurationValueObject.from_minutes(minutes=5)
+    minutes = IntegerMother.positive()
+    duration = DurationValueObject.from_minutes(minutes=minutes)
 
-    assert duration.value == timedelta(minutes=5)
+    assert duration.value == timedelta(minutes=minutes)
 
 
 @mark.unit_testing
 def test_duration_value_object_from_hours() -> None:
-    duration = DurationValueObject.from_hours(hours=2)
+    hours = IntegerMother.positive()
+    duration = DurationValueObject.from_hours(hours=hours)
 
-    assert duration.value == timedelta(hours=2)
+    assert duration.value == timedelta(hours=hours)
 
 
 @mark.unit_testing
 def test_duration_value_object_from_days() -> None:
-    duration = DurationValueObject.from_days(days=3)
+    days = IntegerMother.positive()
+    duration = DurationValueObject.from_days(days=days)
 
-    assert duration.value == timedelta(days=3)
+    assert duration.value == timedelta(days=days)
 
 
 @mark.unit_testing

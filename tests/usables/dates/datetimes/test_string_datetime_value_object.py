@@ -1,5 +1,7 @@
 from datetime import UTC, datetime
+from re import escape
 
+from object_mother_pattern import StringDatetimeMother
 from pytest import mark, raises as assert_raises
 
 from value_object_pattern.usables.dates import StringDatetimeValueObject
@@ -7,10 +9,12 @@ from value_object_pattern.usables.dates import StringDatetimeValueObject
 
 @mark.unit_testing
 def test_string_datetime_value_object_happy_path() -> None:
-    datetime_value = StringDatetimeValueObject(value='2000-05-20T08:30:00+00:00')
+    raw_datetime = StringDatetimeMother.create()
+
+    datetime_value = StringDatetimeValueObject(value=raw_datetime)
 
     assert type(datetime_value.value) is str
-    assert datetime_value.value == '2000-05-20T08:30:00+00:00'
+    assert datetime_value.value == raw_datetime
 
 
 @mark.unit_testing
@@ -118,17 +122,21 @@ def test_string_datetime_value_object_calculate_age_on_leap_day_anniversary() ->
 
 @mark.unit_testing
 def test_string_datetime_value_object_invalid_value() -> None:
+    value = StringDatetimeMother.invalid_value()
+
     with assert_raises(
         expected_exception=ValueError,
-        match=r'StringDatetimeValueObject value <<<not-a-datetime>>> is not a valid datetime.',
+        match=escape(f'StringDatetimeValueObject value <<<{value}>>> is not a valid datetime.'),
     ):
-        StringDatetimeValueObject(value='not-a-datetime')
+        StringDatetimeValueObject(value=value)
 
 
 @mark.unit_testing
 def test_string_datetime_value_object_is_now() -> None:
-    assert StringDatetimeValueObject(value='2026-05-20T09:00:00+00:00').is_now(
-        reference_datetime=datetime(year=2026, month=5, day=20, hour=9, tzinfo=UTC),
+    raw_datetime = StringDatetimeMother.create()
+
+    assert StringDatetimeValueObject(value=raw_datetime).is_now(
+        reference_datetime=datetime.fromisoformat(raw_datetime),
     )
 
 

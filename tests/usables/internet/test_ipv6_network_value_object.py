@@ -1,3 +1,4 @@
+from object_mother_pattern.mothers.internet import Ipv6NetworkMother
 from pytest import mark, raises as assert_raises
 
 from value_object_pattern.usables.internet import Ipv6NetworkValueObject
@@ -5,10 +6,12 @@ from value_object_pattern.usables.internet import Ipv6NetworkValueObject
 
 @mark.unit_testing
 def test_ipv6_network_value_object_happy_path() -> None:
-    network = Ipv6NetworkValueObject(value='2001:db8::/126')
+    raw_network = Ipv6NetworkMother.create()
+
+    network = Ipv6NetworkValueObject(value=raw_network)
 
     assert type(network.value) is str
-    assert network.value == '2001:db8::/126'
+    assert network.value == raw_network
 
 
 @mark.unit_testing

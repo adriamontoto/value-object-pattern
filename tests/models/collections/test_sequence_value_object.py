@@ -86,7 +86,7 @@ def test_sequence_value_object_rejects_bytearray() -> None:
 
 @mark.unit_testing
 def test_sequence_value_object_rejects_memoryview() -> None:
-    invalid: Any = memoryview(b'12')
+    invalid = memoryview(b'12')
 
     with assert_raises(
         expected_exception=TypeError,
@@ -323,7 +323,7 @@ def test_sequence_value_object_primitive_conversion_preserves_tuple_shape() -> N
 
 @mark.unit_testing
 def test_sequence_value_object_from_primitives_rejects_invalid_outer_value() -> None:
-    invalid: Any = 'invalid'
+    invalid = 'invalid'
 
     with assert_raises(
         expected_exception=TypeError,

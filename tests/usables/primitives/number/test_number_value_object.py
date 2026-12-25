@@ -1,5 +1,3 @@
-from typing import Any
-
 from object_mother_pattern import BooleanMother, FloatMother, IntegerMother
 from pytest import mark, raises as assert_raises
 
@@ -35,7 +33,7 @@ def test_number_value_object_normalizes_negative_zero() -> None:
 
 @mark.unit_testing
 def test_number_value_object_rejects_invalid_type() -> None:
-    value: Any = FloatMother.invalid_type()
+    value = FloatMother.invalid_type()
 
     with assert_raises(
         expected_exception=TypeError,
@@ -46,7 +44,7 @@ def test_number_value_object_rejects_invalid_type() -> None:
 
 @mark.unit_testing
 def test_number_value_object_rejects_boolean() -> None:
-    value: Any = BooleanMother.true()
+    value = BooleanMother.true()
 
     with assert_raises(
         expected_exception=TypeError,

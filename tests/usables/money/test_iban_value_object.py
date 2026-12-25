@@ -1,5 +1,4 @@
-from typing import Any
-
+from object_mother_pattern.mothers.money import IbanMother
 from pytest import mark, raises as assert_raises
 
 from value_object_pattern.usables.money import IbanValueObject
@@ -27,11 +26,13 @@ def test_iban_value_object_accepts_valid_spanish_bban_control_digits() -> None:
 
 @mark.unit_testing
 def test_iban_value_object_invalid_value() -> None:
+    value = IbanMother.invalid_value()
+
     with assert_raises(
         expected_exception=ValueError,
         match=r'IbanValueObject value is not a valid International Bank Account Number.',
     ):
-        IbanValueObject(value='invalid')
+        IbanValueObject(value=value)
 
 
 @mark.unit_testing
@@ -63,7 +64,7 @@ def test_iban_value_object_invalid_mod97_checksum() -> None:
 
 @mark.unit_testing
 def test_iban_value_object_invalid_processed_value() -> None:
-    iban: Any = IbanValueObject(value='gb82 west 1234 5698 7654 32')
+    iban = IbanValueObject(value='gb82 west 1234 5698 7654 32')
 
     with assert_raises(
         expected_exception=ValueError,
@@ -100,3 +101,10 @@ def test_iban_value_object_validates_spanish_bban_shape_and_control_digits() -> 
 def test_iban_value_object_spanish_control_digit_maps_special_results() -> None:
     assert IbanValueObject._spanish_control_digit(digits='1000000000', weights=(1, 2, 4, 8, 5, 10, 9, 7, 3, 6)) == 1
     assert IbanValueObject._spanish_control_digit(digits='00000000', weights=(4, 8, 5, 10, 9, 7, 3, 6)) == 0
+
+
+@mark.unit_testing
+def test_iban_value_object_accepts_generated_value() -> None:
+    generated_value = IbanMother.create(country_code='DE')
+
+    assert IbanValueObject(value=generated_value).value == generated_value

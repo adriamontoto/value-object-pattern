@@ -1,5 +1,6 @@
-from typing import Any
+from re import escape
 
+from object_mother_pattern.mothers.internet import Ipv4AddressMother
 from pytest import MonkeyPatch, mark, raises as assert_raises
 
 from value_object_pattern.usables.internet import Ipv4AddressValueObject
@@ -27,16 +28,18 @@ def test_ipv4_address_value_object_classification_methods() -> None:
 
 @mark.unit_testing
 def test_ipv4_address_value_object_invalid_value() -> None:
+    value = Ipv4AddressMother.invalid_value()
+
     with assert_raises(
         expected_exception=ValueError,
-        match=r"Octet 999 \(> 255\) not permitted in '999\.0\.0\.1'",
+        match=escape(f'Ipv4AddressValueObject value <<<{value}>>> is not a valid IPv4 address.'),
     ):
-        Ipv4AddressValueObject(value='999.0.0.1')
+        Ipv4AddressValueObject(value=value)
 
 
 @mark.unit_testing
 def test_ipv4_address_value_object_raises_invalid_ipv4_address() -> None:
-    address: Any = Ipv4AddressValueObject(value='127.0.0.1')
+    address = Ipv4AddressValueObject(value='127.0.0.1')
 
     with assert_raises(
         expected_exception=ValueError,
@@ -49,7 +52,7 @@ def test_ipv4_address_value_object_raises_invalid_ipv4_address() -> None:
 def test_ipv4_address_value_object_rejects_invalid_normalized_value(
     monkeypatch: MonkeyPatch,
 ) -> None:
-    address: Any = Ipv4AddressValueObject(value='127.0.0.1')
+    address = Ipv4AddressValueObject(value='127.0.0.1')
 
     monkeypatch.setattr(
         Ipv4AddressValueObject,
@@ -75,3 +78,10 @@ def test_ipv4_address_value_object_operators() -> None:
     assert higher >= lower
     assert not higher < lower
     assert sorted([higher, lower]) == [lower, higher]
+
+
+@mark.unit_testing
+def test_ipv4_address_value_object_accepts_generated_value() -> None:
+    generated_value = Ipv4AddressMother.create()
+
+    assert Ipv4AddressValueObject(value=generated_value).value == generated_value

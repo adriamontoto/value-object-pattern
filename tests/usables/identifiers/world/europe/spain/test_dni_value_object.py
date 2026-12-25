@@ -1,5 +1,3 @@
-from typing import Any
-
 from object_mother_pattern import StringMother
 from object_mother_pattern.mothers.identifiers.countries.spain import DniMother
 from pytest import mark, raises as assert_raises
@@ -71,7 +69,7 @@ def test_dni_value_object_invalid_dni_letter() -> None:
 
 @mark.unit_testing
 def test_dni_value_object_invalid_processed_value() -> None:
-    dni_value: Any = DniValueObject(value='87654321-x')
+    dni_value = DniValueObject(value='87654321-x')
 
     with assert_raises(
         expected_exception=ValueError,

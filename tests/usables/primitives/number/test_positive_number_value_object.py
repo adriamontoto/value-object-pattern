@@ -1,5 +1,3 @@
-from typing import Any
-
 from object_mother_pattern import FloatMother, IntegerMother
 from pytest import mark, raises as assert_raises
 
@@ -52,7 +50,7 @@ def test_positive_number_value_object_rejects_negative_values() -> None:
 
 @mark.unit_testing
 def test_positive_number_value_object_rejects_invalid_type() -> None:
-    value: Any = FloatMother.invalid_type()
+    value = FloatMother.invalid_type()
 
     with assert_raises(
         expected_exception=TypeError,

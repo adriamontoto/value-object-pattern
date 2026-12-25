@@ -1,3 +1,6 @@
+from re import escape
+
+from object_mother_pattern.mothers.money import CreditCardMother
 from pytest import mark, raises as assert_raises
 
 from value_object_pattern.usables.money import CreditCardValueObject
@@ -28,6 +31,17 @@ def test_credit_card_value_object_accepts_discover_card() -> None:
 
 @mark.unit_testing
 def test_credit_card_value_object_invalid_value() -> None:
+    value = CreditCardMother.invalid_value()
+
+    with assert_raises(
+        expected_exception=ValueError,
+        match=escape(f'CreditCardValueObject value <<<{value}>>> is not a valid credit card number.'),
+    ):
+        CreditCardValueObject(value=value)
+
+
+@mark.unit_testing
+def test_credit_card_value_object_unknown_brand() -> None:
     with assert_raises(
         expected_exception=ValueError,
         match=r'CreditCardValueObject value <<<0000-0000-0000-0000>>> is not a valid credit card number.',
@@ -40,3 +54,10 @@ def test_credit_card_value_object_formatting_returns_none_for_unknown_card() -> 
     card = CreditCardValueObject(value='4111-1111-1111-1111')
 
     assert card._ensure_value_is_formatted(value='0000-0000-0000-0000') is None
+
+
+@mark.unit_testing
+def test_credit_card_value_object_accepts_generated_value() -> None:
+    generated_value = CreditCardMother.create()
+
+    assert CreditCardValueObject(value=generated_value).value == generated_value

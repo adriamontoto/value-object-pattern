@@ -39,7 +39,7 @@ def test_tuple_value_object_accepts_tuple() -> None:
 
 @mark.unit_testing
 def test_tuple_value_object_rejects_list_outer_type() -> None:
-    invalid: Any = [1, 2]
+    invalid = [1, 2]
 
     with assert_raises(
         expected_exception=TypeError,
@@ -50,7 +50,7 @@ def test_tuple_value_object_rejects_list_outer_type() -> None:
 
 @mark.unit_testing
 def test_tuple_value_object_rejects_range_outer_type() -> None:
-    invalid: Any = range(1, 3)
+    invalid = range(1, 3)
 
     with assert_raises(
         expected_exception=TypeError,
@@ -66,7 +66,7 @@ def test_tuple_value_object_preserves_outer_type_error_hook() -> None:
         def _raise_value_is_not_tuple(self, value: Any) -> NoReturn:
             raise CustomTupleError(f'custom tuple outer value: {value}')
 
-    invalid: Any = [1]
+    invalid = [1]
 
     with assert_raises(
         expected_exception=CustomTupleError,
@@ -290,7 +290,7 @@ def test_tuple_value_object_primitive_conversion_preserves_tuple_shape() -> None
 
 @mark.unit_testing
 def test_tuple_value_object_from_primitives_rejects_list_outer_type() -> None:
-    invalid: Any = [10, 20]
+    invalid = [10, 20]
 
     with assert_raises(
         expected_exception=TypeError,
