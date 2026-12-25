@@ -1,3 +1,4 @@
+from .cron_expression_value_object import CronExpressionValueObject
 from .date import DateValueObject, StringDateValueObject
 from .datetime import DatetimeValueObject, StringDatetimeValueObject, UtcDatetimeValueObject
 from .duration_value_object import DurationValueObject
@@ -9,6 +10,7 @@ from .time import StringTimeValueObject, TimeValueObject
 from .timezone import StringTimezoneValueObject, TimezoneValueObject
 
 __all__ = (
+    'CronExpressionValueObject',
     'DateValueObject',
     'DatetimeValueObject',
     'DurationValueObject',

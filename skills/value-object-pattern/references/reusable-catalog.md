@@ -144,6 +144,7 @@ Numbers, booleans, bytes, and none:
 
 ```python
 from value_object_pattern.usables.dates import (
+    CronExpressionValueObject,
     DateValueObject,
     DatetimeValueObject,
     DurationValueObject,
@@ -177,6 +178,7 @@ from value_object_pattern.usables.dates import (
 | `StringTimeValueObject`             | ISO time strings with hours `00`-`23`, normalized through `datetime.time.isoformat`.                       |
 | `TimezoneValueObject`               | `tzinfo` objects.                                                                                          |
 | `StringTimezoneValueObject`         | Timezone names as strings.                                                                                 |
+| `CronExpressionValueObject`         | Five-field cron expressions; exposes the selected numbers and `matches`.                                   |
 
 Pass explicit `reference_date` or `reference_datetime` in tests.
 
@@ -191,6 +193,25 @@ ISO-only date parsing is a breaking change from earlier permissive releases: con
 `DateValueObject` and `StringDateValueObject` provide `is_today(reference_date=...)`, which returns whether the stored date equals `reference_date`, and `is_in_range(start_date=..., end_date=...)`, which returns whether the stored date lies between both dates, inclusive. `DatetimeValueObject` and `StringDatetimeValueObject` provide `is_now(reference_datetime=...)`, which returns whether the stored datetime equals `reference_datetime`, `is_today(reference_datetime=...)`, which compares only the calendar date, and `is_in_range(start_datetime=..., end_datetime=...)`, inclusive. `is_in_range` raises `ValueError` when the start is later than the end, and every helper raises `TypeError` for an argument of the wrong type.
 
 `StringDatetimeValueObject.STRING_DATETIME_ISO_DATETIME_PATTERN` is the regular expression, as a string, that defines the accepted ISO datetime forms before `datetime.fromisoformat` parses them.
+
+### Cron expressions
+
+`CronExpressionValueObject` accepts five fields separated by spaces or tabs: minute (0-59), hour (0-23), day of month (1-31), month (1-12 or `JAN`-`DEC`), and day of week (0-7 or `SUN`-`SAT`, where 0 and 7 are Sunday). Each field accepts `*`, numbers, ranges, comma-separated lists, and steps after `*` or a range. Names are case-insensitive. A step must lie between 1 and the highest number of its field, so `*/90` is rejected for minutes. A step after a single number, such as `5/15`, a range that ends before it starts, macros such as `@daily`, a seconds field, and the `?`, `L`, `W`, and `#` symbols are rejected. The expression is stored in a standard format: one space between fields, numbers instead of names, no leading zeros, no steps of 1, and 0 for a single Sunday. For example, `00  9 * * MON-FRI` is stored as `0 9 * * 1-5`, and both are equal. Lists and ranges are not expanded or reordered, so `1-5` and `1,2,3,4,5` are not equal; compare properties such as `days_of_week` instead.
+
+`minutes`, `hours`, `days_of_month`, `months`, and `days_of_week` return sorted tuples with the selected numbers; Sunday is always 0. The instance parses the expression once and reuses the result. `matches(reference_datetime=...)` returns whether the expression fires in that minute. It ignores seconds and uses the clock time of the datetime without timezone conversion. When both day fields are restricted, one matching day field is enough; when either starts with `*`, both must match. Only syntax and ranges are validated, so `0 0 30 2 *` is accepted although it never fires. Override `_raise_value_is_not_cron_expression(value)` or `_raise_reference_datetime_is_not_datetime(reference_datetime)` for custom errors.
+
+```python
+from datetime import datetime
+
+from value_object_pattern.usables.dates import CronExpressionValueObject
+
+cron = CronExpressionValueObject(value='*/15 9-17 * * MON-FRI')
+
+assert cron.value == '*/15 9-17 * * 1-5'
+assert cron.minutes == (0, 15, 30, 45)
+assert cron.days_of_week == (1, 2, 3, 4, 5)
+assert cron.matches(reference_datetime=datetime(year=2000, month=5, day=19, hour=9, minute=30))
+```
 
 ## UUID Identifiers
 

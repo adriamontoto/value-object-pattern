@@ -83,6 +83,7 @@ Reusable date/time validators include:
 - `TimeValueObject`
 - `TimezoneValueObject`
 - `StringTimezoneValueObject`
+- `CronExpressionValueObject`
 
 Import examples:
 
