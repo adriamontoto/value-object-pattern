@@ -16,7 +16,7 @@ from copy import deepcopy
 from inspect import Parameter, _empty, signature
 from keyword import iskeyword
 from types import UnionType
-from typing import Any, NoReturn, Self, Union, get_args, get_origin, get_type_hints
+from typing import Any, NoReturn, Self, Union, cast, get_args, get_origin, get_type_hints
 
 from ._hashing import make_hashable
 from ._secret_redaction import contains_secret_type, redact_error
@@ -399,8 +399,7 @@ class BaseModel(ABC):
         if not isinstance(primitives, dict) or not all(isinstance(key, str) for key in primitives):
             cls._raise_value_is_not_dict_of_strings(value=primitives)
 
-        constructor_signature = signature(obj=cls.__init__)
-        parameters: dict[str, Parameter] = {parameter.name: parameter for parameter in constructor_signature.parameters.values() if parameter.name != 'self'}  # noqa: E501  # fmt: skip
+        parameters = cls._get_constructor_parameters()
         primitives = cls._map_keyword_primitives(primitives=primitives, parameters=parameters)
         missing = {name for name, parameter in parameters.items() if parameter.default is _empty and name not in primitives}  # noqa: E501  # fmt: skip
         extra = set(primitives) - parameters.keys()
@@ -408,7 +407,7 @@ class BaseModel(ABC):
         if missing or extra:
             cls._raise_value_constructor_parameters_mismatch(primitives=set(primitives), missing=missing, extra=extra)
 
-        constructor_annotations = cls._get_constructor_annotations()
+        constructor_annotations = cls._get_cached_constructor_annotations()
         converted_primitives: dict[str, Any] = {}
         for parameter_name in parameters:
             if parameter_name not in primitives:
@@ -478,6 +477,46 @@ class BaseModel(ABC):
             mapped[key] = value
 
         return mapped
+
+    @classmethod
+    def _get_constructor_parameters(cls) -> dict[str, Parameter]:
+        """
+        Returns constructor parameters, cached per class while `__init__` is unchanged.
+
+        Returns:
+            dict[str, Parameter]: Constructor parameters keyed by name, without `self`.
+        """
+        constructor = cls.__init__
+        cached = cls.__dict__.get('_cached_constructor_parameters')
+        if cached is not None and cached[0] is constructor:
+            return cast('dict[str, Parameter]', cached[1])
+
+        constructor_signature = signature(obj=constructor)
+        parameters: dict[str, Parameter] = {parameter.name: parameter for parameter in constructor_signature.parameters.values() if parameter.name != 'self'}  # noqa: E501  # fmt: skip
+        type.__setattr__(cls, '_cached_constructor_parameters', (constructor, parameters))
+
+        return parameters
+
+    @classmethod
+    def _get_cached_constructor_annotations(cls) -> dict[str, Any]:
+        """
+        Returns constructor annotations, cached per class once they resolve while `__init__` is unchanged.
+
+        Annotations that fail to resolve are not cached, so forward references defined later still resolve.
+
+        Returns:
+            dict[str, Any]: Mapping from constructor parameter names to annotations.
+        """
+        constructor = cls.__init__
+        cached = cls.__dict__.get('_cached_constructor_annotations')
+        if cached is not None and cached[0] is constructor:
+            return cast('dict[str, Any]', cached[1])
+
+        annotations = cls._get_constructor_annotations()
+        if annotations or not getattr(constructor, '__annotations__', None):
+            type.__setattr__(cls, '_cached_constructor_annotations', (constructor, annotations))
+
+        return annotations
 
     @classmethod
     def _get_constructor_annotations(cls) -> dict[str, Any]:

@@ -478,3 +478,49 @@ def test_from_primitive_to_primitives_fallback_returns_raw_value_when_conversion
     source = ToPrimitivesInvalidPayload()
 
     assert from_primitive(value=source, expected_type=ClassWithStrictFromPrimitives) is source
+
+
+class ClassWithValueAttributeChild(ClassWithValueAttribute):
+    pass
+
+
+class BaseEnumWithoutMembers(Enum):
+    pass
+
+
+class ChildEnum(BaseEnumWithoutMembers):
+    ACTIVE = 'active'
+
+
+class EvenNumber(Number):
+    pass
+
+
+class ClassWithStrictFromPrimitivesChild(ClassWithStrictFromPrimitives):
+    pass
+
+
+@mark.unit_testing
+def test_from_primitive_returns_subclass_instance_of_value_attribute_class() -> None:
+    value = ClassWithValueAttributeChild(value='a')
+
+    assert from_primitive(value=value, expected_type=ClassWithValueAttribute) is value
+
+
+@mark.unit_testing
+def test_from_primitive_returns_subclass_member_of_enum_class() -> None:
+    assert from_primitive(value=ChildEnum.ACTIVE, expected_type=BaseEnumWithoutMembers) is ChildEnum.ACTIVE
+
+
+@mark.unit_testing
+def test_from_primitive_returns_subclass_instance_of_value_object_class() -> None:
+    value = EvenNumber(value=2)
+
+    assert from_primitive(value=value, expected_type=Number) is value
+
+
+@mark.unit_testing
+def test_from_primitive_returns_subclass_instance_of_from_primitives_class() -> None:
+    value = ClassWithStrictFromPrimitivesChild(raw={'ok': 1})
+
+    assert from_primitive(value=value, expected_type=ClassWithStrictFromPrimitives) is value

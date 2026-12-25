@@ -109,3 +109,13 @@ def test_matches_expected_type_resolves_aliases(monkeypatch: MonkeyPatch) -> Non
 
     assert matches_expected_type(value='a', expected_type=alias)
     assert not matches_expected_type(value=1.5, expected_type=alias)
+
+
+@mark.unit_testing
+def test_matches_expected_type_returns_false_when_none_type_expected_and_value_is_not_none() -> None:
+    assert not matches_expected_type(value=1, expected_type=type(None))
+
+
+@mark.unit_testing
+def test_matches_expected_type_returns_false_when_bool_expected_and_value_is_not_bool() -> None:
+    assert not matches_expected_type(value=1, expected_type=bool)

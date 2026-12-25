@@ -1305,3 +1305,14 @@ def test_value_object_pickle_supports_inline_union() -> None:
     value = UnionValueObject[int | str](value='Ada')
 
     assert _restore(value=value) == value
+
+
+@mark.unit_testing
+def test_value_object_caches_decorated_methods_for_custom_marker_attribute() -> None:
+    class Text(ValueObject[str]):
+        pass
+
+    value_object = Text(value='a')
+
+    assert value_object._get_cached_decorated_methods(attribute_name='_is_custom') == ()
+    assert Text.__dict__['_cached_custom_methods'] == ()

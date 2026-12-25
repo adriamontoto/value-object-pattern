@@ -142,6 +142,9 @@ def from_primitive(*, value: Any, expected_type: Any) -> Any:
     Returns:
         Any: Converted value.
     """
+    if type(value) is expected_type:
+        return value
+
     expected_type = resolve_type_alias(expected_type)
     if expected_type in (_empty, Any):
         return value

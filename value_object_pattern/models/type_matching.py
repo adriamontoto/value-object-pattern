@@ -24,6 +24,9 @@ def resolve_type_alias(expected_type: Any) -> Any:
         ValueError: If aliases directly or indirectly reference each other.
     """
     alias_type = getattr(typing, 'TypeAliasType', ())
+    if not isinstance(expected_type, alias_type):
+        return expected_type
+
     seen: set[int] = set()
     while isinstance(expected_type, alias_type):
         if id(expected_type) in seen:
@@ -51,7 +54,7 @@ def matches_expected_type(*, value: Any, expected_type: Any) -> bool:
         bool: Whether the value matches the expected type.
     """
     expected_type = resolve_type_alias(expected_type)
-    if expected_type is Any:
+    if expected_type is Any or type(value) is expected_type:
         return True
 
     origin = get_origin(tp=expected_type)

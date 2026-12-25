@@ -15,12 +15,17 @@ from abc import ABC
 from builtins import type as builtins_type
 from copy import deepcopy
 from re import escape, sub
-from typing import Any, Callable, ClassVar, Generic, TypeVar, cast, get_args
+from typing import Any, Callable, ClassVar, Generic, TypeVar, get_args
 
 from ._hashing import make_hashable
 from ._secret_redaction import contains_secret_type, redact_error
 
 T = TypeVar('T')
+
+_CACHE_ATTRIBUTE_NAMES = {
+    '_is_process': '_cached_process_methods',
+    '_is_validation': '_cached_validation_methods',
+}
 
 
 def _restore_value_object(cls: builtins_type[Any], type_argument: Any, is_inline: bool) -> Any:
@@ -411,9 +416,10 @@ class ValueObject(ABC, Generic[T]):  # noqa: UP046
         Returns:
             T: Processed value.
         """
+        cls = self.__class__
         methods = self._get_cached_decorated_methods(attribute_name='_is_process')
         for decorated_method in methods:
-            method: Callable[..., T] = decorated_method.__get__(self, self.__class__)  # type: ignore[ty:missing-attribute]
+            method: Callable[..., T] = decorated_method.__get__(self, cls)  # type: ignore[ty:missing-attribute]
             value = method(value=value)
 
         return value
@@ -429,10 +435,11 @@ class ValueObject(ABC, Generic[T]):  # noqa: UP046
             value (T): Value to validate.
         """
         try:
+            cls = self.__class__
             methods = self._get_cached_decorated_methods(attribute_name='_is_validation')
             for decorated_method in methods:
-                method: Callable[..., T] = decorated_method.__get__(self, self.__class__)  # type: ignore[ty:missing-attribute]
-                if getattr(method, '_early_process', False):
+                method: Callable[..., T] = decorated_method.__get__(self, cls)  # type: ignore[ty:missing-attribute]
+                if getattr(decorated_method, '_early_process', False):
                     method(value=value, processed_value=self.early_process(value=value))
                     continue
 
@@ -567,16 +574,20 @@ class ValueObject(ABC, Generic[T]):  # noqa: UP046
         Returns:
             tuple[Callable[..., Any], ...]: Ordered decorated methods.
         """
-        if not self.__class__._cache_decorated_methods:
+        cls = self.__class__
+        if not cls._cache_decorated_methods:
             return self._gather_decorated_methods(instance=self, attribute_name=attribute_name)
 
-        cache_attribute_name = f'_cached_{attribute_name.removeprefix("_is_")}_methods'
-        cached_methods = cast(tuple[Callable[..., Any], ...] | None, self.__class__.__dict__.get(cache_attribute_name))
+        cache_attribute_name = _CACHE_ATTRIBUTE_NAMES.get(attribute_name)
+        if cache_attribute_name is None:
+            cache_attribute_name = f'_cached_{attribute_name.removeprefix("_is_")}_methods'
+
+        cached_methods: tuple[Callable[..., Any], ...] | None = cls.__dict__.get(cache_attribute_name)
         if cached_methods is not None:
             return cached_methods
 
         methods = self._gather_decorated_methods(instance=self, attribute_name=attribute_name)
-        setattr(self.__class__, cache_attribute_name, methods)
+        setattr(cls, cache_attribute_name, methods)
 
         return methods
 

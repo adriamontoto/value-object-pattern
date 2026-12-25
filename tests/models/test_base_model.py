@@ -198,3 +198,47 @@ def test_base_model_from_primitives_rejects_union_collection_with_mismatched_ite
         match=r"IntListOrStrModel parameter <<<payload>>> value <<<\[1, 'a'\]>>> must be of type <<<list \| str>>> type\.",  # noqa: E501
     ):
         IntListOrStrModel.from_primitives(primitives={'payload': [1, 'a']})
+
+
+@mark.unit_testing
+def test_base_model_cached_constructor_annotations_are_not_cached_when_type_hints_fail(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    class Note(BaseModel):
+        def __init__(self, text: str) -> None:
+            self.text = text
+
+    monkeypatch.setattr(
+        'value_object_pattern.models.base_model.get_type_hints',
+        lambda _: (_ for _ in ()).throw(RuntimeError),
+    )
+
+    assert Note._get_cached_constructor_annotations() == {}
+    assert '_cached_constructor_annotations' not in Note.__dict__
+
+
+@mark.unit_testing
+def test_base_model_cached_constructor_annotations_are_reused_while_init_is_unchanged() -> None:
+    class Note(BaseModel):
+        def __init__(self, text: str) -> None:
+            self.text = text
+
+    first = Note._get_cached_constructor_annotations()
+
+    assert Note._get_cached_constructor_annotations() is first
+
+
+@mark.unit_testing
+def test_base_model_from_primitives_uses_new_init_after_init_is_replaced() -> None:
+    class Note(BaseModel):
+        def __init__(self, text: str) -> None:
+            self.text = text
+
+    Note.from_primitives(primitives={'text': 'a'})
+
+    def replacement_init(self: Note, body: str) -> None:
+        object.__setattr__(self, 'body', body)
+
+    type.__setattr__(Note, '__init__', replacement_init)
+
+    assert Note.from_primitives(primitives={'body': 'b'}).to_primitives() == {'body': 'b'}
