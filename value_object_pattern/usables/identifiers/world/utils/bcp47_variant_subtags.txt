@@ -1,4 +1,4 @@
-# This file was automatically updated using "update_lists.py" on 2026-11-19T11:18:31.496983+00:00
+# This file was automatically updated using "update_lists.py" on 2026-12-24T09:57:51.271871+00:00
 
 1606nict
 1694acad
@@ -23,6 +23,7 @@ asante
 auvern
 baku1926
 balanka
+barese
 barla
 basiceng
 bauddha
