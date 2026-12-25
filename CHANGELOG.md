@@ -2,6 +2,119 @@
 
 <!-- version list -->
 
+## v1.42.0 (2026-12-25)
+
+### 🐛 Bug Fixes
+
+- **dates**: Reject hour 24 in StringTimeValueObject on every Python version
+  ([`bd2db78`](https://github.com/adriamontoto/value-object-pattern/commit/bd2db7866b3a105bf3a601df96a1c06f05608a8b))
+
+- **models**: Compare multi-digit hook orders as numbers
+  ([`645c0d8`](https://github.com/adriamontoto/value-object-pattern/commit/645c0d83881212107767d4b2ea1d2d0add06afb5))
+
+- **models**: Mask secrets in construction errors
+  ([`248d8d8`](https://github.com/adriamontoto/value-object-pattern/commit/248d8d843f54059f49943eb3c0252e6ed2838e17))
+
+- **models**: Match tuple[()] annotations only against empty tuples
+  ([`bfdd07b`](https://github.com/adriamontoto/value-object-pattern/commit/bfdd07b78d7c40b01d4e1a2dc0b85c7c17eb3f10))
+
+- **models**: Replace whole class names when titling validation errors
+  ([`8a5e2fe`](https://github.com/adriamontoto/value-object-pattern/commit/8a5e2fea5c462e46536df96fd4a232e933ea1b3e))
+
+- **models**: Support pickle in value objects
+  ([`6a254fd`](https://github.com/adriamontoto/value-object-pattern/commit/6a254fde806ac392e7419cf2b3329f39e13ce8b0))
+
+### 📦 Build System
+
+- Bump ty from 0.0.113 to 0.0.115 in the uv-minor-patch group
+  ([#197](https://github.com/adriamontoto/value-object-pattern/pull/197),
+  [`63a258a`](https://github.com/adriamontoto/value-object-pattern/commit/63a258a78eb7233173e69fcb6f21ff1edc409328))
+
+### 🧹 Chores
+
+- Update content lists ([#200](https://github.com/adriamontoto/value-object-pattern/pull/200),
+  [`bfa9cae`](https://github.com/adriamontoto/value-object-pattern/commit/bfa9caeae1d0fda7614ac397bb4fedbeab602923))
+
+### 🤖 Continuous Integration
+
+- Bump the actions-minor-patch group with 2 updates
+  ([#199](https://github.com/adriamontoto/value-object-pattern/pull/199),
+  [`2dd23a5`](https://github.com/adriamontoto/value-object-pattern/commit/2dd23a5975547dbc2686d377d04e699086fb14e2))
+
+- Bump the actions-minor-patch group with 2 updates
+  ([#196](https://github.com/adriamontoto/value-object-pattern/pull/196),
+  [`fdc5c9a`](https://github.com/adriamontoto/value-object-pattern/commit/fdc5c9ac975ec1bf2e72251d5010bd97424e23a7))
+
+- Commits do not trigger a release by themselves
+  ([`b79af47`](https://github.com/adriamontoto/value-object-pattern/commit/b79af4716643051ad17cc90ac56c9cdca6a241f4))
+
+### 📚 Documentation
+
+- Document classproperty, early processing, collection helpers and Luhn checksum
+  ([`7aae8d0`](https://github.com/adriamontoto/value-object-pattern/commit/7aae8d03a6405b6671f765339927275ede546e24))
+
+- Document ISO date parsing and semantic versions
+  ([`49e2986`](https://github.com/adriamontoto/value-object-pattern/commit/49e2986521aaa0bb90080eff86eb334191310e4d))
+
+- Document named constructors, helpers and their parameters
+  ([`094d40b`](https://github.com/adriamontoto/value-object-pattern/commit/094d40bf77d18337f2b4ac31ceb2ba54443c3d81))
+
+- List MAC address format and Spanish plate value objects
+  ([`d9ac9e6`](https://github.com/adriamontoto/value-object-pattern/commit/d9ac9e6049247fbda47569ad0bc83a35bb0c457e))
+
+### ✨ Features
+
+- **collections**: Add NotEmptyCollectionValueObject marker
+  ([`8952f66`](https://github.com/adriamontoto/value-object-pattern/commit/8952f66b3d559a56c10f856693f5e8d7c3a8e11f))
+
+- **collections**: Add tuple, set, frozen set, sequence and mapping value objects
+  ([`bda372b`](https://github.com/adriamontoto/value-object-pattern/commit/bda372b1673e5789337e050a11cb9ab336fa5fe1))
+
+- **collections**: Add UniqueItemsValueObject marker
+  ([`fa8de38`](https://github.com/adriamontoto/value-object-pattern/commit/fa8de38fc63c41e78fba3f21dc8d87be7566bbb4))
+
+- **dates**: Implement CronExpressionValueObject
+  ([`c30e795`](https://github.com/adriamontoto/value-object-pattern/commit/c30e7955438db846f15399fb9a13f817181da843))
+
+- **dates**: Implement UtcDatetimeValueObject
+  ([`e2185ba`](https://github.com/adriamontoto/value-object-pattern/commit/e2185ba25a2aa759ea28dc9a639b73569962bcd7))
+
+- **models**: Add FallbackValueObject
+  ([`f8ee8e3`](https://github.com/adriamontoto/value-object-pattern/commit/f8ee8e3b253a0eb035e70b169f0de97ae9cbdafd))
+
+- **models**: Add LengthValueObject and RangeValueObject markers
+  ([`9603513`](https://github.com/adriamontoto/value-object-pattern/commit/9603513abb30bb92e38d6dc16442abde289cdae6))
+
+- **models**: Add ordering operators to naturally ordered value objects
+  ([`6955387`](https://github.com/adriamontoto/value-object-pattern/commit/6955387ebb51da9f0f96e3f69c26dd1d2bd3c0d3))
+
+- **strings**: Implement StringRegexValueObject
+  ([`db057a6`](https://github.com/adriamontoto/value-object-pattern/commit/db057a6082d69ca4c1d7fb9beace7339b24ce700))
+
+### 🚀 Performance Improvements
+
+- **models**: Speed up value object construction and model conversion
+  ([`0acd465`](https://github.com/adriamontoto/value-object-pattern/commit/0acd4656796183effd406d0717626989b3670117))
+
+### 🔨 Refactoring
+
+- **dates**: Align duration variants with integer variant conventions
+  ([`464dbf4`](https://github.com/adriamontoto/value-object-pattern/commit/464dbf4360de26c6a1154c8da305b67f26e31f63))
+
+### 🧪 Testing
+
+- Add tests for ulid, bcp47, http method, http status code, semantic version and currency code
+  ([`5c85a8e`](https://github.com/adriamontoto/value-object-pattern/commit/5c85a8e8798a2edb532e05f7d34459ecf8ad706b))
+
+- Reach full branch coverage and align remaining tests with the standard
+  ([`7a4bfcc`](https://github.com/adriamontoto/value-object-pattern/commit/7a4bfcccd333bd553c81b3b5a7b69605a00ef448))
+
+- Remove docstrings from test modules, functions and helpers
+  ([`a40ae39`](https://github.com/adriamontoto/value-object-pattern/commit/a40ae39e2a26281bc55b269583c294b399c5e454))
+
+- **uuid**: Mirror source file names and drop test docstrings
+  ([`0d92dd1`](https://github.com/adriamontoto/value-object-pattern/commit/0d92dd135bb4ff12076730cf8b8023bf1a5df0e2))
+
 ## v1.41.4 (2026-12-16)
 
 ### 🐛 Bug Fixes
