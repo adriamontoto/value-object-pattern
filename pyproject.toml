@@ -64,7 +64,7 @@ release = ['build>=1.2.2', 'python-semantic-release>=10.7.0']
 test = [
     'pytest>=8.0.0',
     'pytest-randomly>=3.0.0',
-    'object-mother-pattern>=3.16.0',
+    'object-mother-pattern>=3.17.0',
     { include-group = 'coverage' },
 ]
 types = []
@@ -81,13 +81,12 @@ all = [
 
 [tool.uv]
 exclude-newer = '7 days'
-# TODO: Remove this cutoff and constraint once virtualenv 21.14.13 is older than the cooldown.
-exclude-newer-package = { virtualenv = '2026-10-23T00:00:00Z', object-mother-pattern = false }
-constraint-dependencies = ['virtualenv==21.14.13']
+exclude-newer-package = { object-mother-pattern = false }
 index-strategy = 'first-index'
 prerelease = 'if-necessary'
 preview = false
 upgrade = false
+upgrade-package = ['object-mother-pattern']
 resolution = 'highest'
 no-build = true
 no-build-isolation = false
@@ -95,21 +94,6 @@ link-mode = 'clone'
 python-downloads = 'never'
 python-preference = 'system'
 no-binary-package = ['value-object-pattern', 'pyyaml']
-
-[tool.uv.pip]
-exclude-newer = '7 days'
-exclude-newer-package = { object-mother-pattern = false }
-generate-hashes = true
-verify-hashes = true
-require-hashes = true
-strict = true
-index-strategy = 'first-index'
-prerelease = 'if-necessary'
-resolution = 'highest'
-no-build = true
-no-binary = ['pyyaml']
-no-build-isolation = false
-link-mode = 'clone'
 
 
 [tool.pytest.ini_options]
