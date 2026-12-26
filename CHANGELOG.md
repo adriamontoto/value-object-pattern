@@ -2,6 +2,24 @@
 
 <!-- version list -->
 
+## v1.42.1 (2026-12-26)
+
+### 🐛 Bug Fixes
+
+- **build**: Install only locked dependencies in CI
+  ([`06917b9`](https://github.com/adriamontoto/value-object-pattern/commit/06917b972c384e0e61aec3ef489cd3496502f9d6))
+
+- **dependencies**: Update object-mother-pattern to version 3.17.1 and clean up uv.lock
+  ([`a319c8d`](https://github.com/adriamontoto/value-object-pattern/commit/a319c8d085b045f74d769978e169567213607299))
+
+- **usables**: Correct validation errors and accept 19-digit Discover cards
+  ([`26ab831`](https://github.com/adriamontoto/value-object-pattern/commit/26ab831a9323f44d646d8d180998626d05cb091e))
+
+### 🔨 Refactoring
+
+- **tests**: Simplify non-finite float test values in NumberValueObject tests
+  ([`e8cee74`](https://github.com/adriamontoto/value-object-pattern/commit/e8cee748e0e0437740e1e2c725eb13c83f1879b3))
+
 ## v1.42.0 (2026-12-25)
 
 ### 🐛 Bug Fixes
