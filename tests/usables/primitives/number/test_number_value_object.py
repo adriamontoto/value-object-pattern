@@ -55,11 +55,7 @@ def test_number_value_object_rejects_boolean() -> None:
 
 @mark.unit_testing
 def test_number_value_object_rejects_non_finite_float() -> None:
-    values = (
-        FloatMother.create(value=float('nan')),
-        FloatMother.create(value=float('inf')),
-        FloatMother.create(value=float('-inf')),
-    )
+    values = (float('nan'), float('inf'), float('-inf'))
 
     for value in values:
         with assert_raises(
