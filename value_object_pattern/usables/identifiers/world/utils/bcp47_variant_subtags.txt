@@ -1,4 +1,4 @@
-# This file was automatically updated using "update_lists.py" on 2026-12-24T09:57:51.271871+00:00
+# This file was automatically updated using "update_lists.py" on 2026-12-30T10:26:15.233553+00:00
 
 1606nict
 1694acad
@@ -93,6 +93,7 @@ newfound
 nicard
 njiva
 nulik
+oecher
 osojs
 oxendict
 pahawh2
