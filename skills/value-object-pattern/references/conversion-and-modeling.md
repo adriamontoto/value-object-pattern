@@ -247,6 +247,7 @@ Parameterization hooks are class methods: `_raise_missing_type_arguments()`, `_r
 
 - `BaseModel.from_primitives(primitives={...})` expects constructor parameter names, not arbitrary object attributes.
 - Extra or missing constructor parameters are rejected.
+- Parameterized generic models such as `Box[int]` convert from dictionaries through `Box`. Type arguments are not applied, so attributes annotated with a type variable keep their primitive value.
 - Datetime annotations convert ISO-format strings with `datetime.fromisoformat`, including in nested models and collections. Offsets are preserved; domain validators own offset requirements and UTC normalization. Invalid direct datetime strings raise `ValueError`, while union candidates are tried in annotation order.
 - Collection `.from_primitives()` methods use `value=...`, while `BaseModel.from_primitives()` uses `primitives=...`.
 - `ListValueObject` can be constructed inline as `ListValueObject[T](...)`.

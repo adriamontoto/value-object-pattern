@@ -10,7 +10,7 @@ else:
 import typing
 from datetime import UTC, datetime
 from enum import Enum
-from typing import Any
+from typing import Any, Generic, TypeVar
 
 from pytest import MonkeyPatch, mark, raises as assert_raises
 
@@ -68,6 +68,20 @@ class Number(ValueObject[int]):
 
 class NumberList(ListValueObject[Number]):
     pass
+
+
+T = TypeVar('T')
+
+
+class GenericModel(BaseModel, Generic[T]):  # noqa: UP046
+    def __init__(self, *, name: str, content: T) -> None:
+        self.name = name
+        self.content = content
+
+
+class GenericModelContainer(BaseModel):
+    def __init__(self, *, items: list[GenericModel[Any]] | None = None) -> None:
+        self.items = items
 
 
 class NumberMatrix(ListValueObject[list[Number]]):
@@ -524,3 +538,34 @@ def test_from_primitive_returns_subclass_instance_of_from_primitives_class() -> 
     value = ClassWithStrictFromPrimitivesChild(raw={'ok': 1})
 
     assert from_primitive(value=value, expected_type=ClassWithStrictFromPrimitives) is value
+
+
+@mark.unit_testing
+def test_from_primitive_converts_dictionary_to_parameterized_generic_model() -> None:
+    converted = from_primitive(value={'name': 'a', 'content': 1}, expected_type=GenericModel[int])
+
+    assert converted == GenericModel(name='a', content=1)
+
+
+@mark.unit_testing
+def test_from_primitive_returns_existing_parameterized_generic_model_instance() -> None:
+    value = GenericModel(name='a', content=1)
+
+    assert from_primitive(value=value, expected_type=GenericModel[int]) is value
+
+
+@mark.unit_testing
+def test_from_primitive_returns_raw_value_when_parameterized_generic_model_does_not_accept_it() -> None:
+    assert from_primitive(value=3, expected_type=GenericModel[int]) == 3
+
+
+@mark.unit_testing
+def test_base_model_round_trips_optional_list_of_parameterized_generic_models() -> None:
+    container = GenericModelContainer(items=[GenericModel(name='a', content=1), GenericModel(name='b', content='x')])
+
+    assert GenericModelContainer.from_primitives(primitives=container.to_primitives()) == container
+
+
+@mark.unit_testing
+def test_from_primitive_returns_raw_value_for_parameterized_value_object() -> None:
+    assert from_primitive(value=1, expected_type=ValueObject[int]) == 1

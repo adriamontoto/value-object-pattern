@@ -52,6 +52,8 @@ assert isinstance(user.name, NotEmptyStringValueObject)
 assert isinstance(user.age, PositiveIntegerValueObject)
 ```
 
+Generic models can be annotated with type arguments, such as `Box[int]` or `list[Box[Any]]`. The dictionary is converted to `Box`, but the type arguments are not applied: an attribute annotated with a type variable keeps its primitive value.
+
 ## Collections
 
 Typed collection constructors accept primitive items, already-created typed items, or a mixture of both. Use a named subclass when the collection has domain meaning, or construct an inline collection for local typed-collection validation. `from_primitives()` remains available when an explicit boundary-conversion name is clearer:

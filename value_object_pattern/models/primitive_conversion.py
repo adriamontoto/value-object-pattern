@@ -285,14 +285,14 @@ def _convert_union_from_primitive(*, value: Any, expected_type: Any) -> Any:
 
 def _convert_collection_from_primitive(*, value: Any, expected_type: Any) -> Any:
     """
-    Converts collection primitives recursively.
+    Converts primitives for parameterized annotations, such as collections and generic models.
 
     Args:
         value (Any): Primitive value.
-        expected_type (Any): Collection annotation.
+        expected_type (Any): Parameterized annotation.
 
     Returns:
-        Any: Converted collection.
+        Any: Converted value or raw value when no conversion applies.
     """
     origin = get_origin(tp=expected_type)
     arguments = get_args(expected_type)
@@ -306,9 +306,32 @@ def _convert_collection_from_primitive(*, value: Any, expected_type: Any) -> Any
 
     handler = handlers.get(origin)
     if handler is None:
-        return value
+        return _convert_generic_model_from_primitive(value=value, origin=origin)
 
     return handler(value=value, arguments=arguments)
+
+
+def _convert_generic_model_from_primitive(*, value: Any, origin: Any) -> Any:
+    """
+    Converts primitives to a generic model, such as `Model[int]`, through its unparameterized class.
+
+    Type arguments are not applied, so attributes annotated with a type variable keep their primitive value.
+
+    Args:
+        value (Any): Primitive value.
+        origin (Any): Unparameterized class of the annotation.
+
+    Returns:
+        Any: Converted model or raw value when no conversion applies.
+    """
+    if not isclass(object=origin) or issubclass(origin, ValueObject):
+        return value
+
+    converted = _convert_from_primitives_class_from_primitive(value=value, expected_type=origin)
+    if converted is _MISSING:
+        return value
+
+    return converted
 
 
 def _convert_list_from_primitive(*, value: Any, arguments: tuple[Any, ...]) -> Any:
