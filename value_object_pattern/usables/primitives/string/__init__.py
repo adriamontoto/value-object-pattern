@@ -10,6 +10,7 @@ from .digit_value_object import DigitStringValueObject
 from .hexadecimal_value_object import Base16StringValueObject, HexadecimalStringValueObject
 from .kebab_case_string_value_object import KebabCaseStringValueObject
 from .lowercase_string_value_object import LowercaseStringValueObject
+from .multiline_printable_string_value_object import MultilinePrintableStringValueObject
 from .non_empty_string_value_object import NotEmptyStringValueObject
 from .pascal_case_string_value_object import PascalCaseStringValueObject
 from .printable_string_value_object import PrintableStringValueObject
@@ -34,6 +35,7 @@ __all__ = (
     'HexadecimalStringValueObject',
     'KebabCaseStringValueObject',
     'LowercaseStringValueObject',
+    'MultilinePrintableStringValueObject',
     'NotEmptyStringValueObject',
     'PascalCaseStringValueObject',
     'PrintableStringValueObject',

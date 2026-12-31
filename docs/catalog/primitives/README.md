@@ -34,6 +34,7 @@ from value_object_pattern.usables.primitives.integer import EvenIntegerValueObje
 | `AlphanumericStringValueObject`                            | Accepts alphabetic and numeric characters.                     |
 | `DigitStringValueObject`                                   | Accepts digit-only strings.                                    |
 | `PrintableStringValueObject`                               | Accepts printable strings.                                     |
+| `MultilinePrintableStringValueObject`                      | Accepts printable strings with line breaks.                    |
 | `LowercaseStringValueObject`                               | Accepts lowercase strings.                                     |
 | `UppercaseStringValueObject`                               | Accepts uppercase strings.                                     |
 | `SnakeCaseStringValueObject`                               | Accepts snake_case strings.                                    |

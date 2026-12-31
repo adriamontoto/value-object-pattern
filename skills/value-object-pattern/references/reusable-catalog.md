@@ -79,6 +79,7 @@ Strings:
 | `AlphanumericStringValueObject`                            | Alphabetic and numeric characters.                               |
 | `DigitStringValueObject`                                   | Digit-only strings.                                              |
 | `PrintableStringValueObject`                               | Printable strings.                                               |
+| `MultilinePrintableStringValueObject`                      | Printable strings with line breaks, for several lines.           |
 | `LowercaseStringValueObject`                               | Lowercase strings.                                               |
 | `UppercaseStringValueObject`                               | Uppercase strings.                                               |
 | `SnakeCaseStringValueObject`                               | `snake_case` strings.                                            |
