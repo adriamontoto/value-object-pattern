@@ -2,6 +2,40 @@
 
 <!-- version list -->
 
+## v1.43.0 (2026-12-31)
+
+### 🐛 Bug Fixes
+
+- **models**: Convert dictionaries to parameterized generic models
+  ([`e421256`](https://github.com/adriamontoto/value-object-pattern/commit/e4212567df69a77f3664421b041b4362aadd1641))
+
+### 📦 Build System
+
+- Bump ruff from 0.17.6 to 0.17.8 in the uv-minor-patch group
+  ([#203](https://github.com/adriamontoto/value-object-pattern/pull/203),
+  [`cd46021`](https://github.com/adriamontoto/value-object-pattern/commit/cd46021a2e1b9e90101c886918e96965b46db887))
+
+### 🧹 Chores
+
+- Update content lists ([#204](https://github.com/adriamontoto/value-object-pattern/pull/204),
+  [`0437fa1`](https://github.com/adriamontoto/value-object-pattern/commit/0437fa122e3a344cbce9acdc5867ef7880f7a620))
+
+### 🤖 Continuous Integration
+
+- Bump https://github.com/commitizen-tools/commitizen from v4.20.1 to 4.20.5
+  ([#202](https://github.com/adriamontoto/value-object-pattern/pull/202),
+  [`dbdbd9c`](https://github.com/adriamontoto/value-object-pattern/commit/dbdbd9cff3026de8b38257c8eb5f8bf0af3fa82f))
+
+- Bump the actions-minor-patch group with 4 updates
+  ([#201](https://github.com/adriamontoto/value-object-pattern/pull/201),
+  [`754eb5f`](https://github.com/adriamontoto/value-object-pattern/commit/754eb5fa31f8951506c4451e23c6c3ede0666b09))
+
+### ✨ Features
+
+- **usables**: Implement MultilinePrintableStringValueObject for handling multiline printable
+  strings
+  ([`89fcc86`](https://github.com/adriamontoto/value-object-pattern/commit/89fcc86d1f504ac4cb6aa24fed44681d077c8081))
+
 ## v1.42.1 (2026-12-26)
 
 ### 🐛 Bug Fixes
